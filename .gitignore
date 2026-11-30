@@ -9,3 +9,7 @@ export_presets.cfg
 
 # Godot 4 editor cache
 .godot/
+
+# packaging/package.sh output
+build/
+dist/
