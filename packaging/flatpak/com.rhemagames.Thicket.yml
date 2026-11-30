@@ -1,0 +1,35 @@
+# The Thicket arcade app as a Flatpak, built from packaging/package.sh's tarball by build.sh (which unpacks it
+# into app/ next to a copy of this file). The arcade's Thicket-Service runs outside, on the same machine: the app
+# reaches it at 127.0.0.1 and reads the games it installs.
+app-id: com.rhemagames.Thicket
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+branch: stable
+command: thicket
+finish-args:
+  - --share=network                   # the service on 127.0.0.1, and game servers
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=all                      # GPU and joypads
+  # the games Thicket-Service installs (games.list gives their paths): tarball/deb/rpm, then the snap
+  - --filesystem=/srv/thicket/games:ro
+  - --filesystem=/var/snap/thicket/common/games:ro
+modules:
+  - name: thicket
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: app
+    build-commands:
+      # Thicket.pck must sit next to the binary
+      - install -Dm0755 Thicket.x86_64 /app/thicket/Thicket.x86_64
+      - install -Dm0644 Thicket.pck /app/thicket/Thicket.pck
+      # runs the .pck games (the app's release binary refuses --main-pack)
+      - install -Dm0755 godot-runner /app/thicket/godot-runner
+      - printf '#!/bin/sh\nexec /app/thicket/Thicket.x86_64 "$@"\n' > thicket && install -Dm0755 thicket /app/bin/thicket
+      - install -Dm0644 com.rhemagames.Thicket.desktop /app/share/applications/com.rhemagames.Thicket.desktop
+      - install -Dm0644 com.rhemagames.Thicket.svg /app/share/icons/hicolor/scalable/apps/com.rhemagames.Thicket.svg
+      - install -Dm0644 com.rhemagames.Thicket.metainfo.xml /app/share/metainfo/com.rhemagames.Thicket.metainfo.xml

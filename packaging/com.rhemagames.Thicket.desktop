@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Thicket
+GenericName=Arcade
+Comment=The Thicket arcade: play the games on this machine
+Exec=thicket
+Icon=com.rhemagames.Thicket
+Terminal=false
+Categories=Game;
+Keywords=arcade;games;thicket;
+StartupWMClass=Thicket

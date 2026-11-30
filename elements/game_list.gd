@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Games installed on this arcade, from the Thicket service. Start toggles the list. Launching a
 ## game hides it until the game exits, and tells the service a session is running.
 
+## A Godot binary that runs a game's .pck. Release exports refuse --main-pack (no path overrides), so the
+## packages ship Godot's own binary next to the app as godot-runner; the user:// one is for a hand-made setup.
+const RUNNER_NEXT_TO_APP = "godot-runner"
 const RUNNER = "user://runners/godot_runner_linux"
 
 var games:Array = []
@@ -88,13 +91,23 @@ func launch(game:Dictionary) -> void:
 	var args = []
 	if game.kind == "pck":
 		args = ["--fullscreen", "--main-pack", path]
-		path = ProjectSettings.globalize_path(RUNNER) if FileAccess.file_exists(RUNNER) else OS.get_executable_path()
+		path = _runner()
 	pid = OS.create_process(path, args)
 	if pid == -1:
 		push_error("Cannot start %s (%s)" % [game.name, path])
 		return
 	visible = false
 	Service.session_start(game.rdns)
+
+## The binary that runs .pck games: godot-runner next to the app, else the user:// runner, else the app itself
+## (which works only when it isn't a release export, as in the editor).
+func _runner() -> String:
+	var beside := OS.get_executable_path().get_base_dir().path_join(RUNNER_NEXT_TO_APP)
+	if FileAccess.file_exists(beside):
+		return beside
+	if FileAccess.file_exists(RUNNER):
+		return ProjectSettings.globalize_path(RUNNER)
+	return OS.get_executable_path()
 
 func _process(_delta:float) -> void:
 	if pid != -1 and !OS.is_process_running(pid):
