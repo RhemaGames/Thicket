@@ -11,6 +11,8 @@ const RUNNER = "user://runners/godot_runner_linux"
 var games:Array = []
 var pid := -1
 var grid := GridContainer.new()
+var buy := Button.new()  # 0.4.0: Buy play time (this location's prices, paid by scanning a QR code)
+var buy_list := VBoxContainer.new()
 
 func _ready() -> void:
 	layer = 10
@@ -18,9 +20,19 @@ func _ready() -> void:
 	var panel = PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scroll = ScrollContainer.new()
+	var column = VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buy.name = "BuyPlayTime"
+	buy.text = "Buy play time"
+	buy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	buy.pressed.connect(show_prices)
+	column.add_child(buy)
+	buy_list.name = "Prices"
+	column.add_child(buy_list)
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(grid)
+	column.add_child(grid)
+	scroll.add_child(column)
 	panel.add_child(scroll)
 	add_child(panel)
 	Service.from_peer.connect(_on_from_peer)
@@ -61,6 +73,43 @@ func _build() -> void:
 		grid.add_child(b)
 	if visible:
 		_focus_first.call_deferred()
+
+## Shows this location's play-time prices as buttons; one starts a walk-in sale shown as a QR code (the customer
+## pays on their phone; the arcade itself needs no login).
+func show_prices() -> void:
+	for c in buy_list.get_children():
+		c.queue_free()
+	var note = Label.new()
+	note.text = "Loading prices…"
+	buy_list.add_child(note)
+	Service.arcade_location(func(company:String, location:String):
+		if location == "":
+			note.text = "This arcade isn't set up at a location yet."
+			return
+		Service.get_products(company, "location", location, func(ok, list):
+			if !is_instance_valid(note):
+				return
+			if !ok or list.is_empty():
+				note.text = "Play time isn't for sale here." if ok else str(list)
+				return
+			note.queue_free()
+			for p in list:
+				var b = Button.new()
+				b.text = "%s  %s" % [p.name, money(int(p.amount), str(p.currency))]
+				b.pressed.connect(_buy.bind(p))
+				buy_list.add_child(b)
+			buy_list.get_child(buy_list.get_child_count() - 1).grab_focus.call_deferred()))
+
+func _buy(p:Dictionary) -> void:
+	Service.arcade_checkout_qr([{"product_id": p.uuid, "qty": 1}], self, "%s: %s" % [p.name, money(int(p.amount), str(p.currency))],
+		func(ok, r, _panel):
+			if !ok:
+				push_warning("Can't start the sale: %s" % r))
+
+## amount (minor units) as money: 500 usd -> "$5.00".
+static func money(amount:int, currency:String) -> String:
+	var whole = "%d.%02d" % [amount / 100, amount % 100]
+	return "$" + whole if currency.to_lower() == "usd" else "%s %s" % [whole, currency.to_upper()]
 
 func _focus_first() -> void:
 	for c in grid.get_children():
