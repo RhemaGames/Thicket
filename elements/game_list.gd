@@ -13,6 +13,8 @@ var pid := -1
 var grid := GridContainer.new()
 var buy := Button.new()  # 0.4.0: Buy play time (this location's prices, paid by scanning a QR code)
 var buy_list := VBoxContainer.new()
+var machine_button := Button.new()  # 0.4.0 (216): This machine, for the company's owner or an admin
+var machine = preload("res://Backend/machine.gd").new()
 
 func _ready() -> void:
 	layer = 10
@@ -26,7 +28,15 @@ func _ready() -> void:
 	buy.text = "Buy play time"
 	buy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	buy.pressed.connect(show_prices)
-	column.add_child(buy)
+	var top = HBoxContainer.new()
+	top.add_child(buy)
+	machine_button.name = "ThisMachine"
+	machine_button.text = "This machine"
+	machine_button.pressed.connect(func():
+		visible = false
+		machine.show_panel())
+	top.add_child(machine_button)
+	column.add_child(top)
 	buy_list.name = "Prices"
 	column.add_child(buy_list)
 	grid.columns = 3
@@ -35,6 +45,8 @@ func _ready() -> void:
 	scroll.add_child(column)
 	panel.add_child(scroll)
 	add_child(panel)
+	machine.name = "Machine"
+	get_parent().add_child.call_deferred(machine)  # its own layer beside this one, shown while this list hides
 	Service.from_peer.connect(_on_from_peer)
 	Service.connection_state.connect(func(st):
 		if st.state == "connected":
