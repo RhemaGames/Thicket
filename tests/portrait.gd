@@ -44,6 +44,8 @@ func _screens(size:Vector2i) -> void:
 		await _shot(vp, "%s-setup-%s" % [tag, str(p.name).to_lower()])
 		var r = p.get_global_rect()
 		ok("%s: setup step %s fits the screen" % [tag, p.name], r.position.x >= 0 and r.position.y >= 0 and r.end.x <= size.x and r.end.y <= size.y, r)
+	if tag == "portrait":
+		await _setup_fixes(setup, vp, size)
 	setup._show(null)
 	var list = scene.get_node("GameList")
 	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
@@ -88,6 +90,48 @@ func _screens(size:Vector2i) -> void:
 	m.hide_panel()
 	vp.queue_free()
 	await process_frame
+
+## 235-237: the claim code from a file, the company step's errors, and the Device step's details and Claim.
+func _setup_fixes(setup, vp:SubViewport, size:Vector2i) -> void:
+	var svc = root.get_node("Service")
+	var OSH = load("res://Backend/thicket_os.gd")
+	var f = FileAccess.open("user://claim-1.code", FileAccess.WRITE)
+	f.store_string("thicket-claim-code:dGVzdA==\r\n")
+	f.close()
+	var path = ProjectSettings.globalize_path("user://claim-1.code")
+	ok("235: a claim code file's path gives its code", OSH.claim_code_from(path) == {"code": "thicket-claim-code:dGVzdA=="}, OSH.claim_code_from(path))
+	ok("235: a pasted code is taken as it is", OSH.claim_code_from(" thicket-claim-code:dGVzdA== ") == {"code": "thicket-claim-code:dGVzdA=="})
+	ok("235: a path that isn't there says so", OSH.claim_code_from("/nonexistent/claim-1.code").get("error", "").begins_with("There's no file"))
+	ok("235: Choose file… is next to the code", setup.owner_form.find_child("*", true, false) != null and setup.code_entry.get_parent().get_children().any(func(c): return c is Button and c.text == "Choose file…"))
+
+	setup._show(setup.place)
+	setup._load_companies()
+	# here no service answers, so the request fails at once and says so; on an arcade it says "Loading…" until then
+	ok("236: the company step says it's loading, or why not", (setup.place_info.text == "Loading your companies…"
+		or setup.place_info.text.begins_with("Couldn't load your companies: ")) and setup.place_next.disabled, setup.place_info.text)
+	svc.network_info.emit("error", {"kind": "company.list", "error": "Server unreachable"})
+	ok("236: ...and why the lists are empty, with Try again", setup.place_info.text == "Couldn't load your companies: Server unreachable" and setup.place_retry.visible, setup.place_info.text)
+	svc.from_peer.emit(1, "companies", [{"company_name": "Examples Co", "id": 1, "uuid": "c1"}])
+	svc.from_peer.emit(1, "locations", {"company_id": 1, "locations": [{"location_name": "Home Server", "uuid": "l1"}]})
+	ok("236: the lists fill, and Continue works", setup.company_pick.item_count == 1 and setup.location_pick.item_count == 1 and !setup.place_next.disabled and !setup.place_retry.visible)
+
+	setup.claim_info = {"rdns": "com.rhemagames.thicket-arcade.38e6d9f2c9d939be81d8143f6b5464d4",
+		"server": {"host": "", "port": 63000, "fingerprint": "", "linked": "192.168.1.88:63000"}}
+	setup.place_next.pressed.emit()
+	await create_timer(0.3).timeout
+	ok("237: Continue opens the Device step", setup.get_node("Device").visible)
+	var t = setup.device_details.text
+	ok("237: it shows the company, location, arcade and server", t.contains("Claim for: Examples Co, at Home Server") and t.contains("Arcade: com.rhemagames.thicket-arcade.38e6")
+		and t.contains("Server: Rhema Games' network") and t.contains("Linked to: 192.168.1.88:63000") and t.contains("Network: ") and t.contains("Thicket app "), t)
+	ok("237: the button says what it does", setup.finish.text == "Claim this machine")
+	await _shot(vp, "portrait-setup-device-details")
+	var r = setup.get_node("Device").get_global_rect()
+	ok("237: the Device step fits the screen", r.position.x >= 0 and r.position.y >= 0 and r.end.x <= size.x and r.end.y <= size.y, r)
+	svc.auth.emit("key_needed", {})
+	ok("237: a claim that needs the key asks for the password", setup.device_key.visible and setup.device_status.text.contains("password"))
+	await _shot(vp, "portrait-setup-device-password")
+	svc.network_info.emit("error", {"kind": "system.claim", "error": "Not allowed"})
+	ok("237: a refused claim says why, on the Device step", setup.device_status.text == "Couldn't claim it: Not allowed" and !setup.finish.disabled, setup.device_status.text)
 
 func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw

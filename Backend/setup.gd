@@ -6,11 +6,19 @@ extends CanvasLayer
 ##
 ## On Thicket-OS (0.4.0) the steps also change the machine itself, through Thicket-OS's settings helper: how the
 ## screen is turned (Screen, 215), the Wi-Fi it joins (Network, 214) and the server it links to (Server, 213).
+##
+## The claim code can come from a file on a USB stick (Choose file…, 235). The Device step (237) shows what's about to
+## be claimed and the machine's settings; its Claim asks for the password if the login's key isn't open, and shows
+## why a claim fails. A new arcade is moved to a nearer node seconds after it links, so the Server step waits until
+## the link is steady, and the company step says when its lists can't load (236).
 
 const ThicketOS = preload("res://Backend/thicket_os.gd")
 const ServerAddress = preload("res://addons/thicket_sdk/network/server_address.gd")
 ## How long to wait for the service to link to a new server.
 const LINK_WAIT = 90.0
+## How many 2 s checks in a row the link must stay at the same node before the Owner step (236): a new arcade is moved
+## to a nearer node seconds after it links.
+const STEADY_CHECKS = 3
 ## The width text wraps at in a step: a wrapped label measured before it has a width is as tall as its letters.
 const TEXT_WIDTH = 360
 ## Where a tarball or package install keeps the service's config.
@@ -40,7 +48,15 @@ var network_info := Label.new()
 var code_entry := LineEdit.new()
 var code_info := Label.new()
 var claim_info:Dictionary = {}  # system.claim_info, once asked
-var _linking := {}  # the server being linked to: {host, port, fingerprint, until}
+var _linking := {}  # the server being linked to: {host, port, fingerprint, until, seen, steady}
+var _mounted := false  # MEDIA=mount asked (235)
+var place_retry := Button.new()
+var place_next := Button.new()
+var device_details := Label.new()
+var device_status := Label.new()
+var device_key := HBoxContainer.new()  # the password, when the claim needs the login's key (237)
+var device_password := LineEdit.new()
+var finish:Button
 
 func _ready() -> void:
 	on_os = ThicketOS.available()
@@ -48,13 +64,14 @@ func _ready() -> void:
 	var welcome = $Welcomne/VBoxContainer/RichTextLabel
 	welcome.fit_content = false  # measured before it has a width, it grew the panel off the screen
 	welcome.custom_minimum_size = Vector2(TEXT_WIDTH, 200)
-	for l in [screen_info, server_info, network_info, code_info, place_info]:
+	for l in [screen_info, server_info, network_info, code_info, place_info, device_details, device_status]:
 		l.custom_minimum_size.x = TEXT_WIDTH
 	connection_type.get_node("WifiOpts/WifiPassword/Password").secret = true
 	_build_screen()
 	_build_server()
 	_build_place()
 	_build_code()
+	_build_device()
 	_show(null)
 	network_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	$Network/VBoxContainer.add_child(network_info)
@@ -67,9 +84,8 @@ func _ready() -> void:
 	$Owner/VBoxContainer/Control/Continue.pressed.connect(func():
 		if logged_in:
 			_show(place)
-			Service.request_companies())
+			_load_companies())
 	$Device/VBoxContainer/Control/Back.pressed.connect(_show.bind(place))
-	$Device/VBoxContainer/Control/Finish.pressed.connect(_on_finish_pressed)
 	Service.from_peer.connect(_on_from_peer)
 	Service.auth.connect(_on_auth)
 	Service.network_info.connect(_on_network_info)
@@ -263,13 +279,27 @@ func _build_place() -> void:
 	back.text = "Back"
 	back.pressed.connect(_show.bind($Owner))
 	buttons.add_child(back)
-	var next = Button.new()
-	next.text = "Continue"
-	next.pressed.connect(func():
-		if location_pick.selected >= 0:
-			_show($Device))
-	buttons.add_child(next)
-	company_pick.item_selected.connect(func(i): Service.request_locations(int(companies[i].id)))
+	place_retry.text = "Try again"
+	place_retry.visible = false
+	place_retry.pressed.connect(_load_companies)
+	buttons.add_child(place_retry)
+	place_next.text = "Continue"
+	place_next.pressed.connect(func():
+		if company_pick.selected >= 0 and location_pick.selected >= 0:
+			_show_device())
+	buttons.add_child(place_next)
+	company_pick.item_selected.connect(func(i):
+		place_info.text = "Loading the locations…"
+		Service.request_locations(int(companies[i].id)))
+
+## The company step's lists, asked again (236): says so until they come, or why they didn't.
+func _load_companies() -> void:
+	place_retry.visible = false
+	place_next.disabled = true
+	company_pick.clear()
+	location_pick.clear()
+	place_info.text = "Loading your companies…"
+	Service.request_companies()
 
 ## Owner (225): or a claim code from Mgr, which needs no login.
 func _build_code() -> void:
@@ -277,20 +307,31 @@ func _build_code() -> void:
 	owner_form.add_child(_wrapped("Have a claim code?"))
 	var row = HBoxContainer.new()
 	owner_form.add_child(row)
-	code_entry.placeholder_text = "thicket-claim-code:…"
+	code_entry.placeholder_text = "a claim code file, or the code"
 	code_entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(code_entry)
+	var choose = Button.new()
+	choose.text = "Choose file…"
+	choose.pressed.connect(_choose_code)
+	row.add_child(choose)
 	var claim = Button.new()
 	claim.text = "Claim"
 	claim.pressed.connect(func():
+		var got = ThicketOS.claim_code_from(code_entry.text)
+		if got.has("error"):
+			code_info.text = got.error
+			return
 		code_info.text = "Claiming…"
-		Service.arcade_claim_code(code_entry.text))
+		Service.arcade_claim_code(got.code))
 	row.add_child(claim)
 	code_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner_form.add_child(code_info)
 
 func _show(panel) -> void:
 	visible = panel != null  # the layer itself: loading.tscn starts it hidden (233)
+	if panel == null and _mounted:  # setup is over: the sticks go again (235)
+		_mounted = false
+		ThicketOS.ask({"MEDIA": "unmount"}, func(_err): pass)
 	for p in panels:
 		p.visible = p == panel
 	if panel:  # back to its own size, centred: a step that grew once (text laid out before it had a width) stays on screen
@@ -320,13 +361,20 @@ func _on_from_peer(_id, type, data) -> void:
 		"claim_info":
 			claim_info = data
 			_fill_server(data.get("server", {}))
+			if $Device.visible:
+				device_details.text = device_text(_device_facts())
 			if !_linking.is_empty():
 				var s = data.get("server", {})
 				if str(s.get("host", "")) == _linking.host and str(s.get("linked", "")) != "":
-					_linking = {}
-					server_next.disabled = false
-					server_info.text = "Linked to %s." % s.linked
-					_show($Owner)
+					# steady: the same node on STEADY_CHECKS checks in a row (a move to a nearer node comes first, 236)
+					_linking.steady = _linking.get("steady", 0) + 1 if str(s.linked) == _linking.get("seen", "") else 1
+					_linking.seen = str(s.linked)
+					server_info.text = "Linked to %s. Making sure it stays…" % s.linked
+					if _linking.steady >= STEADY_CHECKS:
+						_linking = {}
+						server_next.disabled = false
+						server_info.text = "Linked to %s." % s.linked
+						_show($Owner)
 			_code_refused()
 		"system_config_saved":
 			_show(null)
@@ -336,7 +384,8 @@ func _on_from_peer(_id, type, data) -> void:
 			location_pick.clear()
 			for c in companies:
 				company_pick.add_item(str(c.company_name))
-			place_info.text = "Create your company on the Dashboard first, then come back." if companies.is_empty() else ""
+			place_info.text = "Create your company on the Dashboard first, then come back." if companies.is_empty() else "Loading the locations…"
+			place_retry.visible = companies.is_empty()
 			if !companies.is_empty():
 				Service.request_locations(int(companies[company_pick.selected].id))
 		"locations":
@@ -345,9 +394,12 @@ func _on_from_peer(_id, type, data) -> void:
 			for l in locations:
 				location_pick.add_item(str(l.location_name))
 			place_info.text = "Add a location on the Dashboard first, then come back." if locations.is_empty() else ""
+			place_retry.visible = locations.is_empty()
+			place_next.disabled = locations.is_empty()
 		"arcade_claimed":
 			code_info.text = ""
 			if logged_in:  # saving the device settings needs the login that claimed it
+				device_status.text = "Claimed. Saving this machine's settings…"
 				Service.set_system_config(_network_settings())
 			else:  # a claim code: the claim made its signer the owner, so setup is done
 				_show(null)
@@ -370,8 +422,18 @@ func _code_refused() -> void:
 	_show($Owner)
 
 func _on_network_info(type, info) -> void:
-	if type == "error" and info is Dictionary and info.get("kind") == "system.claim" and $Owner.visible:
-		code_info.text = "Couldn't claim it: " + str(info.get("error", ""))
+	if type != "error" or !(info is Dictionary):
+		return
+	var kind = str(info.get("kind", ""))
+	var err = str(info.get("error", ""))
+	if kind == "system.claim" and $Owner.visible:
+		code_info.text = "Couldn't claim it: " + err
+	elif kind in ["company.list", "location.list"] and place.visible:  # 236: say why the lists are empty
+		place_info.text = "Couldn't load your %s: %s" % ["companies" if kind == "company.list" else "locations", err]
+		place_retry.visible = true
+	elif kind in ["system.claim", "system.set_config"] and $Device.visible:  # 237
+		device_status.text = "Couldn't claim it: " + err
+		finish.disabled = false
 
 func _on_connect_pressed() -> void:
 	owner_form.get_node("info").text = "checking"
@@ -383,13 +445,149 @@ func _on_auth(type, data) -> void:
 			logged_in = true
 			owner_form.get_node("info").text = "Connected as " + Service.network_data.username
 		"auth_error":
+			if $Device.visible and device_key.visible:  # the password for the key was wrong: logged in still
+				device_status.text = "That password didn't open your key: " + str(data)
+				finish.disabled = false
+				return
 			logged_in = false
 			owner_form.get_node("info").text = str(data)
+		"key_needed":  # 237: the claim is signed with the login's key, which a resumed login hasn't opened
+			if $Device.visible:
+				device_key.visible = true
+				device_status.text = "Type your password to sign the claim."
+				device_password.grab_focus()
+		"key_unlocked":
+			device_key.visible = false
+			device_password.text = ""
+			device_status.text = "Claiming…"
 		"logout":
 			logged_in = false
 
+## The Device step (237): what this machine is, what it's about to be claimed for, and Claim.
+func _build_device() -> void:
+	var box = $Device/VBoxContainer/VBoxContainer
+	device_details.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # an arcade id or fingerprint is one long word
+	box.add_child(device_details)
+	device_password.secret = true
+	device_password.placeholder_text = "your password"
+	device_password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	device_password.text_submitted.connect(func(_t): _unlock())
+	device_key.add_child(device_password)
+	var unlock = Button.new()
+	unlock.text = "Sign"
+	unlock.pressed.connect(_unlock)
+	device_key.add_child(unlock)
+	device_key.visible = false
+	box.add_child(device_key)
+	device_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(device_status)
+	finish = $Device/VBoxContainer/Control/Finish
+	finish.text = "Claim this machine"
+	finish.pressed.connect(_on_finish_pressed)
+
+func _show_device() -> void:
+	device_status.text = ""
+	device_key.visible = false
+	finish.disabled = false
+	device_details.text = device_text(_device_facts())
+	_show($Device)
+	Service.request_claim_info()  # the server and link, fresh
+
+## What the Device step shows, from setup's answers and the machine.
+func _device_facts() -> Dictionary:
+	var os = ThicketOS.settings() if on_os else {}
+	var wifi = connection_type.get_node("wifi").button_pressed
+	return {
+		"company": str(companies[company_pick.selected].company_name) if company_pick.selected >= 0 and company_pick.selected < companies.size() else "",
+		"location": str(locations[location_pick.selected].location_name) if location_pick.selected >= 0 and location_pick.selected < locations.size() else "",
+		"owner": str(Service.network_data.get("username", "")),
+		"arcade": str(claim_info.get("rdns", "")),
+		"server": claim_info.get("server", {}),
+		"network": ("Wi-Fi " + connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()) if wifi else "Network cable",
+		"addresses": ThicketOS.addresses(),
+		"ssh": ThicketOS.ssh_on() if on_os else null,
+		"screen": ThicketOS.ROTATIONS.get(str(os.get("DISPLAY_ROTATION", "normal")), "Landscape") if on_os else "",
+		"system": "Thicket-OS" if on_os else OS.get_distribution_name(),
+		"app": str(ProjectSettings.get_setting("application/config/version", "")),
+		"service": str(Service.connection.get("version", "")),
+	}
+
+## The Device step's text for facts ([method _device_facts]).
+static func device_text(f:Dictionary) -> String:
+	var lines = ["Claim for: %s, at %s" % [f.get("company", "") if str(f.get("company", "")) != "" else "(no company picked)",
+		f.get("location", "") if str(f.get("location", "")) != "" else "(no location picked)"]]
+	if str(f.get("owner", "")) != "":
+		lines.append("Claimed by: " + str(f.owner))
+	lines.append("")
+	lines.append("Arcade: " + (str(f.arcade) if str(f.get("arcade", "")) != "" else "…"))
+	var s = f.get("server", {})
+	if s is Dictionary and !s.is_empty():
+		lines.append("Server: " + ("Rhema Games' network" if str(s.get("host", "")) == "" else ServerAddress.text(str(s.host), int(s.port), "")))
+		lines.append("Linked to: " + (str(s.linked) if str(s.get("linked", "")) != "" else "not linked now"))
+	lines.append("Network: " + str(f.get("network", "")))
+	var a = Array(f.get("addresses", PackedStringArray()))
+	var v4 = a.filter(func(x): return !str(x).contains(":"))  # IPv4 first: the ones someone types into SSH
+	lines.append("Addresses: " + (", ".join(v4 if !v4.is_empty() else a) if !a.is_empty() else "none"))
+	if f.get("ssh") != null:
+		lines.append("SSH: " + ("on" if f.ssh else "off (no keys)"))
+	if str(f.get("screen", "")) != "":
+		lines.append("Screen: " + str(f.screen))
+	lines.append("System: " + str(f.get("system", "")))
+	lines.append("Thicket app %s, service %s" % [f.get("app", ""), f.get("service", "") if str(f.get("service", "")) != "" else "?"])
+	return "\n".join(lines)
+
 func _on_finish_pressed() -> void:
+	if company_pick.selected < 0 or location_pick.selected < 0 or company_pick.selected >= companies.size() or location_pick.selected >= locations.size():
+		device_status.text = "Pick a company and a location first (Back)."
+		return
+	finish.disabled = true
+	device_status.text = "Claiming…"
 	Service.arcade_claim(companies[company_pick.selected].uuid, locations[location_pick.selected].uuid)
+
+func _unlock() -> void:
+	if device_password.text == "":
+		return
+	device_status.text = "Opening your key…"
+	Service.unlock_key(device_password.text)
+
+## Choose file… (235): on Thicket-OS the USB sticks are mounted read-only first; a file dialog puts the path in the entry.
+func _choose_code() -> void:
+	if on_os and !_mounted:
+		code_info.text = "Looking at the USB sticks…"
+		ThicketOS.ask({"MEDIA": "mount"}, func(err):
+			if err != "":
+				code_info.text = "Couldn't open the USB sticks: " + err
+				return
+			_mounted = true
+			code_info.text = ""
+			_open_code_dialog())
+		return
+	_open_code_dialog()
+
+func _open_code_dialog() -> void:
+	var d = FileDialog.new()
+	d.access = FileDialog.ACCESS_FILESYSTEM
+	d.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	d.title = "The claim code file (claim-1.code, in the THICKET-AUTO folder)"
+	d.filters = PackedStringArray(["*.code ; Claim codes", "* ; Any file"])
+	d.current_dir = ThicketOS.MEDIA if on_os else _media_dir()
+	d.file_selected.connect(func(path):
+		code_entry.text = path
+		code_info.text = "Press Claim to claim this machine with it."
+		d.queue_free())
+	d.canceled.connect(d.queue_free)
+	add_child(d)
+	d.popup_centered_ratio(0.8)
+	if on_os and DirAccess.get_directories_at(ThicketOS.MEDIA).is_empty():
+		code_info.text = "No USB stick found: plug one in and press Choose file… again."
+
+## Where USB sticks show up off Thicket-OS (a desktop mounts them under /run/media or /media).
+static func _media_dir() -> String:
+	var user = OS.get_environment("USER")
+	for d in ["/run/media/" + user, "/media/" + user, "/media", OS.get_environment("HOME")]:
+		if d != "" and DirAccess.dir_exists_absolute(d):
+			return d
+	return "/"
 
 func _network_settings() -> Dictionary:
 	return {
