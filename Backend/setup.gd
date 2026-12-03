@@ -290,6 +290,7 @@ func _build_code() -> void:
 	owner_form.add_child(code_info)
 
 func _show(panel) -> void:
+	visible = panel != null  # the layer itself: loading.tscn starts it hidden (233)
 	for p in panels:
 		p.visible = p == panel
 	if panel:  # back to its own size, centred: a step that grew once (text laid out before it had a width) stays on screen
