@@ -1,7 +1,7 @@
 extends SceneTree
 ## 0.4.0 (215): the arcade's screens on a portrait screen (800x1280) and, to compare, landscape (1280x800). Each is
 ## drawn in an offscreen viewport of that size and saved as a PNG, for a person to look over; it also checks that
-## no step's panel runs off the screen. Needs a display (it renders), not a Thicket service:
+## no step's panel runs off the screen, and that an unclaimed arcade shows setup by itself. Needs a display (it renders), not a Thicket service:
 ##   tests/portrait.sh [OUT]   (OUT: ~/Videos/thicket-portrait-<date>)
 var fails = 0
 func ok(what, cond, detail = ""):
@@ -29,7 +29,15 @@ func _screens(size:Vector2i) -> void:
 	vp.add_child(scene)
 	await create_timer(1.0).timeout
 	var setup = scene.get_node("Setup")
-	setup.visible = true  # loading.tscn keeps the layer hidden
+	if tag == "portrait":  # 233: an unclaimed arcade's setup shows by itself (the layer starts hidden in loading.tscn)
+		ok("setup is hidden until the service answers", !setup.visible)
+		root.get_node("Service").from_peer.emit(0, "system_config", {"owner_id": ""})
+		await create_timer(0.3).timeout
+		ok("an unclaimed arcade shows setup's Welcome step", setup.visible and setup.get_node("Welcomne").is_visible_in_tree())
+		await _shot(vp, "portrait-setup-unclaimed")
+		root.get_node("Service").from_peer.emit(0, "system_config_saved", {})
+		await create_timer(0.1).timeout
+		ok("setup hides again once it's saved", !setup.visible)
 	for p in setup.panels:
 		setup._show(p)
 		await create_timer(0.3).timeout
