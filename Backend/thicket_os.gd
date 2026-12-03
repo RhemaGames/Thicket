@@ -13,6 +13,8 @@ const SETTINGS = "/etc/thicket-os/settings.env"
 const KEYS = "/etc/thicket-os/authorized_keys"
 ## Seconds to wait for the helper's answer: a new server restarts the service, Wi-Fi may take a while to join.
 const WAIT = 60.0
+## Where MEDIA=mount puts the USB sticks, read-only (235).
+const MEDIA = "/run/thicket-os/media"
 ## The rotations DISPLAY_ROTATION takes, and how they're named here.
 const ROTATIONS = {"normal": "Landscape", "right": "Portrait (turned right)", "left": "Portrait (turned left)",
 	"inverted": "Upside down"}
@@ -103,7 +105,20 @@ static func ssh_on(path:String = KEYS) -> bool:
 static func addresses() -> PackedStringArray:
 	var out = PackedStringArray()
 	for a in IP.get_local_addresses():
-		if a.begins_with("127.") or a == "::1" or a.begins_with("fe80:") or a.begins_with("169.254."):
+		if a.begins_with("127.") or a in ["::1", "0:0:0:0:0:0:0:1"] or a.begins_with("fe80:") or a.begins_with("169.254."):
 			continue
 		out.append(a)
 	return out
+
+## The claim code in text: the code itself, or the path of a file holding it (235). Returns {code} or {error}.
+static func claim_code_from(text:String) -> Dictionary:
+	var t = text.strip_edges()
+	if t.begins_with("/"):
+		if !FileAccess.file_exists(t):
+			return {"error": "There's no file %s" % t}
+		var f = FileAccess.open(t, FileAccess.READ)
+		if f == null or f.get_length() > 16384:
+			return {"error": "Can't read %s" % t}
+		t = f.get_as_text().strip_edges()
+	t = t.replace("\n", "").replace("\r", "").replace(" ", "")
+	return {"code": t}
