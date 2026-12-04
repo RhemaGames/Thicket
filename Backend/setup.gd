@@ -11,6 +11,10 @@ extends CanvasLayer
 ## be claimed and the machine's settings; its Claim asks for the password if the login's key isn't open, and shows
 ## why a claim fails. A new arcade is moved to a nearer node seconds after it links, so the Server step waits until
 ## the link is steady, and the company step says when its lists can't load (236).
+##
+## What the installer already set (242: settings.env's DISPLAY_ROTATION, WIFI_SSID and SERVER_HOST) isn't asked
+## again: Welcome says what was set, and setup goes past those steps (the server's once its link is steady). Back
+## still reaches them, to change one.
 
 const ThicketOS = preload("res://Backend/thicket_os.gd")
 const ServerAddress = preload("res://addons/thicket_sdk/network/server_address.gd")
@@ -50,6 +54,10 @@ var code_info := Label.new()
 var claim_info:Dictionary = {}  # system.claim_info, once asked
 var _linking := {}  # the server being linked to: {host, port, fingerprint, until, seen, steady}
 var _mounted := false  # MEDIA=mount asked (235)
+var preset := {}  # settings.env when Welcome's button was pressed: what the install set (242)
+var preset_info := Label.new()
+var settings_path := ThicketOS.SETTINGS  # where preset comes from (a test points it elsewhere)
+var _server_auto := true  # the Server step set at install goes by itself once; after that it's asked (242)
 var place_retry := Button.new()
 var place_next := Button.new()
 var device_details := Label.new()
@@ -76,7 +84,11 @@ func _ready() -> void:
 	network_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	$Network/VBoxContainer.add_child(network_info)
 	$Network/VBoxContainer.move_child(network_info, $Network/VBoxContainer/Control.get_index())
-	$Welcomne/VBoxContainer/Control/Welcome.pressed.connect(func(): _show(screen if on_os else $Network))
+	preset_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preset_info.custom_minimum_size.x = TEXT_WIDTH
+	$Welcomne/VBoxContainer.add_child(preset_info)
+	$Welcomne/VBoxContainer.move_child(preset_info, $Welcomne/VBoxContainer/Control.get_index())
+	$Welcomne/VBoxContainer/Control/Welcome.pressed.connect(_after_welcome)
 	$Network/VBoxContainer/Control/Next.pressed.connect(_on_network_next)
 	$Network/VBoxContainer/Control/Cancel.pressed.connect(_show.bind(null))
 	owner_form.get_node("HBoxContainer/Button").pressed.connect(_on_connect_pressed)
@@ -154,12 +166,65 @@ func _build_screen() -> void:
 		box.add_child(b)
 	screen_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(screen_info)
-	_buttons(box, _show.bind($Welcomne), "Next", _show.bind($Network))
+	_buttons(box, _show.bind($Welcomne), "Next", _after_screen)
 
 func _turn(rotation:String) -> void:
 	screen_info.text = "Turning…"
 	ThicketOS.ask({"DISPLAY_ROTATION": rotation}, func(err):
 		screen_info.text = ("Turned: %s." % ThicketOS.ROTATIONS[rotation]) if err == "" else "Couldn't turn it: " + err)
+
+## The steps the install already answered (242), of "screen", "network" and "server": from settings (settings.env;
+## an install writes DISPLAY_ROTATION, WIFI_SSID, "" for a cable, and SERVER_HOST, "" for Rhema Games' network),
+## skipped only on Thicket-OS. The network is skipped only while the service is linked through it.
+static func skipped(settings:Dictionary, os:bool, linked:bool) -> Array:
+	var out = []
+	if !os:
+		return out
+	if settings.has("DISPLAY_ROTATION") and str(settings.DISPLAY_ROTATION) in ThicketOS.ROTATIONS:
+		out.append("screen")
+	if settings.has("WIFI_SSID") and linked:
+		out.append("network")
+	if settings.has("SERVER_HOST"):
+		out.append("server")
+	return out
+
+## Welcome's line about what the install set (242), "" if nothing.
+static func preset_text(settings:Dictionary, os:bool) -> String:
+	if !os or !settings.has("INSTALLED"):
+		return ""
+	var parts = []
+	if str(settings.get("DISPLAY_ROTATION", "")) in ThicketOS.ROTATIONS:
+		parts.append("screen: " + ThicketOS.ROTATIONS[str(settings.DISPLAY_ROTATION)])
+	if settings.has("WIFI_SSID"):
+		parts.append(("Wi-Fi " + str(settings.WIFI_SSID)) if str(settings.WIFI_SSID) != "" else "a network cable")
+	if settings.has("SERVER_HOST"):
+		parts.append(("server " + str(settings.SERVER_HOST)) if str(settings.SERVER_HOST) != "" else "Rhema Games' network")
+	if parts.is_empty():
+		return ""
+	return "Set when it was installed: %s. Setup goes past these; use Back to change one." % ", ".join(parts)
+
+func _linked() -> bool:
+	return str(claim_info.get("server", {}).get("linked", "")) != ""
+
+func _after_welcome() -> void:
+	preset = ThicketOS.settings(settings_path) if on_os else {}
+	if on_os and !("screen" in skipped(preset, on_os, _linked())):
+		_show(screen)
+	else:
+		_after_screen()
+
+func _after_screen() -> void:
+	var skip = skipped(preset, on_os, _linked())
+	if "network" in skip:
+		var ssid = str(preset.get("WIFI_SSID", ""))
+		connection_type.get_node("wifi").button_pressed = ssid != ""
+		connection_type.get_node("wired").button_pressed = ssid == ""
+		connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text = ssid
+		_to_server()
+	else:
+		if on_os and preset.has("WIFI_SSID") and str(preset.WIFI_SSID) != "":
+			network_info.text = "The Wi-Fi set at install (%s) isn't linked to the server yet: check it, or choose another." % preset.WIFI_SSID
+		_show($Network)
 
 ## Network's Next: on Thicket-OS, Wi-Fi is joined now (214), and Next waits to say whether it worked.
 func _on_network_next() -> void:
@@ -199,8 +264,18 @@ func _build_server() -> void:
 
 func _to_server() -> void:
 	server_info.text = ""
+	_fill_server(claim_info.get("server", {}))
 	_show(server)
 	Service.request_claim_info()
+	if _server_auto and "server" in skipped(preset, on_os, _linked()) and same_server(wanted_server(), claim_info.get("server", {})):
+		# set at install (242): no question, only the wait for a steady link (236), then Owner
+		_server_auto = false
+		var want = wanted_server()
+		server_info.text = "Set at install: %s. Linking…" % ("Rhema Games' network" if want.host == "" else want.host)
+		server_next.disabled = true
+		_linking = want.duplicate()
+		_linking.until = Time.get_ticks_msec() + int(LINK_WAIT * 1000)
+		_poll_link()
 
 ## The server the Server step asks for: {host, port, fingerprint}, host "" for Rhema Games' network; {} if the
 ## address isn't valid.
@@ -356,6 +431,8 @@ func _on_from_peer(_id, type, data) -> void:
 			connection_type.get_node("wifi").button_pressed = data.get("network_wireless", false)
 			connection_type.get_node("wired").button_pressed = data.get("network_wired", false)
 			connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text = str(data.get("network_ssid", ""))
+			preset_info.text = preset_text(ThicketOS.settings(settings_path), on_os)
+			preset_info.visible = preset_info.text != ""
 			_show($Welcomne)
 			_code_refused()
 		"claim_info":

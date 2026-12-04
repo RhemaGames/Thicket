@@ -46,6 +46,7 @@ func _screens(size:Vector2i) -> void:
 		ok("%s: setup step %s fits the screen" % [tag, p.name], r.position.x >= 0 and r.position.y >= 0 and r.end.x <= size.x and r.end.y <= size.y, r)
 	if tag == "portrait":
 		await _setup_fixes(setup, vp, size)
+		await _install_sync(setup, vp)
 	setup._show(null)
 	var list = scene.get_node("GameList")
 	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
@@ -132,6 +133,40 @@ func _setup_fixes(setup, vp:SubViewport, size:Vector2i) -> void:
 	await _shot(vp, "portrait-setup-device-password")
 	svc.network_info.emit("error", {"kind": "system.claim", "error": "Not allowed"})
 	ok("237: a refused claim says why, on the Device step", setup.device_status.text == "Couldn't claim it: Not allowed" and !setup.finish.disabled, setup.device_status.text)
+
+## 242: what the installer set isn't asked again.
+func _install_sync(setup, vp:SubViewport) -> void:
+	var S = setup.get_script()
+	var inst = {"DISPLAY_ROTATION": "right", "WIFI_SSID": "Arcade Wi-Fi", "SERVER_HOST": "", "INSTALLED": "1796300000"}
+	ok("242: the install's screen, Wi-Fi and server are skipped while linked", S.skipped(inst, true, true) == ["screen", "network", "server"], S.skipped(inst, true, true))
+	ok("242: ...but not the Wi-Fi while it isn't linked", S.skipped(inst, true, false) == ["screen", "server"])
+	ok("242: ...and nothing off Thicket-OS, or on an older install", S.skipped(inst, false, true) == [] and S.skipped({}, true, true) == [])
+	ok("242: Welcome says what the install set", S.preset_text(inst, true) == "Set when it was installed: screen: %s, Wi-Fi Arcade Wi-Fi, Rhema Games' network. Setup goes past these; use Back to change one." % load("res://Backend/thicket_os.gd").ROTATIONS.right, S.preset_text(inst, true))
+	ok("242: ...a cable and an own server too", S.preset_text({"WIFI_SSID": "", "SERVER_HOST": "thicket.example.com", "INSTALLED": "1"}, true).contains("a network cable, server thicket.example.com"))
+	var f = FileAccess.open("user://settings.env", FileAccess.WRITE)
+	f.store_string("# test\nSERVER_HOST=\nSERVER_PORT=63000\nDISPLAY_ROTATION=right\nWIFI_SSID=Arcade Wi-Fi\nINSTALLED=1796300000\n")
+	f.close()
+	setup.settings_path = ProjectSettings.globalize_path("user://settings.env")
+	setup.on_os = true
+	setup.claim_info = {"rdns": "com.rhemagames.thicket-arcade.38e6d9f2c9d939be81d8143f6b5464d4",
+		"server": {"host": "", "port": 63000, "fingerprint": "", "linked": "192.168.1.88:63000"}}
+	setup._show(null)  # system_config shows Welcome only when no step is up
+	root.get_node("Service").from_peer.emit(0, "system_config", {"owner_id": ""})
+	await create_timer(0.3).timeout
+	ok("242: Welcome shows what the install set", setup.preset_info.visible and setup.preset_info.text.begins_with("Set when it was installed"), setup.preset_info.text)
+	await _shot(vp, "portrait-setup-welcome-installed")
+	setup.get_node("Welcomne/VBoxContainer/Control/Welcome").pressed.emit()
+	await create_timer(0.3).timeout
+	ok("242: Welcome goes past Screen and Network to Server, which waits for the link", setup.server.visible and setup.server_info.text.begins_with("Set at install: Rhema Games' network") and setup.server_next.disabled, setup.server_info.text)
+	ok("242: the Wi-Fi set at install is what gets saved", setup.connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text == "Arcade Wi-Fi" and setup.connection_type.get_node("wifi").button_pressed)
+	await _shot(vp, "portrait-setup-server-installed")
+	for i in 3:
+		root.get_node("Service").from_peer.emit(0, "claim_info", setup.claim_info)
+	await create_timer(0.3).timeout
+	ok("242: once the link is steady it goes on to Owner by itself", setup.get_node("Owner").visible)
+	setup._linking = {}
+	setup.on_os = false
+	setup.preset = {}
 
 func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw
