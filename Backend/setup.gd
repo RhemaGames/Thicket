@@ -12,6 +12,10 @@ extends CanvasLayer
 ## why a claim fails. A new arcade is moved to a nearer node seconds after it links, so the Server step waits until
 ## the link is steady, and the company step says when its lists can't load (236).
 ##
+## SSH (245b, Thicket-OS only): remote access for maintenance, which the installer no longer asks about. It takes
+## only the keys given here (pasted, or read from a USB stick's authorized_keys and *.pub), and shows the machine's
+## own host key to check the first login against.
+##
 ## The Device step also names the arcade (243): consoles (Mgr) show its hostname in place of its id, and Thicket-OS
 ## names the machine after it.
 ##
@@ -70,6 +74,11 @@ var device_password := LineEdit.new()
 var device_hostname := LineEdit.new()  # 243: what this arcade is called
 var _claim_after_name := false  # Claim pressed: claim once the name is taken
 var finish:Button
+var ssh:PanelContainer  # 245b
+var ssh_allow := CheckBox.new()
+var ssh_keys := TextEdit.new()
+var ssh_info := Label.new()
+var ssh_next:Button
 
 func _ready() -> void:
 	on_os = ThicketOS.available()
@@ -77,11 +86,12 @@ func _ready() -> void:
 	var welcome = $Welcomne/VBoxContainer/RichTextLabel
 	welcome.fit_content = false  # measured before it has a width, it grew the panel off the screen
 	welcome.custom_minimum_size = Vector2(TEXT_WIDTH, 200)
-	for l in [screen_info, server_info, network_info, code_info, place_info, device_details, device_status]:
+	for l in [screen_info, server_info, network_info, code_info, place_info, device_details, device_status, ssh_info]:
 		l.custom_minimum_size.x = TEXT_WIDTH
 	connection_type.get_node("WifiOpts/WifiPassword/Password").secret = true
 	_build_screen()
 	_build_server()
+	_build_ssh()
 	_build_place()
 	_build_code()
 	_build_device()
@@ -97,7 +107,11 @@ func _ready() -> void:
 	$Network/VBoxContainer/Control/Next.pressed.connect(_on_network_next)
 	$Network/VBoxContainer/Control/Cancel.pressed.connect(_show.bind(null))
 	owner_form.get_node("HBoxContainer/Button").pressed.connect(_on_connect_pressed)
-	$Owner/VBoxContainer/Control/Back.pressed.connect(_show.bind(server))
+	$Owner/VBoxContainer/Control/Back.pressed.connect(func():
+		if on_os:
+			_show_ssh()
+		else:
+			_show(server))
 	$Owner/VBoxContainer/Control/Continue.pressed.connect(func():
 		if logged_in:
 			_show(place)
@@ -308,7 +322,7 @@ func _on_server_next() -> void:
 		server_info.text = "That should look like thicket.example.com:63000#fingerprint (64 hex digits)."
 		return
 	if same_server(want, claim_info.get("server", {})):
-		_show($Owner)
+		_after_server()
 		return
 	if !on_os:
 		server_info.text = "This arcade can't change its own server. " + manual_change(want)
@@ -324,6 +338,111 @@ func _on_server_next() -> void:
 		_linking = want.duplicate()
 		_linking.until = Time.get_ticks_msec() + int(LINK_WAIT * 1000)
 		_poll_link())
+
+## SSH (245b) on Thicket-OS, then Owner. Once it has keys (an unattended install's, or set here before) it's
+## skipped, as other answered steps are (242); Back from Owner still reaches it.
+func _after_server() -> void:
+	if !on_os or !ThicketOS.keys().is_empty():
+		_show($Owner)
+		return
+	_show_ssh()
+
+func _show_ssh() -> void:
+	var keys = ThicketOS.keys()
+	ssh_allow.button_pressed = !keys.is_empty()
+	ssh_keys.text = "\n".join(keys)
+	ssh_info.text = ssh_text(keys, ThicketOS.host_key_fingerprint())
+	_show(ssh)
+
+func _build_ssh() -> void:
+	var made = _step("SSH", $Owner)
+	ssh = made[0]
+	var box = made[1]
+	box.add_child(_wrapped("Remote access (SSH) for maintenance, with keys only: no passwords. Leave it off if nobody needs it."))
+	ssh_allow.text = "Allow SSH with these keys"
+	box.add_child(ssh_allow)
+	ssh_keys.placeholder_text = "Paste public keys here, one per line (ssh-ed25519 AAAA… name)"
+	ssh_keys.custom_minimum_size = Vector2(TEXT_WIDTH, 140)
+	ssh_keys.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	ssh_keys.text_changed.connect(func(): ssh_allow.button_pressed = ssh_keys.text.strip_edges() != "")
+	box.add_child(ssh_keys)
+	var from_stick = Button.new()
+	from_stick.text = "Keys from a USB stick"
+	from_stick.pressed.connect(_ssh_from_stick)
+	box.add_child(from_stick)
+	ssh_info.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # a fingerprint is one long word
+	box.add_child(ssh_info)
+	ssh_next = _buttons(box, _show.bind(server), "Next", _on_ssh_next)
+
+## The SSH step's line: how it is now.
+static func ssh_text(keys:Array, host_key:String) -> String:
+	if keys.is_empty():
+		return "SSH is off."
+	return "SSH is on, for %d key%s.%s" % [keys.size(), "" if keys.size() == 1 else "s",
+		("\nThis machine's host key: " + host_key) if host_key != "" else ""]
+
+## The SSH keys in text: one per line, comments and blank lines left out. {keys} or {error} for the first bad line.
+static func keys_from(text:String) -> Dictionary:
+	var out = []
+	for line in text.split("\n"):
+		var l = line.strip_edges()
+		if l == "" or l.begins_with("#"):
+			continue
+		if !ThicketOS.looks_like_key(l):
+			return {"error": "That isn't an SSH public key: %s…" % l.left(30)}
+		if !(l in out):
+			out.append(l)
+	return {"keys": out}
+
+func _on_ssh_next() -> void:
+	var got = keys_from(ssh_keys.text) if ssh_allow.button_pressed else {"keys": []}
+	if got.has("error"):
+		ssh_info.text = got.error
+		return
+	if ssh_allow.button_pressed and got.keys.is_empty():
+		ssh_info.text = "Paste a key, or turn SSH off."
+		return
+	if got.keys == ThicketOS.keys():
+		_show($Owner)
+		return
+	ssh_info.text = "Saving…"
+	ssh_next.disabled = true
+	ThicketOS.ask({"SSH_KEYS": "|".join(got.keys)}, func(err):
+		ssh_next.disabled = false
+		if err != "":
+			ssh_info.text = "Couldn't change SSH: " + err
+			return
+		ssh_info.text = ssh_text(got.keys, ThicketOS.host_key_fingerprint())
+		if got.keys.is_empty():
+			_show($Owner)
+		else:  # on: the host key stays shown until Next again, to note it
+			ssh_keys.text = "\n".join(got.keys))
+
+## Keys from USB sticks (mounted read-only, as for a claim code file): authorized_keys and *.pub at the top of each,
+## and in a THICKET-AUTO folder there or one folder down.
+func _ssh_from_stick() -> void:
+	ssh_info.text = "Looking at the USB sticks…"
+	var read = func():
+		var found = ThicketOS.keys_on_media(ThicketOS.MEDIA)
+		if found.is_empty():
+			ssh_info.text = "No keys found: put authorized_keys or a .pub file at the top of the stick, plug it in, and try again."
+			return
+		var have = keys_from(ssh_keys.text).get("keys", [])
+		for k in found:
+			if !(k in have):
+				have.append(k)
+		ssh_keys.text = "\n".join(have)
+		ssh_allow.button_pressed = true
+		ssh_info.text = "Found %d key%s. Next turns SSH on for them." % [found.size(), "" if found.size() == 1 else "s"]
+	if _mounted:
+		read.call()
+		return
+	ThicketOS.ask({"MEDIA": "mount"}, func(err):
+		if err != "":
+			ssh_info.text = "Couldn't open the USB sticks: " + err
+			return
+		_mounted = true
+		read.call())
 
 ## After a new server: the service restarts and links again; asks until it has.
 func _poll_link() -> void:
@@ -458,7 +577,7 @@ func _on_from_peer(_id, type, data) -> void:
 						_linking = {}
 						server_next.disabled = false
 						server_info.text = "Linked to %s." % s.linked
-						_show($Owner)
+						_after_server()
 			_code_refused()
 		"system_config_saved":
 			_show(null)
