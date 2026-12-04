@@ -48,6 +48,7 @@ func _screens(size:Vector2i) -> void:
 		await _setup_fixes(setup, vp, size)
 		await _install_sync(setup, vp)
 		await _hostname_step(setup, vp)
+		await _ssh_step(setup, vp)
 	setup._show(null)
 	var list = scene.get_node("GameList")
 	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
@@ -164,7 +165,10 @@ func _install_sync(setup, vp:SubViewport) -> void:
 	for i in 3:
 		root.get_node("Service").from_peer.emit(0, "claim_info", setup.claim_info)
 	await create_timer(0.3).timeout
-	ok("242: once the link is steady it goes on to Owner by itself", setup.get_node("Owner").visible)
+	ok("242: once the link is steady it goes on by itself, to SSH on Thicket-OS (245b: the install no longer asks)", setup.ssh.visible)
+	setup.ssh_next.pressed.emit()  # off, as it is
+	await create_timer(0.1).timeout
+	ok("245b: SSH left off goes on to Owner", setup.get_node("Owner").visible)
 	setup._linking = {}
 	setup.on_os = false
 	setup.preset = {}
@@ -203,6 +207,51 @@ func _hostname_step(setup, vp:SubViewport) -> void:
 	setup.device_details.text = S.device_text(setup._device_facts())
 	ok("243: the details say its name", setup.device_details.text.contains("Name: lobby-left"), setup.device_details.text)
 	await _shot(vp, "portrait-setup-device-name")
+
+func _ssh_step(setup, vp:SubViewport) -> void:
+	var S = setup.get_script()
+	var T = load("res://Backend/thicket_os.gd")
+	var tmp = OS.get_cache_dir().path_join("thicket-portrait-ssh-%d" % randi())
+	DirAccess.make_dir_recursive_absolute(tmp.path_join("media/sdb1/Arcade setup/THICKET-AUTO"))
+	var out = []
+	OS.execute("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "tech@shop", "-f", tmp.path_join("k")], out)
+	var key = FileAccess.get_file_as_string(tmp.path_join("k.pub")).strip_edges()
+	out = []
+	OS.execute("ssh-keygen", ["-lf", tmp.path_join("k.pub")], out)
+	var want = str(out[0]).split(" ")[1] if out.size() > 0 and str(out[0]).split(" ").size() > 1 else "?"
+	ok("245b: a key's fingerprint is OpenSSH's", T.fingerprint(key) == want, "%s vs %s" % [T.fingerprint(key), want])
+	ok("245b: a key looks like one, a sentence doesn't", T.looks_like_key(key) and !T.looks_like_key("my key please") and !T.looks_like_key(key + "|x"))
+	ok("245b: keys are read one per line, comments and repeats left out",
+		S.keys_from("# mine\n%s\n\n%s\n" % [key, key]).get("keys", []) == [key])
+	ok("245b: a bad line is named", S.keys_from(key + "\nhello there").get("error", "").begins_with("That isn't an SSH public key: hello there"))
+	var f = FileAccess.open(tmp.path_join("media/sdb1/Arcade setup/THICKET-AUTO/authorized_keys"), FileAccess.WRITE)
+	f.store_string("# for the shop\n" + key + "\n")
+	f.close()
+	ok("245b: keys on a USB stick are found, in a THICKET-AUTO folder one folder down", T.keys_on_media(tmp.path_join("media")) == [key])
+	ok("245b: the step says it's off, or on with the host key", S.ssh_text([], "") == "SSH is off."
+		and S.ssh_text([key], "SHA256:abc") == "SSH is on, for 1 key.\nThis machine's host key: SHA256:abc")
+	var was = setup.on_os
+	setup.on_os = true
+	setup._after_server()
+	await create_timer(0.3).timeout
+	ok("245b: on Thicket-OS the Server step goes on to SSH", setup.ssh.visible)
+	setup.ssh_keys.text = key
+	setup.ssh_keys.text_changed.emit()  # as typing or pasting does
+	ok("245b: a pasted key turns it on", setup.ssh_allow.button_pressed)
+	await _shot(vp, "portrait-setup-ssh")
+	setup.ssh_keys.text = "not a key"
+	setup.ssh_keys.text_changed.emit()
+	setup.ssh_next.pressed.emit()
+	ok("245b: Next refuses a bad key, and says which", setup.ssh_info.text.begins_with("That isn't an SSH public key"), setup.ssh_info.text)
+	setup.on_os = was
+	_rm(tmp)
+
+func _rm(path:String) -> void:
+	for d in DirAccess.get_directories_at(path):
+		_rm(path.path_join(d))
+	for f in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(f))
+	DirAccess.remove_absolute(path)
 
 func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw

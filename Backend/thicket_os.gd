@@ -42,7 +42,8 @@ static func request_text(values:Dictionary) -> String:
 	return out
 
 ## Asks the helper to set [param values] ({KEY: VALUE}: SERVER_HOST, SERVER_PORT, SERVER_FINGERPRINT,
-## SERVER_HOST_LAN, SITE_SHARE, DISPLAY_ROTATION, WIFI_SSID, WIFI_PSK). [param done] gets "" once it's done, or why
+## SERVER_HOST_LAN, SITE_SHARE, DISPLAY_ROTATION, WIFI_SSID, WIFI_PSK, HOSTNAME, SSH_KEYS: "|" between keys, "" for
+## none, 245b). [param done] gets "" once it's done, or why
 ## not.
 static func ask(values:Dictionary, done:Callable) -> void:
 	var text = request_text(values)
@@ -100,6 +101,67 @@ static func ssh_on(path:String = KEYS) -> bool:
 		if l != "" and !l.begins_with("#"):
 			return true
 	return false
+
+## root's SSH keys (245b): authorized_keys' lines, without comments and blank ones.
+static func keys(path:String = KEYS) -> Array:
+	var out = []
+	if !FileAccess.file_exists(path):
+		return out
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		var l = line.strip_edges()
+		if l != "" and !l.begins_with("#"):
+			out.append(l)
+	return out
+
+## True if line looks like one SSH public key ("type base64 [comment]"); Thicket-OS's helper checks it fully.
+static func looks_like_key(line:String) -> bool:
+	var parts = line.strip_edges().split(" ", false)
+	if parts.size() < 2 or line.contains("|"):
+		return false
+	var known = parts[0] in ["ssh-ed25519", "ssh-rsa", "ssh-dss", "sk-ssh-ed25519@openssh.com"] or parts[0].begins_with("ecdsa-sha2-") or parts[0].begins_with("sk-ecdsa-sha2-")
+	return known and parts[1].begins_with("AAAA") and Marshalls.base64_to_raw(parts[1]).size() > 16
+
+## OpenSSH's fingerprint of a public key line ("SHA256:…"), "" if it isn't one.
+static func fingerprint(line:String) -> String:
+	var parts = line.strip_edges().split(" ", false)
+	if parts.size() < 2:
+		return ""
+	var blob = Marshalls.base64_to_raw(parts[1])
+	if blob.is_empty():
+		return ""
+	var h = HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(blob)
+	return "SHA256:" + Marshalls.raw_to_base64(h.finish()).trim_suffix("=").trim_suffix("=")
+
+## This machine's own SSH host key's fingerprint (ed25519), to check a first login against; "" before sshd made it.
+static func host_key_fingerprint(path:String = "/etc/ssh/ssh_host_ed25519_key.pub") -> String:
+	if !FileAccess.file_exists(path):
+		return ""
+	return fingerprint(FileAccess.get_file_as_string(path))
+
+## The SSH keys on the USB sticks under media (245b): authorized_keys and *.pub at the top of each, and in a
+## THICKET-AUTO folder (any letter case) there or one folder down.
+static func keys_on_media(media:String) -> Array:
+	var out = []
+	var dirs = []
+	for stick in DirAccess.get_directories_at(media):
+		var top = media.path_join(stick)
+		dirs.append(top)
+		for d in DirAccess.get_directories_at(top):
+			var sub = top.path_join(d)
+			if d.to_upper() == "THICKET-AUTO":
+				dirs.append(sub)
+			for d2 in DirAccess.get_directories_at(sub):
+				if d2.to_upper() == "THICKET-AUTO":
+					dirs.append(sub.path_join(d2))
+	for d in dirs:
+		for f in DirAccess.get_files_at(d):
+			if f == "authorized_keys" or f.ends_with(".pub"):
+				for k in keys(d.path_join(f)):
+					if looks_like_key(k) and !(k in out):
+						out.append(k)
+	return out
 
 ## This machine's addresses, without loopback and link-local ones.
 static func addresses() -> PackedStringArray:
