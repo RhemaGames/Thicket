@@ -47,6 +47,7 @@ func _screens(size:Vector2i) -> void:
 	if tag == "portrait":
 		await _setup_fixes(setup, vp, size)
 		await _install_sync(setup, vp)
+		await _hostname_step(setup, vp)
 	setup._show(null)
 	var list = scene.get_node("GameList")
 	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
@@ -167,6 +168,41 @@ func _install_sync(setup, vp:SubViewport) -> void:
 	setup._linking = {}
 	setup.on_os = false
 	setup.preset = {}
+
+## 243: the Device step names the arcade, then claims it.
+func _hostname_step(setup, vp:SubViewport) -> void:
+	var S = setup.get_script()
+	var svc = root.get_node("Service")
+	ok("243: the name offered is the arcade's own", S.suggested_hostname({"hostname": "bar-left"}, "ben-desktop") == "bar-left")
+	ok("243: ...or the machine's", S.suggested_hostname({}, "ben-desktop") == "ben-desktop")
+	ok("243: ...but not a generic one (Thicket-OS's own, localhost)", S.suggested_hostname({}, "thicket-arcade") == "" and S.suggested_hostname({}, "localhost") == "")
+	ok("243: Welcome says the name the install set", S.preset_text({"HOSTNAME": "lobby-left", "INSTALLED": "1"}, true).begins_with("Set when it was installed: name lobby-left"))
+	setup.claim_info = {"rdns": "com.rhemagames.thicket-arcade.38e6d9f2c9d939be81d8143f6b5464d4", "hostname": "",
+		"server": {"host": "", "port": 63000, "fingerprint": "", "linked": "192.168.1.88:63000"}}
+	setup.device_hostname.text = ""
+	setup._show_device()
+	await create_timer(0.3).timeout
+	ok("243: the Device step has a Name", setup.device_hostname.is_visible_in_tree())
+	setup.device_hostname.text = "Lobby Left!"
+	setup.finish.pressed.emit()
+	ok("243: a bad name is refused before anything is sent", setup.device_status.text.begins_with("A name is") and !setup.finish.disabled, setup.device_status.text)
+	setup.device_hostname.text = "Lobby-Left"
+	setup.finish.pressed.emit()
+	# here no service answers, so the request fails at once and says so; on an arcade it says "Naming it…" until then
+	ok("243: a good one is sent first (lower case)", setup.device_status.text == "Naming it lobby-left…"
+		or setup.device_status.text == "Couldn't name it: Not connected to the Thicket service", setup.device_status.text)
+	svc.network_info.emit("error", {"kind": "system.hostname", "error": "Not allowed"})
+	ok("243: a refused name says why, and Claim works again", setup.device_status.text == "Couldn't name it: Not allowed" and !setup.finish.disabled)
+	setup._claim_after_name = true  # as while the name is on its way
+	setup.finish.disabled = true
+	svc.from_peer.emit(1, "arcade_hostname", {"hostname": "lobby-left"})
+	await create_timer(0.1).timeout
+	# the claim needs the login's key: here none is open, so it asks for the password (237)
+	ok("243: once it's named, it's claimed", setup.device_status.text.begins_with("Claiming") or setup.device_status.text.begins_with("Couldn't claim")
+		or setup.device_status.text.contains("password"), setup.device_status.text)
+	setup.device_details.text = S.device_text(setup._device_facts())
+	ok("243: the details say its name", setup.device_details.text.contains("Name: lobby-left"), setup.device_details.text)
+	await _shot(vp, "portrait-setup-device-name")
 
 func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw

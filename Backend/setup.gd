@@ -12,6 +12,9 @@ extends CanvasLayer
 ## why a claim fails. A new arcade is moved to a nearer node seconds after it links, so the Server step waits until
 ## the link is steady, and the company step says when its lists can't load (236).
 ##
+## The Device step also names the arcade (243): consoles (Mgr) show its hostname in place of its id, and Thicket-OS
+## names the machine after it.
+##
 ## What the installer already set (242: settings.env's DISPLAY_ROTATION, WIFI_SSID and SERVER_HOST) isn't asked
 ## again: Welcome says what was set, and setup goes past those steps (the server's once its link is steady). Back
 ## still reaches them, to change one.
@@ -64,6 +67,8 @@ var device_details := Label.new()
 var device_status := Label.new()
 var device_key := HBoxContainer.new()  # the password, when the claim needs the login's key (237)
 var device_password := LineEdit.new()
+var device_hostname := LineEdit.new()  # 243: what this arcade is called
+var _claim_after_name := false  # Claim pressed: claim once the name is taken
 var finish:Button
 
 func _ready() -> void:
@@ -199,6 +204,8 @@ static func preset_text(settings:Dictionary, os:bool) -> String:
 		parts.append(("Wi-Fi " + str(settings.WIFI_SSID)) if str(settings.WIFI_SSID) != "" else "a network cable")
 	if settings.has("SERVER_HOST"):
 		parts.append(("server " + str(settings.SERVER_HOST)) if str(settings.SERVER_HOST) != "" else "Rhema Games' network")
+	if str(settings.get("HOSTNAME", "")) != "" and !(str(settings.HOSTNAME) in ThicketOS.GENERIC_HOSTNAMES):
+		parts.insert(0, "name " + str(settings.HOSTNAME))  # 243
 	if parts.is_empty():
 		return ""
 	return "Set when it was installed: %s. Setup goes past these; use Back to change one." % ", ".join(parts)
@@ -473,6 +480,12 @@ func _on_from_peer(_id, type, data) -> void:
 			place_info.text = "Add a location on the Dashboard first, then come back." if locations.is_empty() else ""
 			place_retry.visible = locations.is_empty()
 			place_next.disabled = locations.is_empty()
+		"arcade_hostname":  # 243
+			claim_info.hostname = str(data.get("hostname", ""))
+			device_hostname.text = claim_info.hostname
+			if _claim_after_name and $Device.visible:
+				_claim_after_name = false
+				_claim()
 		"arcade_claimed":
 			code_info.text = ""
 			if logged_in:  # saving the device settings needs the login that claimed it
@@ -508,6 +521,10 @@ func _on_network_info(type, info) -> void:
 	elif kind in ["company.list", "location.list"] and place.visible:  # 236: say why the lists are empty
 		place_info.text = "Couldn't load your %s: %s" % ["companies" if kind == "company.list" else "locations", err]
 		place_retry.visible = true
+	elif kind == "system.hostname" and $Device.visible:  # 243
+		_claim_after_name = false
+		device_status.text = "Couldn't name it: " + err
+		finish.disabled = false
 	elif kind in ["system.claim", "system.set_config"] and $Device.visible:  # 237
 		device_status.text = "Couldn't claim it: " + err
 		finish.disabled = false
@@ -543,6 +560,16 @@ func _on_auth(type, data) -> void:
 ## The Device step (237): what this machine is, what it's about to be claimed for, and Claim.
 func _build_device() -> void:
 	var box = $Device/VBoxContainer/VBoxContainer
+	var name_row = HBoxContainer.new()  # 243
+	var name_label = Label.new()
+	name_label.text = "Name"
+	name_row.add_child(name_label)
+	device_hostname.placeholder_text = "e.g. lobby-left"
+	device_hostname.max_length = 63
+	device_hostname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	device_hostname.tooltip_text = "What consoles call this arcade: a-z, 0-9 and -"
+	name_row.add_child(device_hostname)
+	box.add_child(name_row)
 	device_details.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # an arcade id or fingerprint is one long word
 	box.add_child(device_details)
 	device_password.secret = true
@@ -563,12 +590,22 @@ func _build_device() -> void:
 	finish.pressed.connect(_on_finish_pressed)
 
 func _show_device() -> void:
+	if device_hostname.text == "":
+		device_hostname.text = suggested_hostname(claim_info, ThicketOS.machine_hostname())
 	device_status.text = ""
 	device_key.visible = false
 	finish.disabled = false
 	device_details.text = device_text(_device_facts())
 	_show($Device)
 	Service.request_claim_info()  # the server and link, fresh
+
+## The name the Device step offers (243): the arcade's own, or the machine's unless it's a generic one, or "".
+static func suggested_hostname(info:Dictionary, machine:String) -> String:
+	var h = str(info.get("hostname", ""))
+	if h != "":
+		return h
+	var valid = RegEx.create_from_string("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$").search(machine) != null
+	return machine if valid and !(machine in ThicketOS.GENERIC_HOSTNAMES) else ""
 
 ## What the Device step shows, from setup's answers and the machine.
 func _device_facts() -> Dictionary:
@@ -578,6 +615,7 @@ func _device_facts() -> Dictionary:
 		"company": str(companies[company_pick.selected].company_name) if company_pick.selected >= 0 and company_pick.selected < companies.size() else "",
 		"location": str(locations[location_pick.selected].location_name) if location_pick.selected >= 0 and location_pick.selected < locations.size() else "",
 		"owner": str(Service.network_data.get("username", "")),
+		"hostname": str(claim_info.get("hostname", "")),
 		"arcade": str(claim_info.get("rdns", "")),
 		"server": claim_info.get("server", {}),
 		"network": ("Wi-Fi " + connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()) if wifi else "Network cable",
@@ -596,6 +634,8 @@ static func device_text(f:Dictionary) -> String:
 	if str(f.get("owner", "")) != "":
 		lines.append("Claimed by: " + str(f.owner))
 	lines.append("")
+	if str(f.get("hostname", "")) != "":
+		lines.append("Name: " + str(f.hostname))
 	lines.append("Arcade: " + (str(f.arcade) if str(f.get("arcade", "")) != "" else "…"))
 	var s = f.get("server", {})
 	if s is Dictionary and !s.is_empty():
@@ -617,7 +657,19 @@ func _on_finish_pressed() -> void:
 	if company_pick.selected < 0 or location_pick.selected < 0 or company_pick.selected >= companies.size() or location_pick.selected >= locations.size():
 		device_status.text = "Pick a company and a location first (Back)."
 		return
+	var n = device_hostname.text.strip_edges().to_lower()
+	if n != "" and !Service.valid_hostname(n):
+		device_status.text = "A name is 1 to 63 of a-z, 0-9 and -, not starting or ending with -."
+		return
 	finish.disabled = true
+	if n != "" and n != str(claim_info.get("hostname", "")):  # 243: named first, then claimed
+		device_status.text = "Naming it %s…" % n
+		_claim_after_name = true
+		Service.set_arcade_hostname(n)
+		return
+	_claim()
+
+func _claim() -> void:
 	device_status.text = "Claiming…"
 	Service.arcade_claim(companies[company_pick.selected].uuid, locations[location_pick.selected].uuid)
 

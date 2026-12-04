@@ -122,3 +122,16 @@ static func claim_code_from(text:String) -> Dictionary:
 		t = f.get_as_text().strip_edges()
 	t = t.replace("\n", "").replace("\r", "").replace(" ", "")
 	return {"code": t}
+
+## This machine's hostname, lower case ("" if it can't be read). 243: setup offers it as the arcade's name unless it's
+## one every machine of a kind has.
+static func machine_hostname() -> String:
+	for f in ["/proc/sys/kernel/hostname", "/etc/hostname"]:
+		if FileAccess.file_exists(f):
+			var h = FileAccess.get_file_as_string(f).strip_edges().to_lower()
+			if h != "":
+				return h
+	return ""
+
+## Hostnames that name nothing in particular (Thicket-OS's own before it's named, and distributions' defaults).
+const GENERIC_HOSTNAMES = ["thicket-arcade", "localhost", "nixos", "debian", "ubuntu", "fedora"]
