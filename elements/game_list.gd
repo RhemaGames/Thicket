@@ -2,6 +2,10 @@ extends CanvasLayer
 
 ## Games installed on this arcade, from the Thicket service. Start toggles the list. Launching a
 ## game hides it until the game exits, and tells the service a session is running.
+## Play time (0.4.x, 247b): the time left on this machine shows above the games. Where the location sells play time
+## (pay-to-play), games don't start while it's locked (no time left), and Buy play time opens instead. A game that's
+## running when the time runs out plays on; once it's over (the game says game over, or it exits) the arcade locks,
+## and a game still open then is closed.
 
 ## A Godot binary that runs a game's .pck. Release exports refuse --main-pack (no path overrides), so the
 ## packages ship Godot's own binary next to the app as godot-runner; the user:// one is for a hand-made setup.
@@ -15,6 +19,8 @@ var buy := Button.new()  # 0.4.0: Buy play time (this location's prices, paid by
 var buy_list := VBoxContainer.new()
 var machine_button := Button.new()  # 0.4.0 (216): This machine, for the company's owner or an admin
 var machine = preload("res://Backend/machine.gd").new()
+var time_label := Label.new()  # 247b
+var play_time := {"left": 0.0, "counting": false, "pay_to_play": false, "locked": false, "grace": false}
 
 func _ready() -> void:
 	layer = 10
@@ -36,6 +42,9 @@ func _ready() -> void:
 		visible = false
 		machine.show_panel())
 	top.add_child(machine_button)
+	time_label.name = "PlayTime"
+	time_label.visible = false
+	top.add_child(time_label)
 	column.add_child(top)
 	buy_list.name = "Prices"
 	column.add_child(buy_list)
@@ -50,7 +59,9 @@ func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
 	Service.connection_state.connect(func(st):
 		if st.state == "connected":
-			Service.request_games())
+			Service.request_games()
+			Service.request_play_time())
+	Service.play_time_changed.connect(_on_play_time)
 
 func toggle() -> void:
 	if pid != -1:  # a game is running
@@ -147,7 +158,27 @@ func _first_image(v) -> Image:
 				return image
 	return null
 
+## The arcade's play time changed (247b). Locked with a game still open: its round is over, so it's closed.
+func _on_play_time(state:Dictionary) -> void:
+	play_time = state
+	_show_time()
+	if play_time.get("locked") == true and pid != -1:
+		print("Play time is up and the game is over: closing it")
+		OS.kill(pid)
+
+func _show_time() -> void:
+	var left = int(play_time.get("left", 0.0))
+	time_label.visible = play_time.get("pay_to_play") == true or left > 0
+	if play_time.get("locked") == true:
+		time_label.text = "Time's up: buy play time to play"
+	else:
+		time_label.text = "Play time left: %d:%02d" % [left / 60, left % 60]
+
 func launch(game:Dictionary) -> void:
+	if play_time.get("locked") == true:  # 247b: pay-to-play with no time left
+		_show_time()
+		show_prices()
+		return
 	var path = game.path
 	var args = []
 	if game.kind == "pck":
@@ -170,7 +201,12 @@ func _runner() -> String:
 		return ProjectSettings.globalize_path(RUNNER)
 	return OS.get_executable_path()
 
-func _process(_delta:float) -> void:
+func _process(delta:float) -> void:
+	if play_time.get("counting") == true and float(play_time.get("left", 0.0)) > 0.0:  # between the service's pushes
+		var was = int(play_time.left)
+		play_time.left = maxf(float(play_time.left) - delta, 0.0)
+		if int(play_time.left) != was:
+			_show_time()
 	if pid != -1 and !OS.is_process_running(pid):
 		pid = -1
 		Service.session_end()
