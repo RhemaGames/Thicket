@@ -49,6 +49,7 @@ func _screens(size:Vector2i) -> void:
 		await _install_sync(setup, vp)
 		await _hostname_step(setup, vp)
 		await _ssh_step(setup, vp)
+		await _claimed_meanwhile(setup)
 	setup._show(null)
 	var list = scene.get_node("GameList")
 	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
@@ -257,3 +258,33 @@ func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw
 	var img = vp.get_texture().get_image()
 	img.save_png(out.path_join(name + ".png"))
+
+## The installer's claim code claims the arcade after setup came up (seen live 2026-12-05): setup ends by itself,
+## on whatever step it's on, instead of asking for a login and a claim the server then refuses as "Already claimed".
+func _claimed_meanwhile(setup) -> void:
+	var svc = root.get_node("Service")
+	var where = {"company": "", "location": "", "server": {}}
+	for step in [setup.get_node("Welcomne"), setup.get_node("Owner"), setup.place, setup.get_node("Device")]:
+		setup.set("_claiming", false)
+		setup._show(step)
+		svc.from_peer.emit(0, "claim_info", where)
+		await create_timer(0.1).timeout
+		ok("unclaimed: setup stays on %s" % step.name, setup.visible and step.visible)
+		svc.from_peer.emit(0, "claim_info", where.merged({"company": "c1", "location": "l1"}, true))
+		await create_timer(0.1).timeout
+		ok("...claimed by the installer's code meanwhile: setup ends (from %s)" % step.name, !setup.visible and !setup._showing())
+	setup._show(setup.get_node("Owner"))
+	svc.from_peer.emit(0, "system_config", {"owner_id": "u1"})
+	await create_timer(0.1).timeout
+	ok("...also when the device settings come back with an owner", !setup._showing())
+	setup._show(setup.get_node("Device"))
+	setup.set("_claiming", true)  # this setup's own Claim, under way
+	svc.from_peer.emit(0, "claim_info", where.merged({"company": "c1", "location": "l1"}, true))
+	await create_timer(0.1).timeout
+	ok("its own claim under way: setup stays to save the settings", setup.get_node("Device").visible)
+	svc.network_info.emit("error", {"kind": "system.claim", "error": "Already claimed"})
+	await create_timer(0.1).timeout
+	ok("a refused claim is no longer under way", setup.get("_claiming") == false)
+	ok("a claim check runs every few seconds while setup shows", setup.get("_claim_check") is Timer and setup._claim_check.wait_time <= 5.0 and !setup._claim_check.is_stopped())
+	setup._show(null)
+
