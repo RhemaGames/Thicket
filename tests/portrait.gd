@@ -107,6 +107,14 @@ func _setup_fixes(setup, vp:SubViewport, size:Vector2i) -> void:
 	ok("235: a pasted code is taken as it is", OSH.claim_code_from(" thicket-claim-code:dGVzdA== ") == {"code": "thicket-claim-code:dGVzdA=="})
 	ok("235: a path that isn't there says so", OSH.claim_code_from("/nonexistent/claim-1.code").get("error", "").begins_with("There's no file"))
 	ok("235: Choose file… is next to the code", setup.owner_form.find_child("*", true, false) != null and setup.code_entry.get_parent().get_children().any(func(c): return c is Button and c.text == "Choose file…"))
+	ok("257: the code only comes from a file: nothing to type it into", !setup.code_entry.editable)
+	setup.code_entry.text = "thicket-claim-code:dGVzdA=="
+	setup.code_entry.get_parent().get_children().filter(func(c): return c is Button and c.text == "Claim")[0].pressed.emit()
+	ok("257: ...a code that isn't a file isn't claimed with", setup.code_info.text == "Choose the claim code file first." and !setup._claiming, setup.code_info.text)
+	setup.code_entry.text = ""
+	ok("256, 257, 258: no step has a box for an address, code or key", setup.find_children("*", "TextEdit", true, false).is_empty()
+		and setup.find_children("*", "LineEdit", true, false).all(func(e): return !e.editable or !(e.placeholder_text.contains("host") or e.placeholder_text.contains("#")
+			or e.placeholder_text.contains("code") or e.placeholder_text.contains("ssh-"))))
 
 	setup._show(setup.place)
 	setup._load_companies()
@@ -160,16 +168,25 @@ func _install_sync(setup, vp:SubViewport) -> void:
 	await _shot(vp, "portrait-setup-welcome-installed")
 	setup.get_node("Welcomne/VBoxContainer/Control/Welcome").pressed.emit()
 	await create_timer(0.3).timeout
-	ok("242: Welcome goes past Screen and Network to Server, which waits for the link", setup.server.visible and setup.server_info.text.begins_with("Set at install: Rhema Games' network") and setup.server_next.disabled, setup.server_info.text)
+	ok("242: Welcome goes past Screen and Network, to SSH on Thicket-OS (245b: the install no longer asks)", setup.ssh.visible)
 	ok("242: the Wi-Fi set at install is what gets saved", setup.connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text == "Arcade Wi-Fi" and setup.connection_type.get_node("wifi").button_pressed)
-	await _shot(vp, "portrait-setup-server-installed")
-	for i in 3:
-		root.get_node("Service").from_peer.emit(0, "claim_info", setup.claim_info)
-	await create_timer(0.3).timeout
-	ok("242: once the link is steady it goes on by itself, to SSH on Thicket-OS (245b: the install no longer asks)", setup.ssh.visible)
 	setup.ssh_next.pressed.emit()  # off, as it is
 	await create_timer(0.1).timeout
 	ok("245b: SSH left off goes on to Owner", setup.get_node("Owner").visible)
+	var svc = root.get_node("Service")
+	setup._show(setup.place)
+	svc.from_peer.emit(1, "companies", [{"company_name": "Examples Co", "id": 1, "uuid": "c1"}])
+	svc.from_peer.emit(1, "locations", {"company_id": 1, "locations": [{"location_name": "Home Server", "uuid": "l1"}]})
+	setup.place_next.pressed.emit()
+	await create_timer(0.3).timeout
+	ok("256: after the company and location comes Server; set at install, it only waits for the link", setup.server.visible
+		and setup.server_info.text.begins_with("Set at install: Rhema Games' network") and setup.server_next.disabled, setup.server_info.text)
+	await _shot(vp, "portrait-setup-server-installed")
+	for i in 3:
+		svc.from_peer.emit(0, "claim_info", setup.claim_info)
+	await create_timer(0.3).timeout
+	ok("242: once the link is steady it goes on by itself, to Device", setup.get_node("Device").visible)
+	await _server_step(setup, vp)
 	setup._linking = {}
 	setup.on_os = false
 	setup.preset = {}
@@ -233,19 +250,66 @@ func _ssh_step(setup, vp:SubViewport) -> void:
 		and S.ssh_text([key], "SHA256:abc") == "SSH is on, for 1 key.\nThis machine's host key: SHA256:abc")
 	var was = setup.on_os
 	setup.on_os = true
-	setup._after_server()
+	setup._after_network()
 	await create_timer(0.3).timeout
-	ok("245b: on Thicket-OS the Server step goes on to SSH", setup.ssh.visible)
-	setup.ssh_keys.text = key
-	setup.ssh_keys.text_changed.emit()  # as typing or pasting does
-	ok("245b: a pasted key turns it on", setup.ssh_allow.button_pressed)
-	await _shot(vp, "portrait-setup-ssh")
-	setup.ssh_keys.text = "not a key"
-	setup.ssh_keys.text_changed.emit()
+	ok("245b: on Thicket-OS the Network step goes on to SSH", setup.ssh.visible)
+	ok("258: no box to paste keys in: a USB stick or a GitHub user name", setup.ssh.find_children("*", "TextEdit", true, false).is_empty()
+		and setup.github_name.is_visible_in_tree() and setup.ssh.find_children("*", "Button", true, false).any(func(b): return b.text == "Keys from a USB stick"))
+	setup.ssh_allow.button_pressed = true
 	setup.ssh_next.pressed.emit()
-	ok("245b: Next refuses a bad key, and says which", setup.ssh_info.text.begins_with("That isn't an SSH public key"), setup.ssh_info.text)
+	ok("258: on with no keys: Next says where keys come from", setup.ssh_info.text == "Add keys from a USB stick or GitHub, or turn SSH off.", setup.ssh_info.text)
+	ok("258: keys found turn it on, and are listed by kind and name", setup.add_keys([key, key]) == 1 and setup.ssh_allow.button_pressed
+		and setup.ssh_list.text == "ed25519 key: tech@shop", setup.ssh_list.text)
+	await _shot(vp, "portrait-setup-ssh")
+	setup.github_name.text = "not a name!"
+	setup._ssh_from_github()
+	ok("258: a GitHub user name is checked before asking", setup.ssh_info.text == "That isn't a GitHub user name.")
+	ok("258: GitHub's answer is read as keys", S.keys_from("%s\n" % key).keys == [key])
+	setup.ssh_keys = []
 	setup.on_os = was
 	_rm(tmp)
+
+## 256: the Server step lists the location's servers by name; nothing to type.
+func _server_step(setup, vp:SubViewport) -> void:
+	var S = setup.get_script()
+	var fp = "ab".repeat(32)
+	var fp2 = "cd".repeat(32)
+	var fp3 = "ef".repeat(32)
+	var servers = [
+		{"node_id": "a", "name": "Head office", "location_uuid": "x", "location_name": "Office", "host": "far.example.com", "port": 63000, "fingerprint": fp},
+		{"node_id": "b", "name": "Back room", "location_uuid": "l1", "host": "", "port": 63000, "fingerprint": fp2, "lan": []},
+		{"node_id": "z", "name": "No print", "location_uuid": "l1", "host": "h", "port": 63000, "fingerprint": ""}]
+	var lan = [{"node_id": "b", "name": "Back room", "host": "10.0.0.3", "port": 63000, "fingerprint": fp2, "company": "c1"},
+		{"node_id": "c", "name": "Cellar", "host": "10.0.0.4", "port": 63000, "fingerprint": fp3, "company": "c1"},
+		{"node_id": "d", "name": "Next door", "host": "10.0.0.5", "port": 63000, "fingerprint": "12".repeat(32), "company": "c9"}]
+	var opts = S.server_options(servers, lan, "c1", "l1")
+	ok("256: the location's server first, then the company's on this network, then its others, then Rhema Games' network",
+		opts.map(func(o): return o.label) == ["Back room (this location's server)", "Cellar (on this network)", "Head office at Office", "Rhema Games' network"],
+		opts.map(func(o): return o.label))
+	ok("256: ...a server found on the LAN is reached there", opts[0].server == {"host": "10.0.0.3", "port": 63000, "fingerprint": fp2, "lan": ""})
+	ok("256: ...none without a fingerprint, nor another company's found on the LAN", !opts.any(func(o): return o.label.begins_with("No print") or o.label.begins_with("Next door")))
+	ok("256: the same server at another address is the same server", S.same_server({"host": "10.0.0.3", "port": 63000, "fingerprint": fp2},
+		{"host": "back.example.com", "port": 63000, "fingerprint": fp2.to_upper()}) and !S.same_server({"host": "", "fingerprint": ""}, {"host": "h", "fingerprint": fp}))
+	var was = setup.on_os
+	setup.on_os = true
+	setup._server_auto = false
+	setup.claim_info.lan_servers = lan
+	setup._to_server()
+	await create_timer(0.2).timeout
+	root.get_node("Service").from_peer.emit(1, "company_servers", {"company_uuid": "c1", "servers": servers})
+	await create_timer(0.2).timeout
+	var names = setup.server_choices.get_children().map(func(b): return b.text)
+	ok("256: Server lists them by name, the one it's on picked", setup.server.visible and names.size() == 4 and setup.server_choices.get_child(3).button_pressed, names)
+	await _shot(vp, "portrait-setup-server-list")
+	var r = setup.server.get_global_rect()
+	ok("256: the Server step fits the screen", r.position.x >= 0 and r.end.y <= vp.size.y, r)
+	setup.server_choices.get_child(0).button_pressed = true
+	ok("256: picking one is its address and fingerprint, never typed", setup.wanted_server().fingerprint == fp2 and setup.wanted_server().host == "10.0.0.3")
+	setup.server_choices.get_child(3).button_pressed = true
+	setup.server_next.pressed.emit()
+	await create_timer(0.2).timeout
+	ok("256: the one it's on: Next goes on to Device", setup.get_node("Device").visible)
+	setup.on_os = was
 
 func _rm(path:String) -> void:
 	for d in DirAccess.get_directories_at(path):
