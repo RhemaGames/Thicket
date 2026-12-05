@@ -73,6 +73,9 @@ var device_key := HBoxContainer.new()  # the password, when the claim needs the 
 var device_password := LineEdit.new()
 var device_hostname := LineEdit.new()  # 243: what this arcade is called
 var _claim_after_name := false  # Claim pressed: claim once the name is taken
+var _claiming := false  # this setup's own claim (Claim on the Device step, or a claim code) is under way
+var _claim_check := Timer.new()  # while setup shows: asks whether the arcade got claimed meanwhile
+const CLAIM_CHECK_EVERY = 3.0
 var finish:Button
 var ssh:PanelContainer  # 245b
 var ssh_allow := CheckBox.new()
@@ -120,6 +123,12 @@ func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
 	Service.auth.connect(_on_auth)
 	Service.network_info.connect(_on_network_info)
+	_claim_check.wait_time = CLAIM_CHECK_EVERY
+	_claim_check.timeout.connect(func():
+		if _showing():
+			Service.request_claim_info())
+	add_child(_claim_check)
+	_claim_check.start()
 
 ## A step's panel, like the scene's, with a title. Returns [panel, its box].
 func _step(title_text:String, before:Node) -> Array:
@@ -206,6 +215,11 @@ static func skipped(settings:Dictionary, os:bool, linked:bool) -> Array:
 	if settings.has("SERVER_HOST"):
 		out.append("server")
 	return out
+
+## True if claim_info (system.claim_info) says the arcade is claimed and this setup didn't do it: the installer's
+## claim code claimed it once it was online, after setup came up. Setup then ends, since it can't claim it again.
+static func claimed_elsewhere(info:Dictionary, claiming:bool) -> bool:
+	return str(info.get("company", "")) != "" and !claiming
 
 ## Welcome's line about what the install set (242), "" if nothing.
 static func preset_text(settings:Dictionary, os:bool) -> String:
@@ -523,6 +537,7 @@ func _build_code() -> void:
 			code_info.text = got.error
 			return
 		code_info.text = "Claiming…"
+		_claiming = true
 		Service.arcade_claim_code(got.code))
 	row.add_child(claim)
 	code_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -549,6 +564,8 @@ func _on_from_peer(_id, type, data) -> void:
 			Service.request_claim_info()
 		"system_config":
 			if str(data.get("owner_id", "")) != "":
+				if _showing() and !_claiming:  # claimed meanwhile (the installer's claim code): setup is over
+					_show(null)
 				return
 			if _showing():  # the service came back mid-setup (a new server restarts it): stay on this step
 				return
@@ -563,6 +580,9 @@ func _on_from_peer(_id, type, data) -> void:
 			_code_refused()
 		"claim_info":
 			claim_info = data
+			if _showing() and claimed_elsewhere(claim_info, _claiming):
+				_show(null)  # the installer's claim code claimed it while setup was up: nothing left to ask
+				return
 			_fill_server(data.get("server", {}))
 			if $Device.visible:
 				device_details.text = device_text(_device_facts())
@@ -606,6 +626,7 @@ func _on_from_peer(_id, type, data) -> void:
 				_claim_after_name = false
 				_claim()
 		"arcade_claimed":
+			_claiming = false
 			code_info.text = ""
 			if logged_in:  # saving the device settings needs the login that claimed it
 				device_status.text = "Claimed. Saving this machine's settings…"
@@ -635,6 +656,9 @@ func _on_network_info(type, info) -> void:
 		return
 	var kind = str(info.get("kind", ""))
 	var err = str(info.get("error", ""))
+	if kind == "system.claim":  # refused ("Already claimed" ends setup once claim_info says so)
+		_claiming = false
+		Service.request_claim_info()
 	if kind == "system.claim" and $Owner.visible:
 		code_info.text = "Couldn't claim it: " + err
 	elif kind in ["company.list", "location.list"] and place.visible:  # 236: say why the lists are empty
@@ -789,6 +813,7 @@ func _on_finish_pressed() -> void:
 	_claim()
 
 func _claim() -> void:
+	_claiming = true
 	device_status.text = "Claiming…"
 	Service.arcade_claim(companies[company_pick.selected].uuid, locations[location_pick.selected].uuid)
 
