@@ -21,6 +21,14 @@ func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
 	Service.auth.connect(_on_auth)
 	Service.network_info.connect(_on_network_info)
+	Service.kiosk_wifi.connect(_on_kiosk_wifi)
+
+## 271: a console (Mgr) changed this arcade's Wi-Fi. Thicket-OS's helper joins it, and the console hears how it went.
+func _on_kiosk_wifi(ssid:String, psk:String) -> void:
+	if !ThicketOS.available():
+		Service.report_wifi(ssid, "this machine isn't on Thicket-OS: set its Wi-Fi in its own settings")
+		return
+	ThicketOS.ask({"WIFI_SSID": ssid, "WIFI_PSK": psk}, func(err): Service.report_wifi(ssid, err))
 
 func _on_password_text_submitted(_t:String) -> void:
 	_login()

@@ -56,9 +56,13 @@ func _screens(size:Vector2i) -> void:
 		{"name": "Reader", "config": {}}, {"name": "Chat", "config": {}}]
 	list.visible = true
 	list._build()
-	list.show_price_list([{"name": "30 minutes play", "amount": 300, "currency": "usd"}, {"name": "1 hour play", "amount": 500, "currency": "usd"}])
+	list.show_price_list([{"name": "Old play time", "amount": 300, "currency": "usd", "minutes": null}])
+	ok("%s: 272: play time with no minutes isn't offered" % tag, list.get_node("%Prices").get_child_count() == 0
+		and list.get_node("%PriceNote").visible and list.get_node("%PriceNote").text == "Play time isn't for sale here.")
+	list.show_price_list([{"name": "30 minutes play", "amount": 300, "currency": "usd", "minutes": 30},
+		{"name": "1 hour play", "amount": 500, "currency": "usd", "minutes": 60}, {"name": "Old play time", "amount": 300, "currency": "usd"}])
 	ok("%s: one price button per product, named with its price" % tag, list.get_node("%Prices").get_child_count() == 2
-		and list.get_node("%Prices").get_child(0).text == "30 minutes play  $3.00")
+		and list.get_node("%Prices").get_child(0).text == "30 minutes play  $3.00" and !list.get_node("%PriceNote").visible)
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-games-and-buy-play-time" % tag)
 	ok("%s: This machine is next to Buy play time" % tag, list.get_node("%ThisMachine").get_global_rect().end.x <= size.x)
@@ -72,6 +76,15 @@ func _screens(size:Vector2i) -> void:
 	panel.queue_free()
 	list.visible = false
 	var m = scene.get_node("Machine")
+	if tag == "portrait":  # 271: a console's Wi-Fi change; off Thicket-OS the arcade says why it can't, to its service
+		var reported = []
+		var heard = func(type, info):
+			if type == "error" and str(info.get("kind", "")) == "system.wifi_result":
+				reported.append(info)
+		root.get_node("Service").network_info.connect(heard)
+		root.get_node("Service").kiosk_wifi.emit("Shop", "a-new-password")
+		root.get_node("Service").network_info.disconnect(heard)
+		ok("271: the arcade answers a Wi-Fi change (here: off Thicket-OS, with no service to tell)", reported.size() == 1)
 	m.show_panel()
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-this-machine-login" % tag)
