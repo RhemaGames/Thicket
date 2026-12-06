@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://bw5k01dheu84l" path="res://elements/diagnosis.tscn" id="2_2xpyt"]
 [ext_resource type="Texture2D" uid="uid://c4cs56wy54blh" path="res://Img/theme/pixel.png" id="2_gu701"]
 [ext_resource type="PackedScene" uid="uid://7npga7l4kidf" path="res://Backend/setup.tscn" id="5_ojfwa"]
+[ext_resource type="PackedScene" path="res://elements/game_list.tscn" id="6_glst"]
+[ext_resource type="PackedScene" path="res://elements/machine.tscn" id="7_mach"]
 
 [node name="Loading" type="Node2D" unique_id=2101554617]
 script = ExtResource("1_vagh2")
@@ -35,4 +37,9 @@ position = Vector2(966, 513)
 [node name="Setup" parent="." unique_id=2146795614 instance=ExtResource("5_ojfwa")]
 visible = false
 
+[node name="GameList" parent="." instance=ExtResource("6_glst")]
+
+[node name="Machine" parent="." instance=ExtResource("7_mach")]
+
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="machine_wanted" from="GameList" to="Machine" method="show_panel"]

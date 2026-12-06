@@ -1,9 +1,7 @@
 extends Node2D
 
-const GameList = preload("res://elements/game_list.gd")
-
 var current_bg = 0
-var game_list
+@onready var game_list = $GameList
 
 var initial_window_size
 # Called when the node enters the scene tree for the first time.
@@ -13,9 +11,6 @@ func _ready() -> void:
 		Config.loaded.connect(_on_config_loaded, CONNECT_ONE_SHOT)
 	else:
 		$Timer.start()
-	game_list = GameList.new()
-	game_list.name = "GameList"
-	add_child(game_list)
 	get_window().size_changed.connect(screen_resize)
 	initial_window_size = get_window().size
 	if get_window().mode == 3:

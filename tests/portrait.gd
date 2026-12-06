@@ -56,15 +56,12 @@ func _screens(size:Vector2i) -> void:
 		{"name": "Reader", "config": {}}, {"name": "Chat", "config": {}}]
 	list.visible = true
 	list._build()
-	for c in list.buy_list.get_children():
-		c.queue_free()
-	for t in ["30 minutes play  $3.00", "1 hour play  $5.00"]:
-		var b = Button.new()
-		b.text = t
-		list.buy_list.add_child(b)
+	list.show_price_list([{"name": "30 minutes play", "amount": 300, "currency": "usd"}, {"name": "1 hour play", "amount": 500, "currency": "usd"}])
+	ok("%s: one price button per product, named with its price" % tag, list.get_node("%Prices").get_child_count() == 2
+		and list.get_node("%Prices").get_child(0).text == "30 minutes play  $3.00")
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-games-and-buy-play-time" % tag)
-	ok("%s: This machine is next to Buy play time" % tag, list.machine_button.get_global_rect().end.x <= size.x)
+	ok("%s: This machine is next to Buy play time" % tag, list.get_node("%ThisMachine").get_global_rect().end.x <= size.x)
 	var panel = load("res://addons/thicket_sdk/UI/checkout_panel.gd").new()
 	panel.order = {"order_id": "o1", "url": "https://checkout.stripe.com/c/pay/cs_test_portrait", "expires_at": int(Time.get_unix_time_from_system()) + 900}
 	panel.caption = "30 minutes play: $3.00"
@@ -83,10 +80,10 @@ func _screens(size:Vector2i) -> void:
 	m.company = {"company_name": "Examples Co", "id": 1}
 	m.location_name = "Examples Arcade"
 	m.is_owner = true
-	m.login_box.visible = false
-	m.info_box.visible = true
-	m.start_over.visible = true
-	m.details.text = m.details_text(m.claim, "Examples Co", "Examples Arcade", PackedStringArray(["192.168.1.20"]), true)
+	m.get_node("%LoginBox").visible = false
+	m.get_node("%InfoBox").visible = true
+	m.get_node("%StartOver").visible = true
+	m.get_node("%Details").text = m.details_text(m.claim, "Examples Co", "Examples Arcade", PackedStringArray(["192.168.1.20"]), true)
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-this-machine" % tag)
 	var mr = m.get_child(0).get_global_rect()
@@ -106,44 +103,44 @@ func _setup_fixes(setup, vp:SubViewport, size:Vector2i) -> void:
 	ok("235: a claim code file's path gives its code", OSH.claim_code_from(path) == {"code": "thicket-claim-code:dGVzdA=="}, OSH.claim_code_from(path))
 	ok("235: a pasted code is taken as it is", OSH.claim_code_from(" thicket-claim-code:dGVzdA== ") == {"code": "thicket-claim-code:dGVzdA=="})
 	ok("235: a path that isn't there says so", OSH.claim_code_from("/nonexistent/claim-1.code").get("error", "").begins_with("There's no file"))
-	ok("235: Choose file… is next to the code", setup.owner_form.find_child("*", true, false) != null and setup.code_entry.get_parent().get_children().any(func(c): return c is Button and c.text == "Choose file…"))
-	ok("257: the code only comes from a file: nothing to type it into", !setup.code_entry.editable)
-	setup.code_entry.text = "thicket-claim-code:dGVzdA=="
-	setup.code_entry.get_parent().get_children().filter(func(c): return c is Button and c.text == "Claim")[0].pressed.emit()
-	ok("257: ...a code that isn't a file isn't claimed with", setup.code_info.text == "Choose the claim code file first." and !setup._claiming, setup.code_info.text)
-	setup.code_entry.text = ""
+	ok("235: Choose file… is next to the code", setup.owner_form.find_child("*", true, false) != null and setup.get_node("%CodeEntry").get_parent().get_children().any(func(c): return c is Button and c.text == "Choose file…"))
+	ok("257: the code only comes from a file: nothing to type it into", !setup.get_node("%CodeEntry").editable)
+	setup.get_node("%CodeEntry").text = "thicket-claim-code:dGVzdA=="
+	setup.get_node("%CodeEntry").get_parent().get_children().filter(func(c): return c is Button and c.text == "Claim")[0].pressed.emit()
+	ok("257: ...a code that isn't a file isn't claimed with", setup.get_node("%CodeInfo").text == "Choose the claim code file first." and !setup._claiming, setup.get_node("%CodeInfo").text)
+	setup.get_node("%CodeEntry").text = ""
 	ok("256, 257, 258: no step has a box for an address, code or key", setup.find_children("*", "TextEdit", true, false).is_empty()
 		and setup.find_children("*", "LineEdit", true, false).all(func(e): return !e.editable or !(e.placeholder_text.contains("host") or e.placeholder_text.contains("#")
 			or e.placeholder_text.contains("code") or e.placeholder_text.contains("ssh-"))))
 
-	setup._show(setup.place)
+	setup._show(setup.get_node("%Place"))
 	setup._load_companies()
 	# here no service answers, so the request fails at once and says so; on an arcade it says "Loading…" until then
-	ok("236: the company step says it's loading, or why not", (setup.place_info.text == "Loading your companies…"
-		or setup.place_info.text.begins_with("Couldn't load your companies: ")) and setup.place_next.disabled, setup.place_info.text)
+	ok("236: the company step says it's loading, or why not", (setup.get_node("%PlaceInfo").text == "Loading your companies…"
+		or setup.get_node("%PlaceInfo").text.begins_with("Couldn't load your companies: ")) and setup.get_node("%PlaceNext").disabled, setup.get_node("%PlaceInfo").text)
 	svc.network_info.emit("error", {"kind": "company.list", "error": "Server unreachable"})
-	ok("236: ...and why the lists are empty, with Try again", setup.place_info.text == "Couldn't load your companies: Server unreachable" and setup.place_retry.visible, setup.place_info.text)
+	ok("236: ...and why the lists are empty, with Try again", setup.get_node("%PlaceInfo").text == "Couldn't load your companies: Server unreachable" and setup.get_node("%PlaceRetry").visible, setup.get_node("%PlaceInfo").text)
 	svc.from_peer.emit(1, "companies", [{"company_name": "Examples Co", "id": 1, "uuid": "c1"}])
 	svc.from_peer.emit(1, "locations", {"company_id": 1, "locations": [{"location_name": "Home Server", "uuid": "l1"}]})
-	ok("236: the lists fill, and Continue works", setup.company_pick.item_count == 1 and setup.location_pick.item_count == 1 and !setup.place_next.disabled and !setup.place_retry.visible)
+	ok("236: the lists fill, and Continue works", setup.get_node("%CompanyPick").item_count == 1 and setup.get_node("%LocationPick").item_count == 1 and !setup.get_node("%PlaceNext").disabled and !setup.get_node("%PlaceRetry").visible)
 
 	setup.claim_info = {"rdns": "com.rhemagames.thicket-arcade.38e6d9f2c9d939be81d8143f6b5464d4",
 		"server": {"host": "", "port": 63000, "fingerprint": "", "linked": "192.168.1.88:63000"}}
-	setup.place_next.pressed.emit()
+	setup.get_node("%PlaceNext").pressed.emit()
 	await create_timer(0.3).timeout
 	ok("237: Continue opens the Device step", setup.get_node("Device").visible)
-	var t = setup.device_details.text
+	var t = setup.get_node("%DeviceDetails").text
 	ok("237: it shows the company, location, arcade and server", t.contains("Claim for: Examples Co, at Home Server") and t.contains("Arcade: com.rhemagames.thicket-arcade.38e6")
 		and t.contains("Server: Rhema Games' network") and t.contains("Linked to: 192.168.1.88:63000") and t.contains("Network: ") and t.contains("Thicket app "), t)
-	ok("237: the button says what it does", setup.finish.text == "Claim this machine")
+	ok("237: the button says what it does", setup.get_node("%Finish").text == "Claim this machine")
 	await _shot(vp, "portrait-setup-device-details")
 	var r = setup.get_node("Device").get_global_rect()
 	ok("237: the Device step fits the screen", r.position.x >= 0 and r.position.y >= 0 and r.end.x <= size.x and r.end.y <= size.y, r)
 	svc.auth.emit("key_needed", {})
-	ok("237: a claim that needs the key asks for the password", setup.device_key.visible and setup.device_status.text.contains("password"))
+	ok("237: a claim that needs the key asks for the password", setup.get_node("%DeviceKey").visible and setup.get_node("%DeviceStatus").text.contains("password"))
 	await _shot(vp, "portrait-setup-device-password")
 	svc.network_info.emit("error", {"kind": "system.claim", "error": "Not allowed"})
-	ok("237: a refused claim says why, on the Device step", setup.device_status.text == "Couldn't claim it: Not allowed" and !setup.finish.disabled, setup.device_status.text)
+	ok("237: a refused claim says why, on the Device step", setup.get_node("%DeviceStatus").text == "Couldn't claim it: Not allowed" and !setup.get_node("%Finish").disabled, setup.get_node("%DeviceStatus").text)
 
 ## 242: what the installer set isn't asked again.
 func _install_sync(setup, vp:SubViewport) -> void:
@@ -164,23 +161,23 @@ func _install_sync(setup, vp:SubViewport) -> void:
 	setup._show(null)  # system_config shows Welcome only when no step is up
 	root.get_node("Service").from_peer.emit(0, "system_config", {"owner_id": ""})
 	await create_timer(0.3).timeout
-	ok("242: Welcome shows what the install set", setup.preset_info.visible and setup.preset_info.text.begins_with("Set when it was installed"), setup.preset_info.text)
+	ok("242: Welcome shows what the install set", setup.get_node("%PresetInfo").visible and setup.get_node("%PresetInfo").text.begins_with("Set when it was installed"), setup.get_node("%PresetInfo").text)
 	await _shot(vp, "portrait-setup-welcome-installed")
 	setup.get_node("Welcomne/VBoxContainer/Control/Welcome").pressed.emit()
 	await create_timer(0.3).timeout
-	ok("242: Welcome goes past Screen and Network, to SSH on Thicket-OS (245b: the install no longer asks)", setup.ssh.visible)
-	ok("242: the Wi-Fi set at install is what gets saved", setup.connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text == "Arcade Wi-Fi" and setup.connection_type.get_node("wifi").button_pressed)
-	setup.ssh_next.pressed.emit()  # off, as it is
+	ok("242: Welcome goes past Screen and Network, to SSH on Thicket-OS (245b: the install no longer asks)", setup.get_node("%SSH").visible)
+	ok("242: the Wi-Fi set at install is what gets saved", setup.get_node("%ConnectionType").get_node("WifiOpts/WifiSSID/NetworkName").text == "Arcade Wi-Fi" and setup.get_node("%ConnectionType").get_node("wifi").button_pressed)
+	setup.get_node("%SshNext").pressed.emit()  # off, as it is
 	await create_timer(0.1).timeout
 	ok("245b: SSH left off goes on to Owner", setup.get_node("Owner").visible)
 	var svc = root.get_node("Service")
-	setup._show(setup.place)
+	setup._show(setup.get_node("%Place"))
 	svc.from_peer.emit(1, "companies", [{"company_name": "Examples Co", "id": 1, "uuid": "c1"}])
 	svc.from_peer.emit(1, "locations", {"company_id": 1, "locations": [{"location_name": "Home Server", "uuid": "l1"}]})
-	setup.place_next.pressed.emit()
+	setup.get_node("%PlaceNext").pressed.emit()
 	await create_timer(0.3).timeout
-	ok("256: after the company and location comes Server; set at install, it only waits for the link", setup.server.visible
-		and setup.server_info.text.begins_with("Set at install: Rhema Games' network") and setup.server_next.disabled, setup.server_info.text)
+	ok("256: after the company and location comes Server; set at install, it only waits for the link", setup.get_node("%Server").visible
+		and setup.get_node("%ServerInfo").text.begins_with("Set at install: Rhema Games' network") and setup.get_node("%ServerNext").disabled, setup.get_node("%ServerInfo").text)
 	await _shot(vp, "portrait-setup-server-installed")
 	for i in 3:
 		svc.from_peer.emit(0, "claim_info", setup.claim_info)
@@ -201,29 +198,29 @@ func _hostname_step(setup, vp:SubViewport) -> void:
 	ok("243: Welcome says the name the install set", S.preset_text({"HOSTNAME": "lobby-left", "INSTALLED": "1"}, true).begins_with("Set when it was installed: name lobby-left"))
 	setup.claim_info = {"rdns": "com.rhemagames.thicket-arcade.38e6d9f2c9d939be81d8143f6b5464d4", "hostname": "",
 		"server": {"host": "", "port": 63000, "fingerprint": "", "linked": "192.168.1.88:63000"}}
-	setup.device_hostname.text = ""
+	setup.get_node("%DeviceHostname").text = ""
 	setup._show_device()
 	await create_timer(0.3).timeout
-	ok("243: the Device step has a Name", setup.device_hostname.is_visible_in_tree())
-	setup.device_hostname.text = "Lobby Left!"
-	setup.finish.pressed.emit()
-	ok("243: a bad name is refused before anything is sent", setup.device_status.text.begins_with("A name is") and !setup.finish.disabled, setup.device_status.text)
-	setup.device_hostname.text = "Lobby-Left"
-	setup.finish.pressed.emit()
+	ok("243: the Device step has a Name", setup.get_node("%DeviceHostname").is_visible_in_tree())
+	setup.get_node("%DeviceHostname").text = "Lobby Left!"
+	setup.get_node("%Finish").pressed.emit()
+	ok("243: a bad name is refused before anything is sent", setup.get_node("%DeviceStatus").text.begins_with("A name is") and !setup.get_node("%Finish").disabled, setup.get_node("%DeviceStatus").text)
+	setup.get_node("%DeviceHostname").text = "Lobby-Left"
+	setup.get_node("%Finish").pressed.emit()
 	# here no service answers, so the request fails at once and says so; on an arcade it says "Naming it…" until then
-	ok("243: a good one is sent first (lower case)", setup.device_status.text == "Naming it lobby-left…"
-		or setup.device_status.text == "Couldn't name it: Not connected to the Thicket service", setup.device_status.text)
+	ok("243: a good one is sent first (lower case)", setup.get_node("%DeviceStatus").text == "Naming it lobby-left…"
+		or setup.get_node("%DeviceStatus").text == "Couldn't name it: Not connected to the Thicket service", setup.get_node("%DeviceStatus").text)
 	svc.network_info.emit("error", {"kind": "system.hostname", "error": "Not allowed"})
-	ok("243: a refused name says why, and Claim works again", setup.device_status.text == "Couldn't name it: Not allowed" and !setup.finish.disabled)
+	ok("243: a refused name says why, and Claim works again", setup.get_node("%DeviceStatus").text == "Couldn't name it: Not allowed" and !setup.get_node("%Finish").disabled)
 	setup._claim_after_name = true  # as while the name is on its way
-	setup.finish.disabled = true
+	setup.get_node("%Finish").disabled = true
 	svc.from_peer.emit(1, "arcade_hostname", {"hostname": "lobby-left"})
 	await create_timer(0.1).timeout
 	# the claim needs the login's key: here none is open, so it asks for the password (237)
-	ok("243: once it's named, it's claimed", setup.device_status.text.begins_with("Claiming") or setup.device_status.text.begins_with("Couldn't claim")
-		or setup.device_status.text.contains("password"), setup.device_status.text)
-	setup.device_details.text = S.device_text(setup._device_facts())
-	ok("243: the details say its name", setup.device_details.text.contains("Name: lobby-left"), setup.device_details.text)
+	ok("243: once it's named, it's claimed", setup.get_node("%DeviceStatus").text.begins_with("Claiming") or setup.get_node("%DeviceStatus").text.begins_with("Couldn't claim")
+		or setup.get_node("%DeviceStatus").text.contains("password"), setup.get_node("%DeviceStatus").text)
+	setup.get_node("%DeviceDetails").text = S.device_text(setup._device_facts())
+	ok("243: the details say its name", setup.get_node("%DeviceDetails").text.contains("Name: lobby-left"), setup.get_node("%DeviceDetails").text)
 	await _shot(vp, "portrait-setup-device-name")
 
 func _ssh_step(setup, vp:SubViewport) -> void:
@@ -252,18 +249,18 @@ func _ssh_step(setup, vp:SubViewport) -> void:
 	setup.on_os = true
 	setup._after_network()
 	await create_timer(0.3).timeout
-	ok("245b: on Thicket-OS the Network step goes on to SSH", setup.ssh.visible)
-	ok("258: no box to paste keys in: a USB stick or a GitHub user name", setup.ssh.find_children("*", "TextEdit", true, false).is_empty()
-		and setup.github_name.is_visible_in_tree() and setup.ssh.find_children("*", "Button", true, false).any(func(b): return b.text == "Keys from a USB stick"))
-	setup.ssh_allow.button_pressed = true
-	setup.ssh_next.pressed.emit()
-	ok("258: on with no keys: Next says where keys come from", setup.ssh_info.text == "Add keys from a USB stick or GitHub, or turn SSH off.", setup.ssh_info.text)
-	ok("258: keys found turn it on, and are listed by kind and name", setup.add_keys([key, key]) == 1 and setup.ssh_allow.button_pressed
-		and setup.ssh_list.text == "ed25519 key: tech@shop", setup.ssh_list.text)
+	ok("245b: on Thicket-OS the Network step goes on to SSH", setup.get_node("%SSH").visible)
+	ok("258: no box to paste keys in: a USB stick or a GitHub user name", setup.get_node("%SSH").find_children("*", "TextEdit", true, false).is_empty()
+		and setup.get_node("%GithubName").is_visible_in_tree() and setup.get_node("%SSH").find_children("*", "Button", true, false).any(func(b): return b.text == "Keys from a USB stick"))
+	setup.get_node("%SshAllow").button_pressed = true
+	setup.get_node("%SshNext").pressed.emit()
+	ok("258: on with no keys: Next says where keys come from", setup.get_node("%SshInfo").text == "Add keys from a USB stick or GitHub, or turn SSH off.", setup.get_node("%SshInfo").text)
+	ok("258: keys found turn it on, and are listed by kind and name", setup.add_keys([key, key]) == 1 and setup.get_node("%SshAllow").button_pressed
+		and setup.get_node("%SshList").text == "ed25519 key: tech@shop", setup.get_node("%SshList").text)
 	await _shot(vp, "portrait-setup-ssh")
-	setup.github_name.text = "not a name!"
+	setup.get_node("%GithubName").text = "not a name!"
 	setup._ssh_from_github()
-	ok("258: a GitHub user name is checked before asking", setup.ssh_info.text == "That isn't a GitHub user name.")
+	ok("258: a GitHub user name is checked before asking", setup.get_node("%SshInfo").text == "That isn't a GitHub user name.")
 	ok("258: GitHub's answer is read as keys", S.keys_from("%s\n" % key).keys == [key])
 	setup.ssh_keys = []
 	setup.on_os = was
@@ -298,15 +295,15 @@ func _server_step(setup, vp:SubViewport) -> void:
 	await create_timer(0.2).timeout
 	root.get_node("Service").from_peer.emit(1, "company_servers", {"company_uuid": "c1", "servers": servers})
 	await create_timer(0.2).timeout
-	var names = setup.server_choices.get_children().map(func(b): return b.text)
-	ok("256: Server lists them by name, the one it's on picked", setup.server.visible and names.size() == 4 and setup.server_choices.get_child(3).button_pressed, names)
+	var names = setup.get_node("%ServerChoices").get_children().map(func(b): return b.text)
+	ok("256: Server lists them by name, the one it's on picked", setup.get_node("%Server").visible and names.size() == 4 and setup.get_node("%ServerChoices").get_child(3).button_pressed, names)
 	await _shot(vp, "portrait-setup-server-list")
-	var r = setup.server.get_global_rect()
+	var r = setup.get_node("%Server").get_global_rect()
 	ok("256: the Server step fits the screen", r.position.x >= 0 and r.end.y <= vp.size.y, r)
-	setup.server_choices.get_child(0).button_pressed = true
+	setup.get_node("%ServerChoices").get_child(0).button_pressed = true
 	ok("256: picking one is its address and fingerprint, never typed", setup.wanted_server().fingerprint == fp2 and setup.wanted_server().host == "10.0.0.3")
-	setup.server_choices.get_child(3).button_pressed = true
-	setup.server_next.pressed.emit()
+	setup.get_node("%ServerChoices").get_child(3).button_pressed = true
+	setup.get_node("%ServerNext").pressed.emit()
 	await create_timer(0.2).timeout
 	ok("256: the one it's on: Next goes on to Device", setup.get_node("Device").visible)
 	setup.on_os = was
@@ -328,7 +325,7 @@ func _shot(vp:SubViewport, name:String) -> void:
 func _claimed_meanwhile(setup) -> void:
 	var svc = root.get_node("Service")
 	var where = {"company": "", "location": "", "server": {}}
-	for step in [setup.get_node("Welcomne"), setup.get_node("Owner"), setup.place, setup.get_node("Device")]:
+	for step in [setup.get_node("Welcomne"), setup.get_node("Owner"), setup.get_node("%Place"), setup.get_node("Device")]:
 		setup.set("_claiming", false)
 		setup._show(step)
 		svc.from_peer.emit(0, "claim_info", where)
@@ -349,6 +346,6 @@ func _claimed_meanwhile(setup) -> void:
 	svc.network_info.emit("error", {"kind": "system.claim", "error": "Already claimed"})
 	await create_timer(0.1).timeout
 	ok("a refused claim is no longer under way", setup.get("_claiming") == false)
-	ok("a claim check runs every few seconds while setup shows", setup.get("_claim_check") is Timer and setup._claim_check.wait_time <= 5.0 and !setup._claim_check.is_stopped())
+	ok("a claim check runs every few seconds while setup shows", setup.get_node("%ClaimCheck") is Timer and setup.get_node("%ClaimCheck").wait_time <= 5.0 and !setup.get_node("%ClaimCheck").is_stopped())
 	setup._show(null)
 

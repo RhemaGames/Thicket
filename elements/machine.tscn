@@ -1,0 +1,120 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://elements/machine.gd" id="1_mach"]
+
+[node name="Machine" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1_mach")
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(420, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_right = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "This machine"
+
+[node name="LoginBox" type="VBoxContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Panel/Box/LoginBox"]
+layout_mode = 2
+text = "Log in as the company's owner or an admin."
+autowrap_mode = 3
+
+[node name="Username" type="LineEdit" parent="Panel/Box/LoginBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Account name"
+
+[node name="Password" type="LineEdit" parent="Panel/Box/LoginBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Password"
+secret = true
+
+[node name="Go" type="Button" parent="Panel/Box/LoginBox"]
+layout_mode = 2
+text = "Log in"
+
+[node name="InfoBox" type="VBoxContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Details" type="Label" parent="Panel/Box/InfoBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+autowrap_mode = 1
+
+[node name="ScreenTitle" type="Label" parent="Panel/Box/InfoBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Screen"
+autowrap_mode = 3
+
+[node name="Turns" type="HFlowContainer" parent="Panel/Box/InfoBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="normal" type="Button" parent="Panel/Box/InfoBox/Turns"]
+layout_mode = 2
+text = "Landscape"
+
+[node name="right" type="Button" parent="Panel/Box/InfoBox/Turns"]
+layout_mode = 2
+text = "Portrait (turned right)"
+
+[node name="left" type="Button" parent="Panel/Box/InfoBox/Turns"]
+layout_mode = 2
+text = "Portrait (turned left)"
+
+[node name="inverted" type="Button" parent="Panel/Box/InfoBox/Turns"]
+layout_mode = 2
+text = "Upside down"
+
+[node name="StartOver" type="Button" parent="Panel/Box/InfoBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Start over…"
+
+[node name="Confirm" type="Button" parent="Panel/Box/InfoBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Retire it"
+
+[node name="Status" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Panel/Box"]
+layout_mode = 2
+text = "Close"
+
+[connection signal="pressed" from="Panel/Box/LoginBox/Go" to="." method="_login"]
+[connection signal="text_submitted" from="Panel/Box/LoginBox/Password" to="." method="_on_password_text_submitted"]
+[connection signal="pressed" from="Panel/Box/InfoBox/Turns/normal" to="." method="_turn" binds= ["normal"]]
+[connection signal="pressed" from="Panel/Box/InfoBox/Turns/right" to="." method="_turn" binds= ["right"]]
+[connection signal="pressed" from="Panel/Box/InfoBox/Turns/left" to="." method="_turn" binds= ["left"]]
+[connection signal="pressed" from="Panel/Box/InfoBox/Turns/inverted" to="." method="_turn" binds= ["inverted"]]
+[connection signal="pressed" from="Panel/Box/InfoBox/StartOver" to="." method="_on_start_over_pressed"]
+[connection signal="pressed" from="Panel/Box/InfoBox/Confirm" to="." method="_retire"]
+[connection signal="pressed" from="Panel/Box/Close" to="." method="hide_panel"]

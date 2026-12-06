@@ -12,56 +12,26 @@ extends CanvasLayer
 const RUNNER_NEXT_TO_APP = "godot-runner"
 const RUNNER = "user://runners/godot_runner_linux"
 
+const GameButton = preload("res://elements/game_button.tscn")
+const PriceButton = preload("res://elements/price_button.tscn")
+
+signal machine_wanted()  # 0.4.0 (216): This machine was pressed; the scene shows the Machine panel
+
 var games:Array = []
 var pid := -1
-var grid := GridContainer.new()
-var buy := Button.new()  # 0.4.0: Buy play time (this location's prices, paid by scanning a QR code)
-var buy_list := VBoxContainer.new()
-var machine_button := Button.new()  # 0.4.0 (216): This machine, for the company's owner or an admin
-var machine = preload("res://Backend/machine.gd").new()
-var time_label := Label.new()  # 247b
 var play_time := {"left": 0.0, "counting": false, "pay_to_play": false, "locked": false, "grace": false}
 
 func _ready() -> void:
-	layer = 10
-	visible = false
-	var panel = PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll = ScrollContainer.new()
-	var column = VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buy.name = "BuyPlayTime"
-	buy.text = "Buy play time"
-	buy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	buy.pressed.connect(show_prices)
-	var top = HBoxContainer.new()
-	top.add_child(buy)
-	machine_button.name = "ThisMachine"
-	machine_button.text = "This machine"
-	machine_button.pressed.connect(func():
-		visible = false
-		machine.show_panel())
-	top.add_child(machine_button)
-	time_label.name = "PlayTime"
-	time_label.visible = false
-	top.add_child(time_label)
-	column.add_child(top)
-	buy_list.name = "Prices"
-	column.add_child(buy_list)
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(grid)
-	scroll.add_child(column)
-	panel.add_child(scroll)
-	add_child(panel)
-	machine.name = "Machine"
-	get_parent().add_child.call_deferred(machine)  # its own layer beside this one, shown while this list hides
 	Service.from_peer.connect(_on_from_peer)
 	Service.connection_state.connect(func(st):
 		if st.state == "connected":
 			Service.request_games()
 			Service.request_play_time())
 	Service.play_time_changed.connect(_on_play_time)
+
+func _on_this_machine_pressed() -> void:
+	visible = false
+	machine_wanted.emit()
 
 func toggle() -> void:
 	if pid != -1:  # a game is running
@@ -82,46 +52,49 @@ func _on_from_peer(_id, type, data) -> void:
 		_build()
 
 func _build() -> void:
-	for c in grid.get_children():
+	for c in %Grid.get_children():
+		%Grid.remove_child(c)
 		c.queue_free()
 	for g in games:
-		var b = Button.new()
-		b.text = g.name
-		b.custom_minimum_size = Vector2(200, 200)
-		b.icon = _icon(g.config)
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.pressed.connect(launch.bind(g))
-		grid.add_child(b)
+		var b = GameButton.instantiate()
+		%Grid.add_child(b)
+		b.load_game(g, _icon(g.config))
+		b.chosen.connect(launch)
 	if visible:
 		_focus_first.call_deferred()
 
 ## Shows this location's play-time prices as buttons; one starts a walk-in sale shown as a QR code (the customer
 ## pays on their phone; the arcade itself needs no login).
 func show_prices() -> void:
-	for c in buy_list.get_children():
-		c.queue_free()
-	var note = Label.new()
-	note.text = "Loading prices…"
-	buy_list.add_child(note)
+	_clear_prices()
+	%PriceNote.text = "Loading prices…"
+	%PriceNote.visible = true
 	Service.arcade_location(func(company:String, location:String):
 		if location == "":
-			note.text = "This arcade isn't set up at a location yet."
+			%PriceNote.text = "This arcade isn't set up at a location yet."
 			return
 		Service.get_products(company, "location", location, func(ok, list):
-			if !is_instance_valid(note):
-				return
 			if !ok or list.is_empty():
-				note.text = "Play time isn't for sale here." if ok else str(list)
+				%PriceNote.text = "Play time isn't for sale here." if ok else str(list)
 				return
-			note.queue_free()
-			for p in list:
-				var b = Button.new()
-				b.text = "%s  %s" % [p.name, money(int(p.amount), str(p.currency))]
-				b.pressed.connect(_buy.bind(p))
-				buy_list.add_child(b)
-			buy_list.get_child(buy_list.get_child_count() - 1).grab_focus.call_deferred()))
+			show_price_list(list)))
+
+## The prices, one button each (a PriceButton).
+func show_price_list(list:Array) -> void:
+	_clear_prices()
+	%PriceNote.visible = false
+	for p in list:
+		var b = PriceButton.instantiate()
+		%Prices.add_child(b)
+		b.load_product(p)
+		b.chosen.connect(_buy)
+	if %Prices.get_child_count() > 0:
+		%Prices.get_child(%Prices.get_child_count() - 1).grab_focus.call_deferred()
+
+func _clear_prices() -> void:
+	for c in %Prices.get_children():
+		%Prices.remove_child(c)
+		c.queue_free()
 
 func _buy(p:Dictionary) -> void:
 	Service.arcade_checkout_qr([{"product_id": p.uuid, "qty": 1}], self, "%s: %s" % [p.name, money(int(p.amount), str(p.currency))],
@@ -131,11 +104,10 @@ func _buy(p:Dictionary) -> void:
 
 ## amount (minor units) as money: 500 usd -> "$5.00".
 static func money(amount:int, currency:String) -> String:
-	var whole = "%d.%02d" % [amount / 100, amount % 100]
-	return "$" + whole if currency.to_lower() == "usd" else "%s %s" % [whole, currency.to_upper()]
+	return load("res://elements/price_button.gd").money(amount, currency)
 
 func _focus_first() -> void:
-	for c in grid.get_children():
+	for c in %Grid.get_children():
 		if !c.is_queued_for_deletion():
 			c.grab_focus()
 			return
@@ -168,11 +140,11 @@ func _on_play_time(state:Dictionary) -> void:
 
 func _show_time() -> void:
 	var left = int(play_time.get("left", 0.0))
-	time_label.visible = play_time.get("pay_to_play") == true or left > 0
+	%PlayTime.visible = play_time.get("pay_to_play") == true or left > 0
 	if play_time.get("locked") == true:
-		time_label.text = "Time's up: buy play time to play"
+		%PlayTime.text = "Time's up: buy play time to play"
 	else:
-		time_label.text = "Play time left: %d:%02d" % [left / 60, left % 60]
+		%PlayTime.text = "Play time left: %d:%02d" % [left / 60, left % 60]
 
 func launch(game:Dictionary) -> void:
 	if play_time.get("locked") == true:  # 247b: pay-to-play with no time left
