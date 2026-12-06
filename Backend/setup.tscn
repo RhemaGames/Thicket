@@ -51,9 +51,17 @@ layout_mode = 2
 [node name="RichTextLabel" type="RichTextLabel" parent="Welcomne/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+custom_minimum_size = Vector2(360, 200)
 bbcode_enabled = true
 text = "This setup will guide you through setting up your Thicket connected Device. If you plan on connecting it to the internet you will need to setup an admin account using our online managment console. If you already have an account you can use it to connect this device to your account. "
 fit_content = true
+
+[node name="PresetInfo" type="Label" parent="Welcomne/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+visible = false
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="Control" type="Control" parent="Welcomne/VBoxContainer"]
 custom_minimum_size = Vector2(0, 42)
@@ -74,6 +82,84 @@ offset_bottom = 15.5
 grow_horizontal = 2
 grow_vertical = 2
 text = "Continue"
+
+[node name="Screen" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(400, 600)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -300.0
+offset_right = 200.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_v27rc")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Screen"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Screen/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Screen"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="HSeparator" type="HSeparator" parent="Screen/VBoxContainer"]
+layout_mode = 2
+
+[node name="Question" type="Label" parent="Screen/VBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "How is this screen mounted?"
+autowrap_mode = 3
+
+[node name="normal" type="Button" parent="Screen/VBoxContainer"]
+layout_mode = 2
+text = "Landscape"
+
+[node name="right" type="Button" parent="Screen/VBoxContainer"]
+layout_mode = 2
+text = "Portrait (turned right)"
+
+[node name="left" type="Button" parent="Screen/VBoxContainer"]
+layout_mode = 2
+text = "Portrait (turned left)"
+
+[node name="inverted" type="Button" parent="Screen/VBoxContainer"]
+layout_mode = 2
+text = "Upside down"
+
+[node name="ScreenInfo" type="Label" parent="Screen/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Gap" type="Control" parent="Screen/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Screen/VBoxContainer"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Screen/VBoxContainer/Buttons"]
+layout_mode = 2
+text = "Back"
+
+[node name="Fill" type="Control" parent="Screen/VBoxContainer/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Next" type="Button" parent="Screen/VBoxContainer/Buttons"]
+layout_mode = 2
+text = "Next"
 
 [node name="Network" type="PanelContainer" parent="."]
 visible = false
@@ -124,6 +210,7 @@ bbcode_enabled = true
 fit_content = true
 
 [node name="Connection" type="VBoxContainer" parent="Network/VBoxContainer/settingContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Network/VBoxContainer/settingContainer/Connection"]
@@ -143,6 +230,7 @@ layout_mode = 2
 text = "Internet Access"
 
 [node name="ConnectionType" type="VBoxContainer" parent="Network/VBoxContainer/settingContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 5
 
@@ -184,11 +272,18 @@ text = "Password:"
 [node name="Password" type="LineEdit" parent="Network/VBoxContainer/settingContainer/ConnectionType/WifiOpts/WifiPassword"]
 layout_mode = 2
 size_flags_horizontal = 3
+secret = true
 
 [node name="wired" type="CheckButton" parent="Network/VBoxContainer/settingContainer/ConnectionType"]
 layout_mode = 2
 text = "Connect to Wired Network "
 flat = true
+
+[node name="NetworkInfo" type="Label" parent="Network/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="Control" type="Control" parent="Network/VBoxContainer"]
 custom_minimum_size = Vector2(0, 42)
@@ -218,6 +313,102 @@ offset_right = 8.0
 offset_bottom = 4.0
 grow_vertical = 2
 text = "Cancel"
+
+[node name="SSH" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(400, 600)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -300.0
+offset_right = 200.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_v27rc")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SSH"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="SSH/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "SSH"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="HSeparator" type="HSeparator" parent="SSH/VBoxContainer"]
+layout_mode = 2
+
+[node name="Question" type="Label" parent="SSH/VBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Remote access (SSH) for maintenance, with keys only: no passwords. Leave it off if nobody needs it."
+autowrap_mode = 3
+
+[node name="SshAllow" type="CheckBox" parent="SSH/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Allow SSH with these keys"
+
+[node name="SshList" type="Label" parent="SSH/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 1
+
+[node name="FromStick" type="Button" parent="SSH/VBoxContainer"]
+layout_mode = 2
+text = "Keys from a USB stick"
+
+[node name="GithubRow" type="HBoxContainer" parent="SSH/VBoxContainer"]
+layout_mode = 2
+
+[node name="GithubName" type="LineEdit" parent="SSH/VBoxContainer/GithubRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "GitHub user name"
+
+[node name="GithubGet" type="Button" parent="SSH/VBoxContainer/GithubRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Get their keys"
+
+[node name="SshInfo" type="Label" parent="SSH/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 1
+
+[node name="Gap" type="Control" parent="SSH/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="SSH/VBoxContainer"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="SSH/VBoxContainer/Buttons"]
+layout_mode = 2
+text = "Back"
+
+[node name="Fill" type="Control" parent="SSH/VBoxContainer/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SshNext" type="Button" parent="SSH/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Next"
+
+[node name="GithubKeys" type="HTTPRequest" parent="SSH"]
+unique_name_in_owner = true
+timeout = 20.0
 
 [node name="Owner" type="PanelContainer" parent="."]
 visible = false
@@ -276,8 +467,10 @@ text = "Password:"
 
 [node name="entry" type="LineEdit" parent="Owner/VBoxContainer/VBoxContainer/Passphrase"]
 layout_mode = 2
+secret = true
 
 [node name="info" type="Label" parent="Owner/VBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Owner/VBoxContainer/VBoxContainer"]
@@ -287,6 +480,39 @@ alignment = 1
 [node name="Button" type="Button" parent="Owner/VBoxContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "Connect"
+
+[node name="CodeSeparator" type="HSeparator" parent="Owner/VBoxContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="CodeQuestion" type="Label" parent="Owner/VBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Have a claim code file from Mgr (on a USB stick)?"
+autowrap_mode = 3
+
+[node name="CodeRow" type="HBoxContainer" parent="Owner/VBoxContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="CodeEntry" type="LineEdit" parent="Owner/VBoxContainer/VBoxContainer/CodeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "No file chosen"
+editable = false
+
+[node name="Choose" type="Button" parent="Owner/VBoxContainer/VBoxContainer/CodeRow"]
+layout_mode = 2
+text = "Choose file…"
+
+[node name="Claim" type="Button" parent="Owner/VBoxContainer/VBoxContainer/CodeRow"]
+layout_mode = 2
+text = "Claim"
+
+[node name="CodeInfo" type="Label" parent="Owner/VBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="Control" type="Control" parent="Owner/VBoxContainer"]
 custom_minimum_size = Vector2(0, 42)
@@ -316,6 +542,126 @@ offset_bottom = 4.0
 grow_horizontal = 0
 grow_vertical = 2
 text = "Continue"
+
+[node name="Place" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(480, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_right = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Place"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Place/VBoxContainer"]
+layout_mode = 2
+text = "Who owns this machine?"
+
+[node name="CompanyPick" type="OptionButton" parent="Place/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LocationPick" type="OptionButton" parent="Place/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlaceInfo" type="Label" parent="Place/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Place/VBoxContainer"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Place/VBoxContainer/Buttons"]
+layout_mode = 2
+text = "Back"
+
+[node name="PlaceRetry" type="Button" parent="Place/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Try again"
+
+[node name="PlaceNext" type="Button" parent="Place/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continue"
+
+[node name="Server" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(400, 600)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -300.0
+offset_right = 200.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_v27rc")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Server"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="Server/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Server"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="HSeparator" type="HSeparator" parent="Server/VBoxContainer"]
+layout_mode = 2
+
+[node name="Question" type="Label" parent="Server/VBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "Which server does this arcade link to?"
+autowrap_mode = 3
+
+[node name="ServerChoices" type="VBoxContainer" parent="Server/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ServerInfo" type="Label" parent="Server/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Gap" type="Control" parent="Server/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Server/VBoxContainer"]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Server/VBoxContainer/Buttons"]
+layout_mode = 2
+text = "Back"
+
+[node name="Fill" type="Control" parent="Server/VBoxContainer/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ServerNext" type="Button" parent="Server/VBoxContainer/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Next"
 
 [node name="Device" type="PanelContainer" parent="."]
 visible = false
@@ -350,6 +696,49 @@ layout_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="NameRow" type="HBoxContainer" parent="Device/VBoxContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Device/VBoxContainer/VBoxContainer/NameRow"]
+layout_mode = 2
+text = "Name"
+
+[node name="DeviceHostname" type="LineEdit" parent="Device/VBoxContainer/VBoxContainer/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "What consoles call this arcade: a-z, 0-9 and -"
+placeholder_text = "e.g. lobby-left"
+max_length = 63
+
+[node name="DeviceDetails" type="Label" parent="Device/VBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 1
+
+[node name="DeviceKey" type="HBoxContainer" parent="Device/VBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DevicePassword" type="LineEdit" parent="Device/VBoxContainer/VBoxContainer/DeviceKey"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "your password"
+secret = true
+
+[node name="Sign" type="Button" parent="Device/VBoxContainer/VBoxContainer/DeviceKey"]
+layout_mode = 2
+text = "Sign"
+
+[node name="DeviceStatus" type="Label" parent="Device/VBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+autowrap_mode = 3
+
 [node name="Control" type="Control" parent="Device/VBoxContainer"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -366,6 +755,7 @@ grow_vertical = 2
 text = "Back"
 
 [node name="Finish" type="Button" parent="Device/VBoxContainer/Control"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -377,4 +767,49 @@ offset_top = -4.0
 offset_bottom = 4.0
 grow_horizontal = 0
 grow_vertical = 2
-text = "Finish"
+text = "Claim this machine"
+
+[node name="ClaimCheck" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 3.0
+autostart = true
+
+[node name="CodeDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "The claim code file (claim-1.code, in the THICKET-AUTO folder)"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.code ; Claim codes", "* ; Any file")
+
+[connection signal="pressed" from="Welcomne/VBoxContainer/Control/Welcome" to="." method="_after_welcome"]
+[connection signal="pressed" from="Screen/VBoxContainer/normal" to="." method="_turn" binds= ["normal"]]
+[connection signal="pressed" from="Screen/VBoxContainer/right" to="." method="_turn" binds= ["right"]]
+[connection signal="pressed" from="Screen/VBoxContainer/left" to="." method="_turn" binds= ["left"]]
+[connection signal="pressed" from="Screen/VBoxContainer/inverted" to="." method="_turn" binds= ["inverted"]]
+[connection signal="pressed" from="Screen/VBoxContainer/Buttons/Back" to="." method="_on_screen_back_pressed"]
+[connection signal="pressed" from="Screen/VBoxContainer/Buttons/Next" to="." method="_after_screen"]
+[connection signal="pressed" from="Network/VBoxContainer/Control/Next" to="." method="_on_network_next"]
+[connection signal="pressed" from="Network/VBoxContainer/Control/Cancel" to="." method="_on_network_cancel_pressed"]
+[connection signal="pressed" from="SSH/VBoxContainer/FromStick" to="." method="_ssh_from_stick"]
+[connection signal="text_submitted" from="SSH/VBoxContainer/GithubRow/GithubName" to="." method="_on_github_name_text_submitted"]
+[connection signal="pressed" from="SSH/VBoxContainer/GithubRow/GithubGet" to="." method="_ssh_from_github"]
+[connection signal="request_completed" from="SSH/GithubKeys" to="." method="_on_github_keys_request_completed"]
+[connection signal="pressed" from="SSH/VBoxContainer/Buttons/Back" to="." method="_on_ssh_back_pressed"]
+[connection signal="pressed" from="SSH/VBoxContainer/Buttons/SshNext" to="." method="_on_ssh_next"]
+[connection signal="pressed" from="Owner/VBoxContainer/VBoxContainer/HBoxContainer/Button" to="." method="_on_connect_pressed"]
+[connection signal="pressed" from="Owner/VBoxContainer/VBoxContainer/CodeRow/Choose" to="." method="_choose_code"]
+[connection signal="pressed" from="Owner/VBoxContainer/VBoxContainer/CodeRow/Claim" to="." method="_on_code_claim_pressed"]
+[connection signal="pressed" from="Owner/VBoxContainer/Control/Back" to="." method="_on_owner_back_pressed"]
+[connection signal="pressed" from="Owner/VBoxContainer/Control/Continue" to="." method="_on_owner_continue_pressed"]
+[connection signal="item_selected" from="Place/VBoxContainer/CompanyPick" to="." method="_on_company_pick_item_selected"]
+[connection signal="pressed" from="Place/VBoxContainer/Buttons/Back" to="." method="_on_place_back_pressed"]
+[connection signal="pressed" from="Place/VBoxContainer/Buttons/PlaceRetry" to="." method="_load_companies"]
+[connection signal="pressed" from="Place/VBoxContainer/Buttons/PlaceNext" to="." method="_on_place_next_pressed"]
+[connection signal="pressed" from="Server/VBoxContainer/Buttons/Back" to="." method="_on_server_back_pressed"]
+[connection signal="pressed" from="Server/VBoxContainer/Buttons/ServerNext" to="." method="_on_server_next"]
+[connection signal="text_submitted" from="Device/VBoxContainer/VBoxContainer/DeviceKey/DevicePassword" to="." method="_on_device_password_text_submitted"]
+[connection signal="pressed" from="Device/VBoxContainer/VBoxContainer/DeviceKey/Sign" to="." method="_unlock"]
+[connection signal="pressed" from="Device/VBoxContainer/Control/Back" to="." method="_on_device_back_pressed"]
+[connection signal="pressed" from="Device/VBoxContainer/Control/Finish" to="." method="_on_finish_pressed"]
+[connection signal="timeout" from="ClaimCheck" to="." method="_on_claim_check_timeout"]
+[connection signal="file_selected" from="CodeDialog" to="." method="_on_code_dialog_file_selected"]
