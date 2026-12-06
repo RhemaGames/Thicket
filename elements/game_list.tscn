@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://elements/game_list.gd" id="1_glst"]
+
+[node name="GameList" type="CanvasLayer"]
+layer = 10
+visible = false
+script = ExtResource("1_glst")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Top" type="HBoxContainer" parent="Panel/Scroll/Column"]
+layout_mode = 2
+
+[node name="BuyPlayTime" type="Button" parent="Panel/Scroll/Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Buy play time"
+
+[node name="ThisMachine" type="Button" parent="Panel/Scroll/Column/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "This machine"
+
+[node name="PlayTime" type="Label" parent="Panel/Scroll/Column/Top"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PriceNote" type="Label" parent="Panel/Scroll/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Loading prices…"
+
+[node name="Prices" type="VBoxContainer" parent="Panel/Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Panel/Scroll/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+
+[connection signal="pressed" from="Panel/Scroll/Column/Top/BuyPlayTime" to="." method="show_prices"]
+[connection signal="pressed" from="Panel/Scroll/Column/Top/ThisMachine" to="." method="_on_this_machine_pressed"]

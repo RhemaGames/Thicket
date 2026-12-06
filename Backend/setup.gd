@@ -41,175 +41,86 @@ const STEADY_CHECKS = 3
 ## The width text wraps at in a step: a wrapped label measured before it has a width is as tall as its letters.
 const TEXT_WIDTH = 360
 
-@onready var panels = [$Welcomne, $Network, $Owner, $Device]
-@onready var connection = $Network/VBoxContainer/settingContainer/Connection
-@onready var connection_type = $Network/VBoxContainer/settingContainer/ConnectionType
+const ServerChoice = preload("res://elements/server_choice.tscn")
+
+@onready var panels = [$Welcomne, %Screen, $Network, %SSH, $Owner, %Place, %Server, $Device]
 @onready var owner_form = $Owner/VBoxContainer/VBoxContainer
 var logged_in := false
 var on_os := false  # Thicket-OS, with its settings helper
-var place := PanelContainer.new()
-var place_info := Label.new()
-var company_pick := OptionButton.new()
-var location_pick := OptionButton.new()
 var companies:Array = []
 var locations:Array = []
-var screen:PanelContainer
-var screen_info := Label.new()
-var server:PanelContainer
-var server_choices := VBoxContainer.new()  # one CheckBox per server_list entry (256)
-var server_group := ButtonGroup.new()
+var server_group := ButtonGroup.new()  # the Server step's choices: one picked
 var server_list:Array = []  # server_options(): what the Server step offers, in order
 var company_servers:Array = []  # company.servers of the picked company, once they come
-var server_info := Label.new()
-var server_next:Button
-var network_info := Label.new()
-var code_entry := LineEdit.new()
-var code_info := Label.new()
 var claim_info:Dictionary = {}  # system.claim_info, once asked
 var _linking := {}  # the server being linked to: {host, port, fingerprint, until, seen, steady}
 var _mounted := false  # MEDIA=mount asked (235)
 var preset := {}  # settings.env when Welcome's button was pressed: what the install set (242)
-var preset_info := Label.new()
 var settings_path := ThicketOS.SETTINGS  # where preset comes from (a test points it elsewhere)
 var _server_auto := true  # the Server step set at install goes by itself once; after that it's asked (242)
-var place_retry := Button.new()
-var place_next := Button.new()
-var device_details := Label.new()
-var device_status := Label.new()
-var device_key := HBoxContainer.new()  # the password, when the claim needs the login's key (237)
-var device_password := LineEdit.new()
-var device_hostname := LineEdit.new()  # 243: what this arcade is called
 var _claim_after_name := false  # Claim pressed: claim once the name is taken
 var _claiming := false  # this setup's own claim (Claim on the Device step, or a claim code) is under way
-var _claim_check := Timer.new()  # while setup shows: asks whether the arcade got claimed meanwhile
-const CLAIM_CHECK_EVERY = 3.0
-var finish:Button
-var ssh:PanelContainer  # 245b
-var ssh_allow := CheckBox.new()
 var ssh_keys:Array = []  # the keys the SSH step has (258: from a USB stick or GitHub, never typed)
-var ssh_list := Label.new()
-var github_name := LineEdit.new()
-var github_get := Button.new()
-var ssh_info := Label.new()
-var ssh_next:Button
+var _github_user := ""  # whose keys the GitHub request is for
 
 func _ready() -> void:
 	on_os = ThicketOS.available()
-	owner_form.get_node("Passphrase/entry").secret = true
-	var welcome = $Welcomne/VBoxContainer/RichTextLabel
-	welcome.fit_content = false  # measured before it has a width, it grew the panel off the screen
-	welcome.custom_minimum_size = Vector2(TEXT_WIDTH, 200)
-	for l in [screen_info, server_info, network_info, code_info, place_info, device_details, device_status, ssh_info]:
-		l.custom_minimum_size.x = TEXT_WIDTH
-	connection_type.get_node("WifiOpts/WifiPassword/Password").secret = true
-	_build_screen()
-	_build_server()
-	_build_ssh()
-	_build_place()
-	_build_code()
-	_build_device()
 	_show(null)
-	network_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	$Network/VBoxContainer.add_child(network_info)
-	$Network/VBoxContainer.move_child(network_info, $Network/VBoxContainer/Control.get_index())
-	preset_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preset_info.custom_minimum_size.x = TEXT_WIDTH
-	$Welcomne/VBoxContainer.add_child(preset_info)
-	$Welcomne/VBoxContainer.move_child(preset_info, $Welcomne/VBoxContainer/Control.get_index())
-	$Welcomne/VBoxContainer/Control/Welcome.pressed.connect(_after_welcome)
-	$Network/VBoxContainer/Control/Next.pressed.connect(_on_network_next)
-	$Network/VBoxContainer/Control/Cancel.pressed.connect(_show.bind(null))
-	owner_form.get_node("HBoxContainer/Button").pressed.connect(_on_connect_pressed)
-	$Owner/VBoxContainer/Control/Back.pressed.connect(func():
-		if on_os:
-			_show_ssh()
-		else:
-			_show($Network))
-	$Owner/VBoxContainer/Control/Continue.pressed.connect(func():
-		if logged_in:
-			_show(place)
-			_load_companies())
-	$Device/VBoxContainer/Control/Back.pressed.connect(func(): _show(server if on_os else place))
 	Service.from_peer.connect(_on_from_peer)
 	Service.auth.connect(_on_auth)
 	Service.network_info.connect(_on_network_info)
-	_claim_check.wait_time = CLAIM_CHECK_EVERY
-	_claim_check.timeout.connect(func():
-		if _showing():
-			Service.request_claim_info())
-	add_child(_claim_check)
-	_claim_check.start()
 
-## A step's panel, like the scene's, with a title. Returns [panel, its box].
-func _step(title_text:String, before:Node) -> Array:
-	var p = PanelContainer.new()
-	p.name = title_text
-	add_child(p)
-	panels.insert(panels.find(before), p)
-	p.custom_minimum_size = Vector2(400, 600)
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	p.grow_vertical = Control.GROW_DIRECTION_BOTH
-	p.add_theme_stylebox_override("panel", $Network.get_theme_stylebox("panel"))
-	var box = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	p.add_child(box)
-	var title = Label.new()
-	title.text = title_text
-	title.uppercase = true
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 48)
-	box.add_child(title)
-	box.add_child(HSeparator.new())
-	return [p, box]
+func _on_claim_check_timeout() -> void:
+	if _showing():
+		Service.request_claim_info()
 
-## Back and a next button at the foot of a step. Returns the next button.
-static func _buttons(box:Container, back:Callable, next_text:String, next:Callable) -> Button:
-	var gap = Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(gap)
-	var row = HBoxContainer.new()
-	box.add_child(row)
-	var b = Button.new()
-	b.text = "Back"
-	b.pressed.connect(back)
-	row.add_child(b)
-	var fill = Control.new()
-	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(fill)
-	var n = Button.new()
-	n.text = next_text
-	n.pressed.connect(next)
-	row.add_child(n)
-	return n
+func _on_screen_back_pressed() -> void:
+	_show($Welcomne)
 
-static func _wrapped(text:String = "") -> Label:
-	var l = Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = TEXT_WIDTH
-	return l
+func _on_network_cancel_pressed() -> void:
+	_show(null)
 
-## Screen (215, Thicket-OS only): how the screen is mounted. It turns at once, so the rest of setup is upright.
-func _build_screen() -> void:
-	var made = _step("Screen", $Network)
-	screen = made[0]
-	var box = made[1]
-	box.add_child(_wrapped("How is this screen mounted?"))
-	for r in ThicketOS.ROTATIONS:
-		var b = Button.new()
-		b.name = r
-		b.text = ThicketOS.ROTATIONS[r]
-		b.pressed.connect(_turn.bind(r))
-		box.add_child(b)
-	screen_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(screen_info)
-	_buttons(box, _show.bind($Welcomne), "Next", _after_screen)
+func _on_owner_back_pressed() -> void:
+	if on_os:
+		_show_ssh()
+	else:
+		_show($Network)
+
+func _on_owner_continue_pressed() -> void:
+	if logged_in:
+		_show(%Place)
+		_load_companies()
+
+func _on_device_back_pressed() -> void:
+	_show(%Server if on_os else %Place)
+
+func _on_ssh_back_pressed() -> void:
+	_show($Network)
+
+func _on_place_back_pressed() -> void:
+	_show($Owner)
+
+func _on_place_next_pressed() -> void:
+	if %CompanyPick.selected >= 0 and %LocationPick.selected >= 0:
+		_to_server()
+
+func _on_company_pick_item_selected(i:int) -> void:
+	%PlaceInfo.text = "Loading the locations…"
+	Service.request_locations(int(companies[i].id))
+
+func _on_server_back_pressed() -> void:
+	_show(%Place)
+
+func _on_github_name_text_submitted(_t:String) -> void:
+	_ssh_from_github()
+
+func _on_device_password_text_submitted(_t:String) -> void:
+	_unlock()
 
 func _turn(rotation:String) -> void:
-	screen_info.text = "Turning…"
+	%ScreenInfo.text = "Turning…"
 	ThicketOS.ask({"DISPLAY_ROTATION": rotation}, func(err):
-		screen_info.text = ("Turned: %s." % ThicketOS.ROTATIONS[rotation]) if err == "" else "Couldn't turn it: " + err)
+		%ScreenInfo.text = ("Turned: %s." % ThicketOS.ROTATIONS[rotation]) if err == "" else "Couldn't turn it: " + err)
 
 ## The steps the install already answered (242), of "screen", "network" and "server": from settings (settings.env;
 ## an install writes DISPLAY_ROTATION, WIFI_SSID, "" for a cable, and SERVER_HOST, "" for Rhema Games' network),
@@ -254,7 +165,7 @@ func _linked() -> bool:
 func _after_welcome() -> void:
 	preset = ThicketOS.settings(settings_path) if on_os else {}
 	if on_os and !("screen" in skipped(preset, on_os, _linked())):
-		_show(screen)
+		_show(%Screen)
 	else:
 		_after_screen()
 
@@ -262,41 +173,29 @@ func _after_screen() -> void:
 	var skip = skipped(preset, on_os, _linked())
 	if "network" in skip:
 		var ssid = str(preset.get("WIFI_SSID", ""))
-		connection_type.get_node("wifi").button_pressed = ssid != ""
-		connection_type.get_node("wired").button_pressed = ssid == ""
-		connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text = ssid
+		%ConnectionType.get_node("wifi").button_pressed = ssid != ""
+		%ConnectionType.get_node("wired").button_pressed = ssid == ""
+		%ConnectionType.get_node("WifiOpts/WifiSSID/NetworkName").text = ssid
 		_after_network()
 	else:
 		if on_os and preset.has("WIFI_SSID") and str(preset.WIFI_SSID) != "":
-			network_info.text = "The Wi-Fi set at install (%s) isn't linked to the server yet: check it, or choose another." % preset.WIFI_SSID
+			%NetworkInfo.text = "The Wi-Fi set at install (%s) isn't linked to the server yet: check it, or choose another." % preset.WIFI_SSID
 		_show($Network)
 
 ## Network's Next: on Thicket-OS, Wi-Fi is joined now (214), and Next waits to say whether it worked.
 func _on_network_next() -> void:
-	var ssid = connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()
-	if !on_os or !connection_type.get_node("wifi").button_pressed or ssid == "":
+	var ssid = %ConnectionType.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()
+	if !on_os or !%ConnectionType.get_node("wifi").button_pressed or ssid == "":
 		_after_network()
 		return
-	network_info.text = "Joining %s…" % ssid
-	var psk = connection_type.get_node("WifiOpts/WifiPassword/Password").text
+	%NetworkInfo.text = "Joining %s…" % ssid
+	var psk = %ConnectionType.get_node("WifiOpts/WifiPassword/Password").text
 	ThicketOS.ask({"WIFI_SSID": ssid, "WIFI_PSK": psk}, func(err):
 		if err == "":
-			network_info.text = "Connected to %s." % ssid
+			%NetworkInfo.text = "Connected to %s." % ssid
 			_after_network()
 		else:
-			network_info.text = "Couldn't join %s: %s" % [ssid, err])
-
-## Server (213, 256): after the company and location, the servers that arcades there can link to, by name. Nothing
-## to type: the arcade's service already found one by itself (its LAN first), which the login went through.
-func _build_server() -> void:
-	var made = _step("Server", $Device)
-	server = made[0]
-	var box = made[1]
-	box.add_child(_wrapped("Which server does this arcade link to?"))
-	box.add_child(server_choices)
-	server_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(server_info)
-	server_next = _buttons(box, _show.bind(place), "Next", _on_server_next)
+			%NetworkInfo.text = "Couldn't join %s: %s" % [ssid, err])
 
 ## What the Server step offers (256), each {label, server: {host, port, fingerprint, lan}} (host "" for Rhema Games'
 ## network): servers: company.servers of company; lan_servers: the servers the arcade's service found on its LAN
@@ -349,22 +248,21 @@ static func current_option(list:Array, s:Dictionary) -> int:
 
 ## Fills the Server step's choices: the one the arcade is set to picked, else the first.
 func _fill_servers() -> void:
-	var c = companies[company_pick.selected] if company_pick.selected >= 0 and company_pick.selected < companies.size() else {}
-	var l = locations[location_pick.selected] if location_pick.selected >= 0 and location_pick.selected < locations.size() else {}
+	var c = companies[%CompanyPick.selected] if %CompanyPick.selected >= 0 and %CompanyPick.selected < companies.size() else {}
+	var l = locations[%LocationPick.selected] if %LocationPick.selected >= 0 and %LocationPick.selected < locations.size() else {}
 	var was = wanted_server()
 	server_list = server_options(company_servers, claim_info.get("lan_servers", []), str(c.get("uuid", "")), str(l.get("uuid", "")))
-	for b in server_choices.get_children():
-		server_choices.remove_child(b)
+	for b in %ServerChoices.get_children():
+		%ServerChoices.remove_child(b)
 		b.queue_free()
 	for o in server_list:
-		var b = CheckBox.new()
-		b.text = o.label
-		b.button_group = server_group
-		server_choices.add_child(b)
+		var b = ServerChoice.instantiate()
+		%ServerChoices.add_child(b)
+		b.load_option(o, server_group)
 	var at = current_option(server_list, was) if !was.is_empty() else -1
 	if at < 0:
 		at = current_option(server_list, claim_info.get("server", {}))
-	server_choices.get_child(max(at, 0)).button_pressed = true
+	%ServerChoices.get_child(max(at, 0)).button_pressed = true
 
 ## After the company and location: the Server step on Thicket-OS (elsewhere the arcade can't change its server, and
 ## keeps the one it found), else Device.
@@ -372,12 +270,12 @@ func _to_server() -> void:
 	if !on_os:
 		_show_device()
 		return
-	server_info.text = ""
+	%ServerInfo.text = ""
 	company_servers = []
 	_fill_servers()
-	_show(server)
+	_show(%Server)
 	Service.request_claim_info()
-	var c = companies[company_pick.selected]
+	var c = companies[%CompanyPick.selected]
 	if Service.can_company_servers():
 		Service.request_company_servers(c)
 	if _server_auto and "server" in skipped(preset, on_os, _linked()):
@@ -385,16 +283,16 @@ func _to_server() -> void:
 		_server_auto = false
 		var s = claim_info.get("server", {})
 		var at = current_option(server_list, s)
-		server_info.text = "Set at install: %s. Linking…" % (server_list[at].label if at >= 0 else ("Rhema Games' network" if str(s.get("host", "")) == "" else str(s.host)))
-		server_next.disabled = true
+		%ServerInfo.text = "Set at install: %s. Linking…" % (server_list[at].label if at >= 0 else ("Rhema Games' network" if str(s.get("host", "")) == "" else str(s.host)))
+		%ServerNext.disabled = true
 		_linking = {"host": str(s.get("host", "")), "port": int(s.get("port", 63000)), "fingerprint": str(s.get("fingerprint", ""))}
 		_linking.until = Time.get_ticks_msec() + int(LINK_WAIT * 1000)
 		_poll_link()
 
 ## The server picked on the Server step: {host, port, fingerprint, lan}, host "" for Rhema Games' network; {} if none.
 func wanted_server() -> Dictionary:
-	for i in server_choices.get_child_count():
-		if server_choices.get_child(i).button_pressed and i < server_list.size():
+	for i in %ServerChoices.get_child_count():
+		if %ServerChoices.get_child(i).button_pressed and i < server_list.size():
 			return server_list[i].server
 	return {}
 
@@ -410,20 +308,20 @@ static func same_server(a:Dictionary, b:Dictionary) -> bool:
 func _on_server_next() -> void:
 	var want = wanted_server()
 	if want.is_empty():
-		server_info.text = "Pick a server."
+		%ServerInfo.text = "Pick a server."
 		return
 	if same_server(want, claim_info.get("server", {})):
 		_after_server()
 		return
-	server_info.text = "Changing the server…"
-	server_next.disabled = true
+	%ServerInfo.text = "Changing the server…"
+	%ServerNext.disabled = true
 	ThicketOS.ask({"SERVER_HOST": want.host, "SERVER_PORT": str(want.port), "SERVER_FINGERPRINT": want.fingerprint,
 			"SERVER_HOST_LAN": str(want.get("lan", ""))}, func(err):
 		if err != "":
-			server_next.disabled = false
-			server_info.text = "Couldn't change it: " + err
+			%ServerNext.disabled = false
+			%ServerInfo.text = "Couldn't change it: " + err
 			return
-		server_info.text = "Linking to %s…" % server_list[current_option(server_list, want)].label
+		%ServerInfo.text = "Linking to %s…" % server_list[current_option(server_list, want)].label
 		_linking = want.duplicate()
 		_linking.until = Time.get_ticks_msec() + int(LINK_WAIT * 1000)
 		_poll_link())
@@ -442,41 +340,14 @@ func _after_network() -> void:
 
 func _show_ssh() -> void:
 	ssh_keys = ThicketOS.keys()
-	ssh_allow.button_pressed = !ssh_keys.is_empty()
+	%SshAllow.button_pressed = !ssh_keys.is_empty()
 	_list_keys()
-	ssh_info.text = ssh_text(ssh_keys, ThicketOS.host_key_fingerprint())
-	_show(ssh)
-
-func _build_ssh() -> void:
-	var made = _step("SSH", $Owner)
-	ssh = made[0]
-	var box = made[1]
-	box.add_child(_wrapped("Remote access (SSH) for maintenance, with keys only: no passwords. Leave it off if nobody needs it."))
-	ssh_allow.text = "Allow SSH with these keys"
-	box.add_child(ssh_allow)
-	ssh_list.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	ssh_list.custom_minimum_size.x = TEXT_WIDTH
-	box.add_child(ssh_list)
-	var from_stick = Button.new()
-	from_stick.text = "Keys from a USB stick"
-	from_stick.pressed.connect(_ssh_from_stick)
-	box.add_child(from_stick)
-	var row = HBoxContainer.new()  # 258: a GitHub user's public keys
-	github_name.placeholder_text = "GitHub user name"
-	github_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	github_name.text_submitted.connect(func(_t): _ssh_from_github())
-	row.add_child(github_name)
-	github_get.text = "Get their keys"
-	github_get.pressed.connect(_ssh_from_github)
-	row.add_child(github_get)
-	box.add_child(row)
-	ssh_info.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # a fingerprint is one long word
-	box.add_child(ssh_info)
-	ssh_next = _buttons(box, _show.bind($Network), "Next", _on_ssh_next)
+	%SshInfo.text = ssh_text(ssh_keys, ThicketOS.host_key_fingerprint())
+	_show(%SSH)
 
 ## The keys the step has, one line each: its kind and comment (the whole key is no use to read).
 func _list_keys() -> void:
-	ssh_list.text = "\n".join(ssh_keys.map(func(k): return key_line(k))) if !ssh_keys.is_empty() else "No keys yet."
+	%SshList.text = "\n".join(ssh_keys.map(func(k): return key_line(k))) if !ssh_keys.is_empty() else "No keys yet."
 
 ## A key as the SSH step lists it: "ed25519 key: tech@shop".
 static func key_line(key:String) -> String:
@@ -491,37 +362,35 @@ func add_keys(keys:Array) -> int:
 		if !(k in ssh_keys):
 			ssh_keys.append(k)
 			n += 1
-	ssh_allow.button_pressed = !ssh_keys.is_empty()
+	%SshAllow.button_pressed = !ssh_keys.is_empty()
 	_list_keys()
 	return n
 
 ## 258: a GitHub user's public keys, https://github.com/NAME.keys.
 func _ssh_from_github() -> void:
-	var name = github_name.text.strip_edges()
+	var name = %GithubName.text.strip_edges()
 	if RegEx.create_from_string(GITHUB_NAME).search(name) == null:
-		ssh_info.text = "That isn't a GitHub user name."
+		%SshInfo.text = "That isn't a GitHub user name."
 		return
-	ssh_info.text = "Getting %s's keys from GitHub…" % name
-	github_get.disabled = true
-	var http = HTTPRequest.new()
-	http.timeout = 20.0
-	add_child(http)
-	http.request_completed.connect(func(result, code, _headers, body):
-		http.queue_free()
-		github_get.disabled = false
-		if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-			ssh_info.text = "Couldn't get %s's keys from GitHub%s." % [name, (" (HTTP %d)" % code) if result == HTTPRequest.RESULT_SUCCESS else ": is this arcade online?"]
-			return
-		var got = keys_from(body.get_string_from_utf8())
-		if got.has("error") or got.keys.is_empty():
-			ssh_info.text = "%s has no SSH keys on GitHub." % name if !got.has("error") else got.error
-			return
-		var n = add_keys(got.keys)
-		ssh_info.text = "Got %d key%s of %s's. Next turns SSH on for them." % [n, "" if n == 1 else "s", name])
-	if http.request("https://github.com/%s.keys" % name) != OK:
-		http.queue_free()
-		github_get.disabled = false
-		ssh_info.text = "Couldn't ask GitHub."
+	%SshInfo.text = "Getting %s's keys from GitHub…" % name
+	%GithubGet.disabled = true
+	_github_user = name
+	if %GithubKeys.request("https://github.com/%s.keys" % name) != OK:
+		%GithubGet.disabled = false
+		%SshInfo.text = "Couldn't ask GitHub."
+
+func _on_github_keys_request_completed(result:int, code:int, _headers:PackedStringArray, body:PackedByteArray) -> void:
+	var name = _github_user
+	%GithubGet.disabled = false
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		%SshInfo.text = "Couldn't get %s's keys from GitHub%s." % [name, (" (HTTP %d)" % code) if result == HTTPRequest.RESULT_SUCCESS else ": is this arcade online?"]
+		return
+	var got = keys_from(body.get_string_from_utf8())
+	if got.has("error") or got.keys.is_empty():
+		%SshInfo.text = "%s has no SSH keys on GitHub." % name if !got.has("error") else got.error
+		return
+	var n = add_keys(got.keys)
+	%SshInfo.text = "Got %d key%s of %s's. Next turns SSH on for them." % [n, "" if n == 1 else "s", name]
 
 ## The SSH step's line: how it is now.
 static func ssh_text(keys:Array, host_key:String) -> String:
@@ -544,41 +413,41 @@ static func keys_from(text:String) -> Dictionary:
 	return {"keys": out}
 
 func _on_ssh_next() -> void:
-	var got = {"keys": ssh_keys.duplicate() if ssh_allow.button_pressed else []}
-	if ssh_allow.button_pressed and got.keys.is_empty():
-		ssh_info.text = "Add keys from a USB stick or GitHub, or turn SSH off."
+	var got = {"keys": ssh_keys.duplicate() if %SshAllow.button_pressed else []}
+	if %SshAllow.button_pressed and got.keys.is_empty():
+		%SshInfo.text = "Add keys from a USB stick or GitHub, or turn SSH off."
 		return
 	if got.keys == ThicketOS.keys():
 		_show($Owner)
 		return
-	ssh_info.text = "Saving…"
-	ssh_next.disabled = true
+	%SshInfo.text = "Saving…"
+	%SshNext.disabled = true
 	ThicketOS.ask({"SSH_KEYS": "|".join(got.keys)}, func(err):
-		ssh_next.disabled = false
+		%SshNext.disabled = false
 		if err != "":
-			ssh_info.text = "Couldn't change SSH: " + err
+			%SshInfo.text = "Couldn't change SSH: " + err
 			return
-		ssh_info.text = ssh_text(got.keys, ThicketOS.host_key_fingerprint())
+		%SshInfo.text = ssh_text(got.keys, ThicketOS.host_key_fingerprint())
 		if got.keys.is_empty():
 			_show($Owner))  # on: the host key stays shown until Next again, to note it
 
 ## Keys from USB sticks (mounted read-only, as for a claim code file): authorized_keys and *.pub at the top of each,
 ## and in a THICKET-AUTO folder there or one folder down.
 func _ssh_from_stick() -> void:
-	ssh_info.text = "Looking at the USB sticks…"
+	%SshInfo.text = "Looking at the USB sticks…"
 	var read = func():
 		var found = ThicketOS.keys_on_media(ThicketOS.MEDIA)
 		if found.is_empty():
-			ssh_info.text = "No keys found: put authorized_keys or a .pub file at the top of the stick, plug it in, and try again."
+			%SshInfo.text = "No keys found: put authorized_keys or a .pub file at the top of the stick, plug it in, and try again."
 			return
 		add_keys(found)
-		ssh_info.text = "Found %d key%s. Next turns SSH on for them." % [found.size(), "" if found.size() == 1 else "s"]
+		%SshInfo.text = "Found %d key%s. Next turns SSH on for them." % [found.size(), "" if found.size() == 1 else "s"]
 	if _mounted:
 		read.call()
 		return
 	ThicketOS.ask({"MEDIA": "mount"}, func(err):
 		if err != "":
-			ssh_info.text = "Couldn't open the USB sticks: " + err
+			%SshInfo.text = "Couldn't open the USB sticks: " + err
 			return
 		_mounted = true
 		read.call())
@@ -588,89 +457,35 @@ func _poll_link() -> void:
 	if _linking.is_empty():
 		return
 	if Time.get_ticks_msec() > _linking.until:
-		server_next.disabled = false
-		server_info.text = "Saved, but it hasn't linked yet. Pick another server, or press Next to go on."
+		%ServerNext.disabled = false
+		%ServerInfo.text = "Saved, but it hasn't linked yet. Pick another server, or press Next to go on."
 		claim_info.server = {"host": _linking.host, "port": _linking.port, "fingerprint": _linking.fingerprint}
 		_linking = {}
 		return
 	Service.request_claim_info()
 	get_tree().create_timer(2.0).timeout.connect(_poll_link)
 
-## The company and location panel.
-func _build_place() -> void:
-	add_child(place)
-	panels.insert(panels.find($Device), place)
-	place.custom_minimum_size = Vector2(480, 0)
-	place.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	place.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	place.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var box = VBoxContainer.new()
-	place.add_child(box)
-	var title = Label.new()
-	title.text = "Who owns this machine?"
-	box.add_child(title)
-	box.add_child(company_pick)
-	box.add_child(location_pick)
-	place_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(place_info)
-	var buttons = HBoxContainer.new()
-	box.add_child(buttons)
-	var back = Button.new()
-	back.text = "Back"
-	back.pressed.connect(_show.bind($Owner))
-	buttons.add_child(back)
-	place_retry.text = "Try again"
-	place_retry.visible = false
-	place_retry.pressed.connect(_load_companies)
-	buttons.add_child(place_retry)
-	place_next.text = "Continue"
-	place_next.pressed.connect(func():
-		if company_pick.selected >= 0 and location_pick.selected >= 0:
-			_to_server())
-	buttons.add_child(place_next)
-	company_pick.item_selected.connect(func(i):
-		place_info.text = "Loading the locations…"
-		Service.request_locations(int(companies[i].id)))
-
 ## The company step's lists, asked again (236): says so until they come, or why they didn't.
 func _load_companies() -> void:
-	place_retry.visible = false
-	place_next.disabled = true
-	company_pick.clear()
-	location_pick.clear()
-	place_info.text = "Loading your companies…"
+	%PlaceRetry.visible = false
+	%PlaceNext.disabled = true
+	%CompanyPick.clear()
+	%LocationPick.clear()
+	%PlaceInfo.text = "Loading your companies…"
 	Service.request_companies()
 
-## Owner (225): or a claim code from Mgr, which needs no login.
-func _build_code() -> void:
-	owner_form.add_child(HSeparator.new())
-	owner_form.add_child(_wrapped("Have a claim code file from Mgr (on a USB stick)?"))
-	var row = HBoxContainer.new()
-	owner_form.add_child(row)
-	code_entry.placeholder_text = "No file chosen"
-	code_entry.editable = false  # 257: only a file, never a code typed in
-	code_entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(code_entry)
-	var choose = Button.new()
-	choose.text = "Choose file…"
-	choose.pressed.connect(_choose_code)
-	row.add_child(choose)
-	var claim = Button.new()
-	claim.text = "Claim"
-	claim.pressed.connect(func():
-		if !code_entry.text.begins_with("/"):
-			code_info.text = "Choose the claim code file first."
-			return
-		var got = ThicketOS.claim_code_from(code_entry.text)
-		if got.has("error"):
-			code_info.text = got.error
-			return
-		code_info.text = "Claiming…"
-		_claiming = true
-		Service.arcade_claim_code(got.code))
-	row.add_child(claim)
-	code_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner_form.add_child(code_info)
+## Owner (225): or a claim code from Mgr, which needs no login: Claim, once a file is chosen.
+func _on_code_claim_pressed() -> void:
+	if !%CodeEntry.text.begins_with("/"):
+		%CodeInfo.text = "Choose the claim code file first."
+		return
+	var got = ThicketOS.claim_code_from(%CodeEntry.text)
+	if got.has("error"):
+		%CodeInfo.text = got.error
+		return
+	%CodeInfo.text = "Claiming…"
+	_claiming = true
+	Service.arcade_claim_code(got.code)
 
 func _show(panel) -> void:
 	visible = panel != null  # the layer itself: loading.tscn starts it hidden (233)
@@ -698,13 +513,13 @@ func _on_from_peer(_id, type, data) -> void:
 				return
 			if _showing():  # the service came back mid-setup (a new server restarts it): stay on this step
 				return
-			connection.get_node("local").button_pressed = data.get("network_local", false)
-			connection.get_node("internet").button_pressed = data.get("network_internet", false)
-			connection_type.get_node("wifi").button_pressed = data.get("network_wireless", false)
-			connection_type.get_node("wired").button_pressed = data.get("network_wired", false)
-			connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text = str(data.get("network_ssid", ""))
-			preset_info.text = preset_text(ThicketOS.settings(settings_path), on_os)
-			preset_info.visible = preset_info.text != ""
+			%Connection.get_node("local").button_pressed = data.get("network_local", false)
+			%Connection.get_node("internet").button_pressed = data.get("network_internet", false)
+			%ConnectionType.get_node("wifi").button_pressed = data.get("network_wireless", false)
+			%ConnectionType.get_node("wired").button_pressed = data.get("network_wired", false)
+			%ConnectionType.get_node("WifiOpts/WifiSSID/NetworkName").text = str(data.get("network_ssid", ""))
+			%PresetInfo.text = preset_text(ThicketOS.settings(settings_path), on_os)
+			%PresetInfo.visible = %PresetInfo.text != ""
 			_show($Welcomne)
 			_code_refused()
 		"claim_info":
@@ -712,61 +527,61 @@ func _on_from_peer(_id, type, data) -> void:
 			if _showing() and claimed_elsewhere(claim_info, _claiming):
 				_show(null)  # the installer's claim code claimed it while setup was up: nothing left to ask
 				return
-			if server.visible and _linking.is_empty() and data.get("lan_servers", []) != []:
+			if %Server.visible and _linking.is_empty() and data.get("lan_servers", []) != []:
 				_fill_servers()  # what the service found on the LAN
 			if $Device.visible:
-				device_details.text = device_text(_device_facts())
+				%DeviceDetails.text = device_text(_device_facts())
 			if !_linking.is_empty():
 				var s = data.get("server", {})
 				if str(s.get("host", "")) == _linking.host and str(s.get("linked", "")) != "":
 					# steady: the same node on STEADY_CHECKS checks in a row (a move to a nearer node comes first, 236)
 					_linking.steady = _linking.get("steady", 0) + 1 if str(s.linked) == _linking.get("seen", "") else 1
 					_linking.seen = str(s.linked)
-					server_info.text = "Linked to %s. Making sure it stays…" % s.linked
+					%ServerInfo.text = "Linked to %s. Making sure it stays…" % s.linked
 					if _linking.steady >= STEADY_CHECKS:
 						_linking = {}
-						server_next.disabled = false
-						server_info.text = "Linked to %s." % s.linked
+						%ServerNext.disabled = false
+						%ServerInfo.text = "Linked to %s." % s.linked
 						_after_server()
 			_code_refused()
 		"system_config_saved":
 			_show(null)
 		"companies":
 			companies = data
-			company_pick.clear()
-			location_pick.clear()
+			%CompanyPick.clear()
+			%LocationPick.clear()
 			for c in companies:
-				company_pick.add_item(str(c.company_name))
-			place_info.text = "Create your company on the Dashboard first, then come back." if companies.is_empty() else "Loading the locations…"
-			place_retry.visible = companies.is_empty()
+				%CompanyPick.add_item(str(c.company_name))
+			%PlaceInfo.text = "Create your company on the Dashboard first, then come back." if companies.is_empty() else "Loading the locations…"
+			%PlaceRetry.visible = companies.is_empty()
 			if !companies.is_empty():
-				Service.request_locations(int(companies[company_pick.selected].id))
+				Service.request_locations(int(companies[%CompanyPick.selected].id))
 		"locations":
 			locations = data.locations
-			location_pick.clear()
+			%LocationPick.clear()
 			for l in locations:
-				location_pick.add_item(str(l.location_name))
-			place_info.text = "Add a location on the Dashboard first, then come back." if locations.is_empty() else ""
-			place_retry.visible = locations.is_empty()
-			place_next.disabled = locations.is_empty()
+				%LocationPick.add_item(str(l.location_name))
+			%PlaceInfo.text = "Add a location on the Dashboard first, then come back." if locations.is_empty() else ""
+			%PlaceRetry.visible = locations.is_empty()
+			%PlaceNext.disabled = locations.is_empty()
 		"company_servers":  # 256
-			if place.visible or server.visible:
-				var c = companies[company_pick.selected] if company_pick.selected >= 0 and company_pick.selected < companies.size() else {}
+			if %Place.visible or %Server.visible:
+				var c = companies[%CompanyPick.selected] if %CompanyPick.selected >= 0 and %CompanyPick.selected < companies.size() else {}
 				if str(data.get("company_uuid", "")) == str(c.get("uuid", "")):
 					company_servers = data.get("servers", [])
-					if server.visible and _linking.is_empty():
+					if %Server.visible and _linking.is_empty():
 						_fill_servers()
 		"arcade_hostname":  # 243
 			claim_info.hostname = str(data.get("hostname", ""))
-			device_hostname.text = claim_info.hostname
+			%DeviceHostname.text = claim_info.hostname
 			if _claim_after_name and $Device.visible:
 				_claim_after_name = false
 				_claim()
 		"arcade_claimed":
 			_claiming = false
-			code_info.text = ""
+			%CodeInfo.text = ""
 			if logged_in:  # saving the device settings needs the login that claimed it
-				device_status.text = "Claimed. Saving this machine's settings…"
+				%DeviceStatus.text = "Claimed. Saving this machine's settings…"
 				Service.set_system_config(_network_settings())
 			else:  # a claim code: the claim made its signer the owner, so setup is done
 				_show(null)
@@ -776,7 +591,7 @@ func _code_refused() -> void:
 	var err = str(claim_info.get("code_error", ""))
 	if err == "" or str(claim_info.get("company", "")) != "" or !$Welcomne.visible:
 		return
-	code_info.text = "The claim code from the installer wasn't taken: %s. Log in to claim this machine, or choose another code file." % err
+	%CodeInfo.text = "The claim code from the installer wasn't taken: %s. Log in to claim this machine, or choose another code file." % err
 	_show($Owner)
 
 func _on_network_info(type, info) -> void:
@@ -788,17 +603,17 @@ func _on_network_info(type, info) -> void:
 		_claiming = false
 		Service.request_claim_info()
 	if kind == "system.claim" and $Owner.visible:
-		code_info.text = "Couldn't claim it: " + err
-	elif kind in ["company.list", "location.list"] and place.visible:  # 236: say why the lists are empty
-		place_info.text = "Couldn't load your %s: %s" % ["companies" if kind == "company.list" else "locations", err]
-		place_retry.visible = true
+		%CodeInfo.text = "Couldn't claim it: " + err
+	elif kind in ["company.list", "location.list"] and %Place.visible:  # 236: say why the lists are empty
+		%PlaceInfo.text = "Couldn't load your %s: %s" % ["companies" if kind == "company.list" else "locations", err]
+		%PlaceRetry.visible = true
 	elif kind == "system.hostname" and $Device.visible:  # 243
 		_claim_after_name = false
-		device_status.text = "Couldn't name it: " + err
-		finish.disabled = false
+		%DeviceStatus.text = "Couldn't name it: " + err
+		%Finish.disabled = false
 	elif kind in ["system.claim", "system.set_config"] and $Device.visible:  # 237
-		device_status.text = "Couldn't claim it: " + err
-		finish.disabled = false
+		%DeviceStatus.text = "Couldn't claim it: " + err
+		%Finish.disabled = false
 
 func _on_connect_pressed() -> void:
 	owner_form.get_node("info").text = "checking"
@@ -810,63 +625,31 @@ func _on_auth(type, data) -> void:
 			logged_in = true
 			owner_form.get_node("info").text = "Connected as " + Service.network_data.username
 		"auth_error":
-			if $Device.visible and device_key.visible:  # the password for the key was wrong: logged in still
-				device_status.text = "That password didn't open your key: " + str(data)
-				finish.disabled = false
+			if $Device.visible and %DeviceKey.visible:  # the password for the key was wrong: logged in still
+				%DeviceStatus.text = "That password didn't open your key: " + str(data)
+				%Finish.disabled = false
 				return
 			logged_in = false
 			owner_form.get_node("info").text = str(data)
 		"key_needed":  # 237: the claim is signed with the login's key, which a resumed login hasn't opened
 			if $Device.visible:
-				device_key.visible = true
-				device_status.text = "Type your password to sign the claim."
-				device_password.grab_focus()
+				%DeviceKey.visible = true
+				%DeviceStatus.text = "Type your password to sign the claim."
+				%DevicePassword.grab_focus()
 		"key_unlocked":
-			device_key.visible = false
-			device_password.text = ""
-			device_status.text = "Claiming…"
+			%DeviceKey.visible = false
+			%DevicePassword.text = ""
+			%DeviceStatus.text = "Claiming…"
 		"logout":
 			logged_in = false
 
-## The Device step (237): what this machine is, what it's about to be claimed for, and Claim.
-func _build_device() -> void:
-	var box = $Device/VBoxContainer/VBoxContainer
-	var name_row = HBoxContainer.new()  # 243
-	var name_label = Label.new()
-	name_label.text = "Name"
-	name_row.add_child(name_label)
-	device_hostname.placeholder_text = "e.g. lobby-left"
-	device_hostname.max_length = 63
-	device_hostname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	device_hostname.tooltip_text = "What consoles call this arcade: a-z, 0-9 and -"
-	name_row.add_child(device_hostname)
-	box.add_child(name_row)
-	device_details.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY  # an arcade id or fingerprint is one long word
-	box.add_child(device_details)
-	device_password.secret = true
-	device_password.placeholder_text = "your password"
-	device_password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	device_password.text_submitted.connect(func(_t): _unlock())
-	device_key.add_child(device_password)
-	var unlock = Button.new()
-	unlock.text = "Sign"
-	unlock.pressed.connect(_unlock)
-	device_key.add_child(unlock)
-	device_key.visible = false
-	box.add_child(device_key)
-	device_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(device_status)
-	finish = $Device/VBoxContainer/Control/Finish
-	finish.text = "Claim this machine"
-	finish.pressed.connect(_on_finish_pressed)
-
 func _show_device() -> void:
-	if device_hostname.text == "":
-		device_hostname.text = suggested_hostname(claim_info, ThicketOS.machine_hostname())
-	device_status.text = ""
-	device_key.visible = false
-	finish.disabled = false
-	device_details.text = device_text(_device_facts())
+	if %DeviceHostname.text == "":
+		%DeviceHostname.text = suggested_hostname(claim_info, ThicketOS.machine_hostname())
+	%DeviceStatus.text = ""
+	%DeviceKey.visible = false
+	%Finish.disabled = false
+	%DeviceDetails.text = device_text(_device_facts())
 	_show($Device)
 	Service.request_claim_info()  # the server and link, fresh
 
@@ -881,15 +664,15 @@ static func suggested_hostname(info:Dictionary, machine:String) -> String:
 ## What the Device step shows, from setup's answers and the machine.
 func _device_facts() -> Dictionary:
 	var os = ThicketOS.settings() if on_os else {}
-	var wifi = connection_type.get_node("wifi").button_pressed
+	var wifi = %ConnectionType.get_node("wifi").button_pressed
 	return {
-		"company": str(companies[company_pick.selected].company_name) if company_pick.selected >= 0 and company_pick.selected < companies.size() else "",
-		"location": str(locations[location_pick.selected].location_name) if location_pick.selected >= 0 and location_pick.selected < locations.size() else "",
+		"company": str(companies[%CompanyPick.selected].company_name) if %CompanyPick.selected >= 0 and %CompanyPick.selected < companies.size() else "",
+		"location": str(locations[%LocationPick.selected].location_name) if %LocationPick.selected >= 0 and %LocationPick.selected < locations.size() else "",
 		"owner": str(Service.network_data.get("username", "")),
 		"hostname": str(claim_info.get("hostname", "")),
 		"arcade": str(claim_info.get("rdns", "")),
 		"server": claim_info.get("server", {}),
-		"network": ("Wi-Fi " + connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()) if wifi else "Network cable",
+		"network": ("Wi-Fi " + %ConnectionType.get_node("WifiOpts/WifiSSID/NetworkName").text.strip_edges()) if wifi else "Network cable",
 		"addresses": ThicketOS.addresses(),
 		"ssh": ThicketOS.ssh_on() if on_os else null,
 		"screen": ThicketOS.ROTATIONS.get(str(os.get("DISPLAY_ROTATION", "normal")), "Landscape") if on_os else "",
@@ -925,16 +708,16 @@ static func device_text(f:Dictionary) -> String:
 	return "\n".join(lines)
 
 func _on_finish_pressed() -> void:
-	if company_pick.selected < 0 or location_pick.selected < 0 or company_pick.selected >= companies.size() or location_pick.selected >= locations.size():
-		device_status.text = "Pick a company and a location first (Back)."
+	if %CompanyPick.selected < 0 or %LocationPick.selected < 0 or %CompanyPick.selected >= companies.size() or %LocationPick.selected >= locations.size():
+		%DeviceStatus.text = "Pick a company and a location first (Back)."
 		return
-	var n = device_hostname.text.strip_edges().to_lower()
+	var n = %DeviceHostname.text.strip_edges().to_lower()
 	if n != "" and !Service.valid_hostname(n):
-		device_status.text = "A name is 1 to 63 of a-z, 0-9 and -, not starting or ending with -."
+		%DeviceStatus.text = "A name is 1 to 63 of a-z, 0-9 and -, not starting or ending with -."
 		return
-	finish.disabled = true
+	%Finish.disabled = true
 	if n != "" and n != str(claim_info.get("hostname", "")):  # 243: named first, then claimed
-		device_status.text = "Naming it %s…" % n
+		%DeviceStatus.text = "Naming it %s…" % n
 		_claim_after_name = true
 		Service.set_arcade_hostname(n)
 		return
@@ -942,45 +725,38 @@ func _on_finish_pressed() -> void:
 
 func _claim() -> void:
 	_claiming = true
-	device_status.text = "Claiming…"
-	Service.arcade_claim(companies[company_pick.selected].uuid, locations[location_pick.selected].uuid)
+	%DeviceStatus.text = "Claiming…"
+	Service.arcade_claim(companies[%CompanyPick.selected].uuid, locations[%LocationPick.selected].uuid)
 
 func _unlock() -> void:
-	if device_password.text == "":
+	if %DevicePassword.text == "":
 		return
-	device_status.text = "Opening your key…"
-	Service.unlock_key(device_password.text)
+	%DeviceStatus.text = "Opening your key…"
+	Service.unlock_key(%DevicePassword.text)
 
 ## Choose file… (235): on Thicket-OS the USB sticks are mounted read-only first; a file dialog puts the path in the entry.
 func _choose_code() -> void:
 	if on_os and !_mounted:
-		code_info.text = "Looking at the USB sticks…"
+		%CodeInfo.text = "Looking at the USB sticks…"
 		ThicketOS.ask({"MEDIA": "mount"}, func(err):
 			if err != "":
-				code_info.text = "Couldn't open the USB sticks: " + err
+				%CodeInfo.text = "Couldn't open the USB sticks: " + err
 				return
 			_mounted = true
-			code_info.text = ""
+			%CodeInfo.text = ""
 			_open_code_dialog())
 		return
 	_open_code_dialog()
 
 func _open_code_dialog() -> void:
-	var d = FileDialog.new()
-	d.access = FileDialog.ACCESS_FILESYSTEM
-	d.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	d.title = "The claim code file (claim-1.code, in the THICKET-AUTO folder)"
-	d.filters = PackedStringArray(["*.code ; Claim codes", "* ; Any file"])
-	d.current_dir = ThicketOS.MEDIA if on_os else _media_dir()
-	d.file_selected.connect(func(path):
-		code_entry.text = path
-		code_info.text = "Press Claim to claim this machine with it."
-		d.queue_free())
-	d.canceled.connect(d.queue_free)
-	add_child(d)
-	d.popup_centered_ratio(0.8)
+	%CodeDialog.current_dir = ThicketOS.MEDIA if on_os else _media_dir()
+	%CodeDialog.popup_centered_ratio(0.8)
 	if on_os and DirAccess.get_directories_at(ThicketOS.MEDIA).is_empty():
-		code_info.text = "No USB stick found: plug one in and press Choose file… again."
+		%CodeInfo.text = "No USB stick found: plug one in and press Choose file… again."
+
+func _on_code_dialog_file_selected(path:String) -> void:
+	%CodeEntry.text = path
+	%CodeInfo.text = "Press Claim to claim this machine with it."
 
 ## Where USB sticks show up off Thicket-OS (a desktop mounts them under /run/media or /media).
 static func _media_dir() -> String:
@@ -992,9 +768,9 @@ static func _media_dir() -> String:
 
 func _network_settings() -> Dictionary:
 	return {
-		"network_local": connection.get_node("local").button_pressed,
-		"network_internet": connection.get_node("internet").button_pressed,
-		"network_wireless": connection_type.get_node("wifi").button_pressed,
-		"network_wired": connection_type.get_node("wired").button_pressed,
-		"network_ssid": connection_type.get_node("WifiOpts/WifiSSID/NetworkName").text,
-		"network_password": connection_type.get_node("WifiOpts/WifiPassword/Password").text}
+		"network_local": %Connection.get_node("local").button_pressed,
+		"network_internet": %Connection.get_node("internet").button_pressed,
+		"network_wireless": %ConnectionType.get_node("wifi").button_pressed,
+		"network_wired": %ConnectionType.get_node("wired").button_pressed,
+		"network_ssid": %ConnectionType.get_node("WifiOpts/WifiSSID/NetworkName").text,
+		"network_password": %ConnectionType.get_node("WifiOpts/WifiPassword/Password").text}
