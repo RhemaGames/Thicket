@@ -62,7 +62,7 @@ func _screens(size:Vector2i) -> void:
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-games-and-buy-play-time" % tag)
 	ok("%s: This machine is next to Buy play time" % tag, list.get_node("%ThisMachine").get_global_rect().end.x <= size.x)
-	var panel = load("res://addons/thicket_sdk/UI/checkout_panel.gd").new()
+	var panel = load("res://addons/thicket_sdk/UI/checkout_panel.tscn").instantiate()
 	panel.order = {"order_id": "o1", "url": "https://checkout.stripe.com/c/pay/cs_test_portrait", "expires_at": int(Time.get_unix_time_from_system()) + 900}
 	panel.caption = "30 minutes play: $3.00"
 	panel.can_open = false
