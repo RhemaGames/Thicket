@@ -1,0 +1,34 @@
+extends Button
+## One game in the kiosk's grid (0.4.0, 296): its box art (or the first image in its config until that's here), its
+## name, and a star when it's a favourite. Pressing it plays the game; focusing it shows its details.
+
+signal chosen(game:Dictionary)
+signal focused(game:Dictionary)
+
+var game:Dictionary
+
+func load_game(g:Dictionary, art:Texture2D, favourite:bool) -> void:
+	game = g
+	%Title.text = title_of(g)
+	tooltip_text = %Title.text
+	set_art(art)
+	set_favourite(favourite)
+
+func set_art(art:Texture2D) -> void:
+	%Art.texture = art
+
+func set_favourite(on:bool) -> void:
+	%Star.visible = on
+
+## What a game is called: its store page's name, else its own.
+static func title_of(g:Dictionary) -> String:
+	var store = g.get("config", {}).get("store") if g.get("config") is Dictionary else null
+	if store is Dictionary and str(store.get("display_name", "")) != "":
+		return str(store.display_name)
+	return str(g.get("name", ""))
+
+func _on_pressed() -> void:
+	chosen.emit(game)
+
+func _on_focus_entered() -> void:
+	focused.emit(game)

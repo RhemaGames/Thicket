@@ -52,8 +52,93 @@ func _screens(size:Vector2i) -> void:
 		await _claimed_meanwhile(setup)
 	setup._show(null)
 	var list = scene.get_node("GameList")
-	list.games = [{"name": "Space Duel", "config": {}}, {"name": "Rhythm Racer", "config": {}}, {"name": "Maker", "config": {}},
-		{"name": "Reader", "config": {}}, {"name": "Chat", "config": {}}]
+	var kiosk = scene.get_node("%Kiosk")
+	kiosk.auto_benchmark = false
+	list.lists = ConfigFile.new()  # no favourites from an earlier run
+	list.games = [{"rdns": "com.ex.duel", "name": "Space Duel", "config": {"store": {"display_name": "Space Duel!", "about": "Two ships, one arena."},
+			"project": {"genre": ["Action"], "version": "1.2"}, "input": {"available": ["Controller"]}}},
+		{"rdns": "com.ex.racer", "name": "Rhythm Racer", "config": {}}, {"rdns": "com.ex.maker", "name": "Maker", "config": {}},
+		{"rdns": "com.ex.reader", "name": "Reader", "config": {}}, {"rdns": "com.ex.chat", "name": "Chat", "config": {}}]
+	list.visible = true
+	list._build()
+	await create_timer(0.2).timeout
+	var tiles = list.get_node("%Grid").get_children()
+	ok("%s: 296: one tile per game, by name, the store's name first" % tag, tiles.size() == 5 and tiles[0].get_node("%Title").text == "Chat"
+		and tiles.any(func(t): return t.get_node("%Title").text == "Space Duel!"), tiles.map(func(t): return t.get_node("%Title").text))
+	var duel = tiles.filter(func(t): return t.game.rdns == "com.ex.duel")[0]
+	duel.grab_focus()
+	await create_timer(0.1).timeout
+	var det = list.get_node("%Details")
+	ok("%s: 296: the focused game's details: about, genres, how it's played" % tag, det.get_node("%Title").text == "Space Duel!"
+		and det.get_node("%About").text == "Two ships, one arena." and det.get_node("%Facts").text.contains("Action")
+		and det.get_node("%Facts").text.contains("Plays with controller"), det.get_node("%Facts").text)
+	ok("%s: 296: the grid scrolls to the focused tile, and fits the screen" % tag, list.get_node("%Scroll").follow_focus
+		and list.get_node("%Grid").columns >= 1 and list.get_node("%Body").get_global_rect().end.x <= size.x + 1, list.get_node("%Grid").columns)
+	await _shot(vp, "%s-game-grid" % tag)
+	if tag == "portrait":
+		ok("296: details go below the grid on a tall screen", list.get_node("%Body").vertical)
+		list.set_favourite(duel.game, true)
+		list.played("com.ex.maker")
+		list.played("com.ex.racer")
+		list._on_filter_pressed("favourites")
+		ok("296: Favourites shows only them", list.get_node("%Grid").get_child_count() == 1 and list.get_node("%Grid").get_child(0).get_node("%Star").visible)
+		list._on_filter_pressed("recent")
+		ok("296: Recently played, newest first", list.get_node("%Grid").get_children().map(func(t): return t.game.rdns) == ["com.ex.racer", "com.ex.maker"])
+		ok("296: ...and plays are counted", list.plays().get("com.ex.maker") == 1)
+		list._on_filter_pressed("all")
+		kiosk.take("games", {"games": {"com.ex.chat": false}})
+		ok("284d: a game a console turned off isn't shown", list.get_node("%Grid").get_child_count() == 4
+			and !list.get_node("%Grid").get_children().any(func(t): return t.game.rdns == "com.ex.chat"))
+		kiosk.take("games", {"games": {}})
+		var started = []
+		kiosk.take("lock", {"on": true, "message": "Back at 3pm"})
+		await create_timer(0.2).timeout
+		var lock = scene.get_node("%LockScreen")
+		ok("284b: the lock screen shows the console's message, over the games", lock.visible and lock.get_node("%Message").text == "Back at 3pm" and !list.visible)
+		await _shot(vp, "portrait-lock-screen")
+		list.launch({"rdns": "com.ex.duel", "name": "Space Duel", "path": "/nonexistent", "kind": "exe"})
+		ok("284b: no game starts while it's locked", list.pid == -1 and list.recent()[0] == "com.ex.racer")
+		kiosk.take("lock", {"on": false})
+		ok("284b: ...and it goes when unlocked", !lock.visible)
+		kiosk.take("location", {"name": "Main Street Arcade"})
+		ok("283: the location's name is on top", list.get_node("%LocationName").text == "Main Street Arcade")
+		kiosk.take("settings", {"kiosk_attract_secs": 1, "kiosk_transition": "slide", "kiosk_backgrounds": [], "kiosk_lock": "x"})
+		ok("296: the look is taken, not the lock", scene.look.get("kiosk_attract_secs") == 1 and !scene.look.has("kiosk_lock") and !lock.visible)
+		list.visible = false
+		await create_timer(1.4).timeout
+		var attract = scene.get_node("%Attract")
+		ok("296: idle for kiosk_attract_secs: attract mode, with the location's name", attract.visible and attract.get_node("%Name").text == "Main Street Arcade")
+		await _shot(vp, "portrait-attract")
+		var press = InputEventJoypadButton.new()
+		press.button_index = JOY_BUTTON_A
+		press.pressed = true
+		scene._input(press)
+		ok("296: any button ends it", !attract.visible)
+		kiosk.take("settings", {"kiosk_attract_secs": 0})
+		var img = Image.create(64, 36, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.2, 0.4, 0.8))
+		scene.show_background(ImageTexture.create_from_image(img), "cut")
+		ok("296: a cut shows the new background at once", scene._front.modulate.a == 1.0 and scene._front.texture != null)
+		scene.show_background(ImageTexture.create_from_image(img), "fade")
+		await create_timer(1.5).timeout
+		ok("296: a fade ends on the new one", scene._front.modulate.a > 0.99 and (scene.get_node("%BgA") if scene._front == scene.get_node("%BgB") else scene.get_node("%BgB")).modulate.a < 0.01)
+		var B = load("res://Backend/benchmark.gd")
+		var sc = B.make_scores(60.0, 30.0, 12.5, 25.0)
+		ok("295: benchmark scores from what was measured", sc == {"score_2d": 120, "score_3d": 90, "sound": 125, "network": 400, "total": 735, "version": "1"}, sc)
+		ok("295: no link, no network score", B.make_scores(60.0, 30.0, 1.0, 0.0).network == 0)
+		ok("295: an 8-voice mix is worked out faster than it plays", B.sound_seconds() > 1.0)
+		var bench = load("res://Backend/benchmark.tscn").instantiate()
+		root.add_child(bench)
+		var got = []
+		bench.finished.connect(func(r): got.append(r))
+		bench.run()
+		await create_timer(6.0).timeout
+		ok("295: the benchmark runs and reports its five numbers", got.size() == 1 and ["score_2d", "score_3d", "sound", "network", "total"].all(func(k): return got[0].get(k) is int)
+			and got[0].score_2d > 0 and got[0].score_3d > 0, got)
+		bench.queue_free()
+		var T = load("res://Backend/thicket_os.gd")
+		ok("294: power and network go to Thicket-OS's helper as one request each", T.request_text({"POWER": "restart"}) == "POWER=restart\n"
+			and T.request_text({"NETWORK_WIRED": "off", "NETWORK_WIRELESS": "on"}) == "NETWORK_WIRED=off\nNETWORK_WIRELESS=on\n")
 	list.visible = true
 	list._build()
 	list.show_price_list([{"name": "Old play time", "amount": 300, "currency": "usd", "minutes": null}])

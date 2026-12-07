@@ -4,8 +4,22 @@ var current_bg = 0
 @onready var game_list = $GameList
 
 var initial_window_size
-# Called when the node enters the scene tree for the first time.
+## 0.4.0 (296): the kiosk's look as consoles set it: backgrounds (sha256 of each, else the location's background, else
+## the app's own shared Background images), how one gives way to the next (cut, fade, slide) and how often, music
+## and its volume, and seconds idle before attract mode (0: never).
+const Kiosk = preload("res://Backend/kiosk.gd")
+const TRANSITION_SECS = 1.2
+var look:Dictionary = {}
+var _bg_shas:Array = []
+var _bg_index := -1
+var _front:TextureRect  # the background showing now
+var _logo:Texture2D = null
+var _location_name := ""
+
 func _ready() -> void:
+	_front = %BgA
+	$GameList.kiosk = %Kiosk
+	get_viewport().gui_focus_changed.connect(func(_c): _woke())
 	# Diagnosis loads the config and connects to the service before this runs.
 	if Config.data.is_empty():
 		Config.loaded.connect(_on_config_loaded, CONNECT_ONE_SHOT)
@@ -17,19 +31,26 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
 
 
 func _on_config_loaded():
 	$Timer.start()
 
 func _on_timer_timeout() -> void:
-	#print(Config.data)
-	call_deferred("change_background")
+	if _bg_shas.is_empty():
+		call_deferred("change_background")
+	else:
+		next_background()
 
 func _input(event):
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventScreenTouch \
+			or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		if %Attract.visible:
+			%Attract.hide_attract()
+			get_viewport().set_input_as_handled()
+			_woke()
+			return
+		_woke()
 	if event.is_action_pressed("ui_fullscreen"):
 		if get_tree().root.mode != 3:
 			get_tree().root.mode = 3
@@ -68,3 +89,111 @@ func screen_resize():
 		$Diagnosis.scale = Vector2(x,x) * 0.6
 
 	
+
+
+#### 0.4.0 (296): the look, attract mode, the lock and the location
+
+func _on_look_changed(l:Dictionary) -> void:
+	look = l
+	_bg_shas = (l.get("kiosk_backgrounds") if l.get("kiosk_backgrounds") is Array else []).filter(func(x): return str(x).length() == 64)
+	if _bg_shas.is_empty() and str(%Kiosk.location.get("background_sha256", "")).length() == 64:
+		_bg_shas = [str(%Kiosk.location.background_sha256)]
+	$Timer.wait_time = clampf(float(l.get("kiosk_background_secs", 20)), 3.0, 3600.0)
+	_bg_index = -1
+	if !_bg_shas.is_empty():
+		next_background()
+	_music(str(l.get("kiosk_music", "")), int(l.get("kiosk_music_volume", 50)))
+	_woke()
+
+## Shows the next of the backgrounds, with the chosen transition.
+func next_background() -> void:
+	if _bg_shas.is_empty():
+		return
+	_bg_index = (_bg_index + 1) % _bg_shas.size()
+	%Kiosk.fetch(str(_bg_shas[_bg_index]), func(path):
+		var tex = Kiosk.texture_of(path)
+		if tex:
+			show_background(tex, str(look.get("kiosk_transition", "fade"))))
+
+## Puts tex on the back view and brings it in: "cut" at once, "fade" over it, "slide" in from the right.
+func show_background(tex:Texture2D, transition:String) -> void:
+	var back = %BgB if _front == %BgA else %BgA
+	back.texture = tex
+	back.position = Vector2.ZERO
+	$Sprite2D.visible = false  # the plain backdrop goes once there are images
+	var t = create_tween().set_parallel(true)
+	match transition:
+		"cut":
+			back.modulate.a = 1.0
+			_front.modulate.a = 0.0
+		"slide":
+			var w = get_viewport().get_visible_rect().size.x
+			back.modulate.a = 1.0
+			back.position.x = w
+			t.tween_property(back, "position:x", 0.0, TRANSITION_SECS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			t.tween_property(_front, "position:x", -w, TRANSITION_SECS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_:
+			back.modulate.a = 0.0
+			t.tween_property(back, "modulate:a", 1.0, TRANSITION_SECS)
+			t.tween_property(_front, "modulate:a", 0.0, TRANSITION_SECS)
+	back.move_to_front()
+	_front = back
+
+func _music(sha:String, volume:int) -> void:
+	%Music.volume_db = linear_to_db(clampf(volume / 100.0, 0.0, 1.0)) if volume > 0 else -80.0
+	if sha.length() != 64:
+		%Music.stop()
+		%Music.set_meta("sha", "")
+		return
+	if %Music.get_meta("sha", "") == sha and %Music.playing:
+		return
+	%Kiosk.fetch(sha, func(path):
+		var stream = Kiosk.music_of(path)
+		if stream == null:
+			push_warning("The kiosk's music isn't Ogg Vorbis or MP3")
+			return
+		%Music.set_meta("sha", sha)
+		%Music.stream = stream
+		if $GameList.pid == -1:
+			%Music.play())
+
+## Something was pressed: attract mode waits again from now.
+func _woke() -> void:
+	var secs = int(look.get("kiosk_attract_secs", 0))
+	if secs > 0:
+		%Idle.start(secs)
+	else:
+		%Idle.stop()
+
+func _on_idle_timeout() -> void:
+	if $GameList.pid != -1 or %LockScreen.visible or $Setup.visible or $Machine.visible:
+		_woke()
+		return
+	$GameList.visible = false
+	%Attract.show_attract(_location_name, _logo)
+
+func _process(_delta:float) -> void:
+	# The music rests while a game plays
+	if %Music.stream and $GameList.pid != -1 and %Music.playing:
+		%Music.stop()
+	elif %Music.stream and $GameList.pid == -1 and !%Music.playing and %Music.get_meta("sha", "") != "":
+		%Music.play()
+
+func _on_lock_changed(on:bool, message:String) -> void:
+	%LockScreen.show_lock(on, message, _logo)
+	if on:
+		$GameList.visible = false
+		%Attract.hide_attract()
+
+func _on_location_changed(info:Dictionary) -> void:
+	_location_name = str(info.get("name", ""))
+	_logo = null
+	$GameList.show_location(_location_name, null)
+	var logo_sha = str(info.get("logo_sha256", ""))
+	if logo_sha.length() == 64:
+		%Kiosk.fetch(logo_sha, func(path):
+			_logo = Kiosk.texture_of(path)
+			$GameList.show_location(_location_name, _logo)
+			%LockScreen.set_logo(_logo))
+	if look.get("kiosk_backgrounds", []).is_empty() and str(info.get("background_sha256", "")).length() == 64:
+		_on_look_changed(look)

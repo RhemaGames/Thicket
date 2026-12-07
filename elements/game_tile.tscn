@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/game_tile.gd" id="1_gt"]
+
+[node name="GameTile" type="Button"]
+custom_minimum_size = Vector2(180, 290)
+focus_mode = 2
+toggle_mode = false
+script = ExtResource("1_gt")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Row" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Box/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "A game"
+text_overrun_behavior = 3
+
+[node name="Star" type="Label" parent="Box/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "A favourite"
+text = "★"
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]
+[connection signal="focus_entered" from="." to="." method="_on_focus_entered"]
+[connection signal="mouse_entered" from="." to="." method="_on_focus_entered"]

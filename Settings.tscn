@@ -907,7 +907,7 @@ theme_override_constants/separation = 10
 [node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
 offset_right = 1000.0
 offset_bottom = 24.0
-text = "Creator Discription:"
+text = "Creator Description:"
 
 [node name="creatorAbout" type="TextEdit" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
 offset_top = 34.0
