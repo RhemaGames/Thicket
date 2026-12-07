@@ -7,9 +7,49 @@
 [ext_resource type="PackedScene" uid="uid://7npga7l4kidf" path="res://Backend/setup.tscn" id="5_ojfwa"]
 [ext_resource type="PackedScene" path="res://elements/game_list.tscn" id="6_glst"]
 [ext_resource type="PackedScene" path="res://elements/machine.tscn" id="7_mach"]
+[ext_resource type="Script" path="res://Backend/kiosk.gd" id="8_kio"]
+[ext_resource type="PackedScene" path="res://elements/lock_screen.tscn" id="9_lock"]
+[ext_resource type="PackedScene" path="res://elements/attract.tscn" id="10_attr"]
 
 [node name="Loading" type="Node2D" unique_id=2101554617]
 script = ExtResource("1_vagh2")
+
+[node name="Kiosk" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_kio")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="BgA" type="TextureRect" parent="Backdrop"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BgB" type="TextureRect" parent="Backdrop"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+
+[node name="Idle" type="Timer" parent="."]
+unique_name_in_owner = true
+one_shot = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=561381220]
 self_modulate = Color(0.233925, 0.233925, 0.233925, 1)
@@ -41,5 +81,16 @@ visible = false
 
 [node name="Machine" parent="." instance=ExtResource("7_mach")]
 
+[node name="Attract" parent="." instance=ExtResource("10_attr")]
+unique_name_in_owner = true
+
+[node name="LockScreen" parent="." instance=ExtResource("9_lock")]
+unique_name_in_owner = true
+
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="machine_wanted" from="GameList" to="Machine" method="show_panel"]
+[connection signal="timeout" from="Idle" to="." method="_on_idle_timeout"]
+[connection signal="lock_changed" from="Kiosk" to="." method="_on_lock_changed"]
+[connection signal="look_changed" from="Kiosk" to="." method="_on_look_changed"]
+[connection signal="location_changed" from="Kiosk" to="." method="_on_location_changed"]
+[connection signal="games_changed" from="Kiosk" to="GameList" method="_on_games_on_changed"]

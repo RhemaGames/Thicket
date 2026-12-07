@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Backend/benchmark.gd" id="1_bm"]
+[ext_resource type="Texture2D" path="res://icon.png" id="2_ic"]
+
+[sub_resource type="SphereMesh" id="Sphere"]
+radius = 0.3
+height = 0.6
+radial_segments = 24
+rings = 12
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.4, 0.45, 1)
+
+[node name="Benchmark" type="Node"]
+script = ExtResource("1_bm")
+sprite_texture = ExtResource("2_ic")
+sphere = SubResource("Sphere")
+
+[node name="View2D" type="SubViewport" parent="."]
+unique_name_in_owner = true
+disable_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 0
+
+[node name="Sprites" type="Node2D" parent="View2D"]
+unique_name_in_owner = true
+
+[node name="View3D" type="SubViewport" parent="."]
+unique_name_in_owner = true
+own_world_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="View3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="View3D"]
+transform = Transform3D(0.7, -0.5, 0.5, 0, 0.7, 0.7, -0.7, -0.5, 0.5, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Lamp" type="OmniLight3D" parent="View3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, 4)
+omni_range = 12.0
+
+[node name="Meshes" type="Node3D" parent="View3D"]
+unique_name_in_owner = true

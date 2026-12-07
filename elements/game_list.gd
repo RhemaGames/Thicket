@@ -6,22 +6,36 @@ extends CanvasLayer
 ## (pay-to-play), games don't start while it's locked (no time left), and Buy play time opens instead. A game that's
 ## running when the time runs out plays on; once it's over (the game says game over, or it exits) the arcade locks,
 ## and a game still open then is closed.
+## 0.4.0 (296): a grid of box art that a controller moves through, scrolling as it goes; the focused game's details
+## beside it (below it on a portrait screen) with Play and Favourite; All, Favourites and Recently played; the
+## location's name and logo on top. Games a console turned off aren't shown, and nothing starts while the arcade is
+## locked (284b). Favourites, recent games and how often each was played are kept in LISTS.
 
 ## A Godot binary that runs a game's .pck. Release exports refuse --main-pack (no path overrides), so the
 ## packages ship Godot's own binary next to the app as godot-runner; the user:// one is for a hand-made setup.
 const RUNNER_NEXT_TO_APP = "godot-runner"
 const RUNNER = "user://runners/godot_runner_linux"
+const LISTS = "user://kiosk_lists.cfg"
+const RECENT_MAX = 12
+## A tile's width and the gap between tiles, to fit the columns to the screen.
+const TILE_W = 190
 
-const GameButton = preload("res://elements/game_button.tscn")
+const GameTile = preload("res://elements/game_tile.tscn")
 const PriceButton = preload("res://elements/price_button.tscn")
+const Kiosk = preload("res://Backend/kiosk.gd")
 
 signal machine_wanted()  # 0.4.0 (216): This machine was pressed; the scene shows the Machine panel
 
 var games:Array = []
 var pid := -1
 var play_time := {"left": 0.0, "counting": false, "pay_to_play": false, "locked": false, "grace": false}
+## Backend/kiosk.gd, set by the scene: the lock, games turned off, and images by sha256.
+var kiosk:Node = null
+var filter := "all"
+var lists := ConfigFile.new()
 
 func _ready() -> void:
+	lists.load(LISTS)
 	Service.from_peer.connect(_on_from_peer)
 	Service.connection_state.connect(func(st):
 		if st.state == "connected":
@@ -55,13 +69,114 @@ func _build() -> void:
 	for c in %Grid.get_children():
 		%Grid.remove_child(c)
 		c.queue_free()
-	for g in games:
-		var b = GameButton.instantiate()
-		%Grid.add_child(b)
-		b.load_game(g, _icon(g.config))
-		b.chosen.connect(launch)
+	var shown = shown_games(games, filter, favourites(), recent(), kiosk.games_on if kiosk else {})
+	var favs = favourites()
+	for g in shown:
+		var t = GameTile.instantiate()
+		%Grid.add_child(t)
+		t.load_game(g, _icon(g.get("config", {})), str(g.get("rdns", "")) in favs)
+		t.chosen.connect(launch)
+		t.focused.connect(_show_details)
+		_art(g, "box_art", func(tex): t.set_art(tex))
+	%Empty.visible = shown.is_empty()
+	%Empty.text = {"favourites": "No favourites yet: choose a game, then ☆ Favourite.",
+		"recent": "Nothing played here yet."}.get(filter, "No games here yet.")
+	if !shown.is_empty():
+		_show_details(shown[0])
 	if visible:
 		_focus_first.call_deferred()
+
+## The games to show for a filter ("all", "favourites" or "recent"), without those turned off: all by name;
+## favourites by name; recent newest first.
+static func shown_games(all:Array, which:String, favs:Array, rec:Array, on:Dictionary) -> Array:
+	var out = all.filter(func(g): return g is Dictionary and on.get(str(g.get("rdns", "")), true) == true)
+	var name_of = func(g): return preload("res://elements/game_tile.gd").title_of(g).to_lower()
+	match which:
+		"favourites":
+			out = out.filter(func(g): return str(g.get("rdns", "")) in favs)
+		"recent":
+			out = out.filter(func(g): return str(g.get("rdns", "")) in rec)
+			out.sort_custom(func(a, b): return rec.find(str(a.rdns)) < rec.find(str(b.rdns)))
+			return out
+	out.sort_custom(func(a, b): return name_of.call(a) < name_of.call(b))
+	return out
+
+## A console turned games on or off (284d): the grid shows only those on.
+func _on_games_on_changed(_on:Dictionary) -> void:
+	_build()
+
+func _on_filter_pressed(which:String) -> void:
+	filter = which
+	_build()
+
+func _show_details(g:Dictionary) -> void:
+	var rdns = str(g.get("rdns", ""))
+	%Details.show_game(g, null, rdns in favourites(), int(plays().get(rdns, 0)))
+	_art(g, "banner", func(tex):
+		if %Details.game == g:
+			%Details.set_banner(tex))
+
+## Gets a store image of g (box_art, banner) through the kiosk, then calls done(texture).
+func _art(g:Dictionary, slot:String, done:Callable) -> void:
+	var cfg = g.get("config") if g.get("config") is Dictionary else {}
+	var store = cfg.get("store") if cfg.get("store") is Dictionary else {}
+	var images = store.get("images") if store.get("images") is Dictionary else {}
+	var img = images.get(slot) if images.get(slot) is Dictionary else {}
+	if kiosk == null or str(img.get("sha256", "")).length() != 64:
+		return
+	kiosk.fetch(str(img.sha256), func(path):
+		var tex = Kiosk.texture_of(path)
+		if tex:
+			done.call(tex))
+
+#### Favourites and recent games
+
+func favourites() -> Array:
+	return lists.get_value("lists", "favourites", [])
+
+func recent() -> Array:
+	return lists.get_value("lists", "recent", [])
+
+func plays() -> Dictionary:
+	return lists.get_value("lists", "plays", {})
+
+func set_favourite(g:Dictionary, on:bool) -> void:
+	var favs = favourites().filter(func(r): return r != str(g.rdns))
+	if on:
+		favs.append(str(g.rdns))
+	lists.set_value("lists", "favourites", favs)
+	lists.save(LISTS)
+	for t in %Grid.get_children():
+		if t.has_method("set_favourite") and str(t.game.get("rdns", "")) == str(g.rdns):
+			t.set_favourite(on)
+	if filter == "favourites" and !on:
+		_build()
+
+## A game was started: it goes first among the recent ones, and its plays go up.
+func played(rdns:String) -> void:
+	var rec = recent().filter(func(r): return r != rdns)
+	rec.push_front(rdns)
+	lists.set_value("lists", "recent", rec.slice(0, RECENT_MAX))
+	var p = plays()
+	p[rdns] = int(p.get(rdns, 0)) + 1
+	lists.set_value("lists", "plays", p)
+	lists.save(LISTS)
+
+#### The location and the screen
+
+## The location's name and logo on top (283).
+func show_location(name_text:String, logo:Texture2D) -> void:
+	%LocationName.text = name_text if name_text != "" else "Games"
+	%Logo.texture = logo
+	%Logo.visible = logo != null
+
+## Details beside the grid on a wide screen, below it on a tall one; as many columns as fit.
+func _on_body_resized() -> void:
+	var size = %Body.size
+	%Body.vertical = size.y > size.x
+	%Details.custom_minimum_size = Vector2(0, 260) if %Body.vertical else Vector2(300, 0)
+	var w = %Scroll.size.x if %Scroll.size.x > 0 else size.x
+	%Grid.columns = maxi(1, int(w / TILE_W))
 
 ## Shows this location's play-time prices as buttons; one starts a walk-in sale shown as a QR code (the customer
 ## pays on their phone; the arcade itself needs no login).
@@ -111,7 +226,7 @@ static func money(amount:int, currency:String) -> String:
 
 func _focus_first() -> void:
 	for c in %Grid.get_children():
-		if !c.is_queued_for_deletion():
+		if c is Button and !c.is_queued_for_deletion():
 			c.grab_focus()
 			return
 
@@ -150,6 +265,8 @@ func _show_time() -> void:
 		%PlayTime.text = "Play time left: %d:%02d" % [left / 60, left % 60]
 
 func launch(game:Dictionary) -> void:
+	if kiosk and kiosk.locked():  # 284b: the lock screen is up
+		return
 	if play_time.get("locked") == true:  # 247b: pay-to-play with no time left
 		_show_time()
 		show_prices()
@@ -164,6 +281,7 @@ func launch(game:Dictionary) -> void:
 		push_error("Cannot start %s (%s)" % [game.name, path])
 		return
 	visible = false
+	played(str(game.rdns))
 	Service.session_start(game.rdns)
 
 ## The binary that runs .pck games: godot-runner next to the app, else the user:// runner, else the app itself
