@@ -79,11 +79,14 @@ func show_prices() -> void:
 				return
 			show_price_list(list)))
 
-## The prices, one button each (a PriceButton).
+## The prices, one button each (a PriceButton). 272: play time with no minutes set would credit nothing, so it isn't
+## offered.
 func show_price_list(list:Array) -> void:
 	_clear_prices()
-	%PriceNote.visible = false
-	for p in list:
+	var selling = list.filter(func(p): return p.get("minutes") != null and int(p.minutes) > 0)
+	%PriceNote.visible = selling.is_empty()
+	%PriceNote.text = "Play time isn't for sale here."
+	for p in selling:
 		var b = PriceButton.instantiate()
 		%Prices.add_child(b)
 		b.load_product(p)
