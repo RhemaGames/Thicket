@@ -12,6 +12,9 @@ var _quiet := false
 func show_game(g:Dictionary, banner:Texture2D, is_favourite:bool, plays:int) -> void:
 	game = g
 	%Title.text = preload("res://elements/game_tile.gd").title_of(g)
+	var test = preload("res://elements/game_tile.gd").test_of(g)
+	%Test.visible = test != ""
+	%Test.text = test + ". Not reviewed yet; purchases are off."
 	%Facts.text = facts_of(g, plays)
 	%About.text = about_of(g)
 	set_banner(banner)
