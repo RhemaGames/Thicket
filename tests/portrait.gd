@@ -57,7 +57,7 @@ func _screens(size:Vector2i) -> void:
 	list.lists = ConfigFile.new()  # no favourites from an earlier run
 	list.games = [{"rdns": "com.ex.duel", "name": "Space Duel", "config": {"store": {"display_name": "Space Duel!", "about": "Two ships, one arena."},
 			"project": {"genre": ["Action"], "version": "1.2"}, "input": {"available": ["Controller"]}}},
-		{"rdns": "com.ex.racer", "name": "Rhythm Racer", "config": {}}, {"rdns": "com.ex.maker", "name": "Maker", "config": {}},
+		{"rdns": "com.ex.racer", "name": "Rhythm Racer", "config": {}, "test": "1.2-try"}, {"rdns": "com.ex.maker", "name": "Maker", "config": {}},
 		{"rdns": "com.ex.reader", "name": "Reader", "config": {}}, {"rdns": "com.ex.chat", "name": "Chat", "config": {}}]
 	list.visible = true
 	list._build()
