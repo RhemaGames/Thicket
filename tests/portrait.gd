@@ -45,6 +45,7 @@ func _screens(size:Vector2i) -> void:
 		var r = p.get_global_rect()
 		ok("%s: setup step %s fits the screen" % [tag, p.name], r.position.x >= 0 and r.position.y >= 0 and r.end.x <= size.x and r.end.y <= size.y, r)
 	if tag == "portrait":
+		await _same_frame(setup, tag)
 		await _setup_fixes(setup, vp, size)
 		await _install_sync(setup, vp)
 		await _hostname_step(setup, vp)
@@ -75,6 +76,9 @@ func _screens(size:Vector2i) -> void:
 	ok("%s: 296: the grid scrolls to the focused tile, and fits the screen" % tag, list.get_node("%Scroll").follow_focus
 		and list.get_node("%Grid").columns >= 1 and list.get_node("%Body").get_global_rect().end.x <= size.x + 1, list.get_node("%Grid").columns)
 	await _shot(vp, "%s-game-grid" % tag)
+	await _placeholders(list, vp, tag)
+	await _player_login(scene, list, vp, tag, size)
+	duel = list.get_node("%Grid").get_children().filter(func(t): return t.game.rdns == "com.ex.duel")[0]
 	if tag == "portrait":
 		ok("296: details go below the grid on a tall screen", list.get_node("%Body").vertical)
 		list.set_favourite(duel.game, true)
@@ -215,9 +219,11 @@ func _setup_fixes(setup, vp:SubViewport, size:Vector2i) -> void:
 	setup._load_companies()
 	# here no service answers, so the request fails at once and says so; on an arcade it says "Loading…" until then
 	ok("236: the company step says it's loading, or why not", (setup.get_node("%PlaceInfo").text == "Loading your companies…"
-		or setup.get_node("%PlaceInfo").text.begins_with("Couldn't load your companies: ")) and setup.get_node("%PlaceNext").disabled, setup.get_node("%PlaceInfo").text)
+		or setup.get_node("%PlaceInfo").text == setup.RELINKING or setup.get_node("%PlaceInfo").text.begins_with("Couldn't load your companies: ")) and setup.get_node("%PlaceNext").disabled, setup.get_node("%PlaceInfo").text)
 	svc.network_info.emit("error", {"kind": "company.list", "error": "Server unreachable"})
-	ok("236: ...and why the lists are empty, with Try again", setup.get_node("%PlaceInfo").text == "Couldn't load your companies: Server unreachable" and setup.get_node("%PlaceRetry").visible, setup.get_node("%PlaceInfo").text)
+	ok("388: the link is changing: it says so and tries again", setup.get_node("%PlaceInfo").text == setup.RELINKING)
+	svc.network_info.emit("error", {"kind": "company.list", "error": "Not allowed"})
+	ok("236: ...and why the lists are empty, with Try again", setup.get_node("%PlaceInfo").text == "Couldn't load your companies: Not allowed" and setup.get_node("%PlaceRetry").visible, setup.get_node("%PlaceInfo").text)
 	svc.from_peer.emit(1, "companies", [{"company_name": "Examples Co", "id": 1, "uuid": "c1"}])
 	svc.from_peer.emit(1, "locations", {"company_id": 1, "locations": [{"location_name": "Home Server", "uuid": "l1"}]})
 	ok("236: the lists fill, and Continue works", setup.get_node("%CompanyPick").item_count == 1 and setup.get_node("%LocationPick").item_count == 1 and !setup.get_node("%PlaceNext").disabled and !setup.get_node("%PlaceRetry").visible)
@@ -261,7 +267,7 @@ func _install_sync(setup, vp:SubViewport) -> void:
 	await create_timer(0.3).timeout
 	ok("242: Welcome shows what the install set", setup.get_node("%PresetInfo").visible and setup.get_node("%PresetInfo").text.begins_with("Set when it was installed"), setup.get_node("%PresetInfo").text)
 	await _shot(vp, "portrait-setup-welcome-installed")
-	setup.get_node("Welcomne/VBoxContainer/Control/Welcome").pressed.emit()
+	setup.get_node("%Welcome").pressed.emit()
 	await create_timer(0.3).timeout
 	ok("242: Welcome goes past Screen and Network, to SSH on Thicket-OS (245b: the install no longer asks)", setup.get_node("%SSH").visible)
 	ok("242: the Wi-Fi set at install is what gets saved", setup.get_node("%ConnectionType").get_node("WifiOpts/WifiSSID/NetworkName").text == "Arcade Wi-Fi" and setup.get_node("%ConnectionType").get_node("wifi").button_pressed)
@@ -447,3 +453,97 @@ func _claimed_meanwhile(setup) -> void:
 	ok("a claim check runs every few seconds while setup shows", setup.get_node("%ClaimCheck") is Timer and setup.get_node("%ClaimCheck").wait_time <= 5.0 and !setup.get_node("%ClaimCheck").is_stopped())
 	setup._show(null)
 
+
+## 405: a game without art shows its genre's icon, the same one each time, and a neighbour of its genre another.
+func _placeholders(list, vp:SubViewport, tag:String) -> void:
+	var P = load("res://elements/placeholder_art.gd")
+	var was = list.games
+	var made = []
+	var genres = P.ICONS.keys()
+	for i in genres.size() + 3:
+		var genre = genres[mini(i, genres.size() - 1)]
+		made.append({"rdns": "com.ex.g%d" % i, "name": "%02d %s" % [i, genre if genre != "" else "No genre"], "config": {"project": {"genre": [genre] if genre != "" else []}}})
+	list.games = made
+	list._build()
+	await create_timer(0.3).timeout
+	var tiles = list.get_node("%Grid").get_children()
+	ok("%s: 405: every game without art has a placeholder" % tag, tiles.size() == made.size()
+		and tiles.all(func(t): return t.get_node("%Placeholder").visible and t.get_node("%Placeholder").get_node("%Icon").texture != null))
+	ok("%s: 405: ...of its genre" % tag, range(genres.size()).all(func(i): return tiles[i].get_node("%Placeholder").get_node("%Icon").texture in P.ICONS[genres[i]]))
+	var alike = tiles.slice(genres.size() - 1).map(func(t): return t.get_node("%Placeholder").get_node("%Icon").texture)
+	ok("%s: 405: neighbours of one genre differ" % tag, range(1, alike.size()).all(func(i): return alike[i] != alike[i - 1]))
+	ok("%s: 405: the details show the same icon as the tile" % tag, tiles.all(func(t):
+		list._show_details(t.game)
+		return list.get_node("%Details").get_node("%Placeholder").get_node("%Icon").texture == t.get_node("%Placeholder").get_node("%Icon").texture))
+	ok("%s: 405: genres are found in any case, unknown ones get the general icons" % tag, P.genre_of({"config": {"project": {"genre": ["Farming", "puzzle"]}}}) == "Puzzle"
+		and P.genre_of({"config": {"project": {"genre": "Racing"}}}) == "Racing" and P.genre_of({"config": {"project": {"genre": ["Farming"]}}}) == "" and P.genre_of({}) == "")
+	tiles[0].set_art(ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8)))
+	ok("%s: 405: a game's own art takes the placeholder's place" % tag, !tiles[0].get_node("%Placeholder").visible)
+	await _shot(vp, "%s-placeholders" % tag)
+	list.games = was
+	list._build()
+
+## 403, 404: the code in the lower right corner, the player's name once logged in, and logging out when idle.
+func _player_login(scene, list, vp:SubViewport, tag:String, size:Vector2i) -> void:
+	var svc = root.get_node("Service")
+	var was = svc.connection.duplicate()
+	svc.connection.features = ["phone_login"]
+	svc.device_proved = true
+	var code = func(): svc.from_peer.emit(1, "login_code", {"text": "https://app.rhemagames.com/#login=0123456789abcdef0123456789abcdef.0123456789abcdef.0123456789abcdef",
+		"expires_at": int(Time.get_unix_time_from_system()) + 120})
+	var inside = func(c):
+		var r = c.get_global_rect()
+		return r.end.x <= size.x and r.end.y <= size.y and r.end.x > size.x * 0.9 and r.end.y > size.y * 0.9 and r.size.x < size.x * 0.4
+	code.call()
+	await create_timer(0.3).timeout
+	var c = list.get_node("%LoginCorner")
+	ok("%s: 403: the game list has the code in its lower right" % tag, c.get_node("%LoginQr").is_visible_in_tree() and inside.call(c), c.get_global_rect())
+	ok("%s: 403: ...and only one shows" % tag, !scene.get_node("%Corner").visible)
+	await _shot(vp, "%s-corner-code-games" % tag)
+	list.visible = false
+	await create_timer(0.3).timeout
+	var main = scene.get_node("Corner/Edge/LoginCorner")
+	ok("%s: 403: so has the main view" % tag, main.get_node("%LoginQr").is_visible_in_tree() and inside.call(main), main.get_global_rect())
+	await _shot(vp, "%s-corner-code" % tag)
+	scene.get_node("Setup")._show(scene.get_node("Setup/Welcomne"))
+	await create_timer(0.1).timeout
+	ok("%s: 403: not during setup" % tag, !main.is_visible_in_tree())
+	scene.get_node("Setup")._show(null)
+	list.pid = OS.create_process("/bin/sleep", ["30"])  # a game
+	await create_timer(0.1).timeout
+	ok("%s: 403: nor while a game runs" % tag, !main.is_visible_in_tree())
+	svc.network_data.id = "u1"
+	svc.network_data.username = "pl45"
+	svc.auth.emit("login", {"uuid": "u1"})
+	scene._on_player_idle_timeout()
+	ok("%s: 404: nobody is logged out during a game" % tag, svc.network_data.id == "u1")
+	scene.get_node("%PlayerIdle").stop()
+	OS.kill(list.pid)  # its end
+	await create_timer(0.3).timeout
+	list.visible = false  # it comes back when a game ends
+	await create_timer(0.1).timeout
+	ok("%s: 404: its end starts the wait" % tag, !scene.get_node("%PlayerIdle").is_stopped() and scene.get_node("%PlayerIdle").wait_time == 600.0)
+	ok("%s: 403: logged in: the name and Log out in the code's place" % tag, main.get_node("%Who").is_visible_in_tree() and main.get_node("%Name").text == "pl45"
+		and !main.get_node("%LoginQr").visible)
+	await _shot(vp, "%s-corner-logged-in" % tag)
+	svc.connection.state = "connected"
+	svc.connection_state.emit(svc.connection)
+	svc.network_data.id = ""
+	svc.auth.emit("logout", {})
+	await create_timer(0.1).timeout
+	ok("%s: 403: logged out: the name goes" % tag, !main.get_node("%Who").visible)
+	svc.connection = was
+	svc.connection_state.emit(was)
+	ok("%s: 403: offline: no code" % tag, !main.get_node("%LoginQr").visible)
+	svc.device_proved = false
+	list.visible = true
+
+## 406: every setup step has the same frame: its size, its title and line, and its buttons in the bar.
+func _same_frame(setup, tag:String) -> void:
+	for p in setup.panels:
+		setup._show(p)
+		await create_timer(0.1).timeout
+		var bar = p.get_node("VBoxContainer/Bar")
+		ok("%s: 406: %s has the steps' frame" % [tag, p.title], p.size == Vector2(400, 600) and p.get_node("%Title").text != "Step"
+			and p.get_node("VBoxContainer/HSeparator").visible and bar.size.y == 42.0
+			and !bar.find_children("*", "Button", true, false).is_empty(), [p.size, bar.size])

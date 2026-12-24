@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://elements/game_details.gd" id="1_gd"]
+[ext_resource type="PackedScene" path="res://elements/placeholder_art.tscn" id="9_ph"]
 
 [node name="GameDetails" type="PanelContainer"]
 custom_minimum_size = Vector2(300, 0)
@@ -23,6 +24,11 @@ custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Placeholder" parent="Margin/Column/Banner" instance=ExtResource("9_ph")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="Title" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true

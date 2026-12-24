@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://elements/login_corner.gd" id="1_lc"]
+[ext_resource type="PackedScene" path="res://addons/thicket_sdk/UI/login_qr.tscn" id="2_qr"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.0761558, 0.16265, 0.183869, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="LoginCorner" type="PanelContainer"]
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("Panel")
+script = ExtResource("1_lc")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="LoginQr" parent="Column" instance=ExtResource("2_qr")]
+unique_name_in_owner = true
+layout_mode = 2
+caption = "Log in with your phone"
+code_size = 147
+
+[node name="Who" type="HBoxContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Column/Who"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 0
+
+[node name="LogOut" type="Button" parent="Column/Who"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Log out"
+
+[connection signal="visibility_changed" from="Column/LoginQr" to="." method="_on_code_visibility_changed"]
+[connection signal="pressed" from="Column/Who/LogOut" to="." method="_on_log_out_pressed"]

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://elements/game_list.gd" id="1_glst"]
 [ext_resource type="PackedScene" path="res://elements/game_details.tscn" id="2_gdet"]
+[ext_resource type="PackedScene" path="res://elements/login_corner.tscn" id="3_lc"]
 
 [sub_resource type="ButtonGroup" id="Filter"]
 
@@ -134,11 +135,23 @@ size_flags_horizontal = 3
 text = "No games here yet."
 horizontal_alignment = 1
 
-[node name="Details" parent="Panel/Margin/Column/Body" instance=ExtResource("2_gdet")]
+[node name="Side" type="BoxContainer" parent="Panel/Margin/Column/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 12
+vertical = true
+
+[node name="Details" parent="Panel/Margin/Column/Body/Side" instance=ExtResource("2_gdet")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="LoginCorner" parent="Panel/Margin/Column/Body/Side" instance=ExtResource("3_lc")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [connection signal="pressed" from="Panel/Margin/Column/Top/BuyPlayTime" to="." method="show_prices"]
 [connection signal="pressed" from="Panel/Margin/Column/Top/ThisMachine" to="." method="_on_this_machine_pressed"]
@@ -146,5 +159,5 @@ size_flags_vertical = 3
 [connection signal="pressed" from="Panel/Margin/Column/Top/ShowFavourites" to="." method="_on_filter_pressed" binds= ["favourites"]]
 [connection signal="pressed" from="Panel/Margin/Column/Top/ShowRecent" to="." method="_on_filter_pressed" binds= ["recent"]]
 [connection signal="resized" from="Panel/Margin/Column/Body" to="." method="_on_body_resized"]
-[connection signal="play" from="Panel/Margin/Column/Body/Details" to="." method="launch"]
-[connection signal="favourite" from="Panel/Margin/Column/Body/Details" to="." method="set_favourite"]
+[connection signal="play" from="Panel/Margin/Column/Body/Side/Details" to="." method="launch"]
+[connection signal="favourite" from="Panel/Margin/Column/Body/Side/Details" to="." method="set_favourite"]

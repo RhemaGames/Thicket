@@ -14,12 +14,14 @@ var _bg_shas:Array = []
 var _bg_index := -1
 var _front:TextureRect  # the background showing now
 var _logo:Texture2D = null
+var _playing := false
 var _location_name := ""
 
 func _ready() -> void:
 	_front = %BgA
 	$GameList.kiosk = %Kiosk
 	get_viewport().gui_focus_changed.connect(func(_c): _woke())
+	Service.auth.connect(func(type, _data): if type == "login": _woke())
 	# Diagnosis loads the config and connects to the service before this runs.
 	if Config.data.is_empty():
 		Config.loaded.connect(_on_config_loaded, CONNECT_ONE_SHOT)
@@ -157,13 +159,25 @@ func _music(sha:String, volume:int) -> void:
 		if $GameList.pid == -1:
 			%Music.play())
 
-## Something was pressed: attract mode waits again from now.
+## Something was pressed, or a game ended: attract mode, and logging the player out (404), wait again from now.
 func _woke() -> void:
+	if str(Service.network_data.get("id", "")) != "":
+		%PlayerIdle.start()
 	var secs = int(look.get("kiosk_attract_secs", 0))
 	if secs > 0:
 		%Idle.start(secs)
 	else:
 		%Idle.stop()
+
+## Nobody touched the arcade for a while: whoever is logged in is logged out, so the next player isn't them. Not during
+## a game (its end starts the wait again) or setup.
+func _on_player_idle_timeout() -> void:
+	if $GameList.pid != -1:
+		return
+	if $Setup.visible:
+		%PlayerIdle.start()
+	elif str(Service.network_data.get("id", "")) != "":
+		Service.account_logout(true)
 
 func _on_idle_timeout() -> void:
 	if $GameList.pid != -1 or %LockScreen.visible or $Setup.visible or $Machine.visible:
@@ -173,6 +187,12 @@ func _on_idle_timeout() -> void:
 	%Attract.show_attract(_location_name, _logo)
 
 func _process(_delta:float) -> void:
+	var playing = $GameList.pid != -1
+	if _playing and !playing:
+		_woke()
+	_playing = playing
+	# The corner code of the main view; the game list has its own (403)
+	%Corner.visible = !(playing or $Setup.visible or $GameList.visible or $Machine.visible or %LockScreen.visible or %Attract.visible)
 	# The music rests while a game plays
 	if %Music.stream and $GameList.pid != -1 and %Music.playing:
 		%Music.stop()

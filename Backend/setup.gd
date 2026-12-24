@@ -51,7 +51,7 @@ const RELINKING = "The link to the server is changing. Trying again…"
 const ServerChoice = preload("res://elements/server_choice.tscn")
 
 @onready var panels = [$Welcomne, %Screen, $Network, %SSH, $Owner, %Place, %Server, $Device]
-@onready var owner_form = $Owner/VBoxContainer/VBoxContainer
+@onready var owner_form = $Owner/VBoxContainer/Content
 var logged_in := false
 var on_os := false  # Thicket-OS, with its settings helper
 var companies:Array = []

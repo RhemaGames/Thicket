@@ -7,8 +7,10 @@ signal focused(game:Dictionary)
 
 var game:Dictionary
 
-func load_game(g:Dictionary, art:Texture2D, favourite:bool) -> void:
+## avoid: the placeholder icon its neighbour of the same genre has, or -1 (placeholder_art.gd).
+func load_game(g:Dictionary, art:Texture2D, favourite:bool, avoid := -1) -> void:
 	game = g
+	%Placeholder.show_game(g, avoid)
 	%Title.text = title_of(g)
 	tooltip_text = %Title.text
 	%Test.visible = test_of(g) != ""
@@ -18,6 +20,7 @@ func load_game(g:Dictionary, art:Texture2D, favourite:bool) -> void:
 
 func set_art(art:Texture2D) -> void:
 	%Art.texture = art
+	%Placeholder.visible = art == null
 
 func set_favourite(on:bool) -> void:
 	%Star.visible = on

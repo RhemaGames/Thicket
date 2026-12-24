@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://elements/game_tile.gd" id="1_gt"]
+[ext_resource type="PackedScene" path="res://elements/placeholder_art.tscn" id="9_ph"]
 
 [node name="GameTile" type="Button"]
 custom_minimum_size = Vector2(180, 290)
@@ -28,6 +29,10 @@ size_flags_vertical = 3
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Placeholder" parent="Box/Art" instance=ExtResource("9_ph")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="Test" type="Label" parent="Box"]
 unique_name_in_owner = true
