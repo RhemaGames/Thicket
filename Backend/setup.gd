@@ -40,6 +40,13 @@ const LINK_WAIT = 90.0
 const STEADY_CHECKS = 3
 ## The width text wraps at in a step: a wrapped label measured before it has a width is as tall as its letters.
 const TEXT_WIDTH = 360
+## 388: what a request says while the arcade's link to its server is changing (it moves to a nearer server, or drops
+## and comes back) or its login is being put back. The step then says so and tries again by itself, for RETRY_FOR.
+const LINK_ERRORS = ["Login required", "Server unreachable", "Can't reach a server", "disconnected", "timeout",
+	"Not connected to the Thicket service"]
+const RETRY_FOR = 60.0  # seconds
+const RETRY_EVERY = 3.0
+const RELINKING = "The link to the server is changing. Trying again…"
 
 const ServerChoice = preload("res://elements/server_choice.tscn")
 
@@ -60,6 +67,8 @@ var settings_path := ThicketOS.SETTINGS  # where preset comes from (a test point
 var _server_auto := true  # the Server step set at install goes by itself once; after that it's asked (242)
 var _claim_after_name := false  # Claim pressed: claim once the name is taken
 var _claiming := false  # this setup's own claim (Claim on the Device step, or a claim code) is under way
+var _retry_until := 0  # ticks ms until which a step tries again by itself, 0 when it isn't (388)
+var _claim_again := false  # the claim is tried again once claim_info says it didn't go through (388)
 var ssh_keys:Array = []  # the keys the SSH step has (258: from a USB stick or GitHub, never typed)
 var _github_user := ""  # whose keys the GitHub request is for
 
@@ -90,6 +99,35 @@ func _on_owner_continue_pressed() -> void:
 	if logged_in:
 		_show(%Place)
 		_load_companies()
+	else:
+		owner_form.get_node("info").text = "Press Connect to log in first."
+
+## 388: true if err is only the link changing and there's time left: again is called in a moment.
+func _try_again(err:String, again:Callable) -> bool:
+	if !(err in LINK_ERRORS):
+		_retry_until = 0
+		return false
+	var now = Time.get_ticks_msec()
+	if _retry_until == 0:
+		_retry_until = now + int(RETRY_FOR * 1000)
+	elif now > _retry_until:
+		_retry_until = 0
+		return false
+	get_tree().create_timer(RETRY_EVERY).timeout.connect(again)
+	return true
+
+## 388: the login is over and won't come back by itself: back to Owner, saying so.
+func _login_gone() -> void:
+	logged_in = false
+	_retry_until = 0
+	_claim_again = false
+	_claiming = false
+	%Finish.disabled = false
+	owner_form.get_node("info").text = "Your login ended. Press Connect to log in again."
+	if %Place.visible or %Server.visible or $Device.visible:
+		_linking = {}
+		%ServerNext.disabled = false
+		_show($Owner)
 
 func _on_device_back_pressed() -> void:
 	_show(%Server if on_os else %Place)
@@ -471,7 +509,7 @@ func _load_companies() -> void:
 	%PlaceNext.disabled = true
 	%CompanyPick.clear()
 	%LocationPick.clear()
-	%PlaceInfo.text = "Loading your companies…"
+	%PlaceInfo.text = "Loading your companies…" if _retry_until == 0 else RELINKING
 	Service.request_companies()
 
 ## Owner (225): or a claim code from Mgr, which needs no login: Claim, once a file is chosen.
@@ -524,6 +562,15 @@ func _on_from_peer(_id, type, data) -> void:
 			_code_refused()
 		"claim_info":
 			claim_info = data
+			if _claim_again:  # 388: a claim whose answer got lost may have gone through
+				_claim_again = false
+				var c = companies[%CompanyPick.selected] if %CompanyPick.selected >= 0 and %CompanyPick.selected < companies.size() else {}
+				if str(data.get("company", "")) == "":
+					_claim()
+				elif str(data.company) == str(c.get("uuid", "")):
+					_on_from_peer(1, "arcade_claimed", {})
+				else:
+					_claiming = false
 			if _showing() and claimed_elsewhere(claim_info, _claiming):
 				_show(null)  # the installer's claim code claimed it while setup was up: nothing left to ask
 				return
@@ -557,6 +604,7 @@ func _on_from_peer(_id, type, data) -> void:
 			if !companies.is_empty():
 				Service.request_locations(int(companies[%CompanyPick.selected].id))
 		"locations":
+			_retry_until = 0
 			locations = data.locations
 			%LocationPick.clear()
 			for l in locations:
@@ -579,6 +627,7 @@ func _on_from_peer(_id, type, data) -> void:
 				_claim()
 		"arcade_claimed":
 			_claiming = false
+			_retry_until = 0
 			%CodeInfo.text = ""
 			if logged_in:  # saving the device settings needs the login that claimed it
 				%DeviceStatus.text = "Claimed. Saving this machine's settings…"
@@ -599,11 +648,24 @@ func _on_network_info(type, info) -> void:
 		return
 	var kind = str(info.get("kind", ""))
 	var err = str(info.get("error", ""))
+	if kind == "system.claim" and $Device.visible and logged_in and _try_again(err, func():
+			_claim_again = $Device.visible and logged_in
+			Service.request_claim_info()):
+		%DeviceStatus.text = RELINKING
+		return
 	if kind == "system.claim":  # refused ("Already claimed" ends setup once claim_info says so)
 		_claiming = false
 		Service.request_claim_info()
 	if kind == "system.claim" and $Owner.visible:
 		%CodeInfo.text = "Couldn't claim it: " + err
+	elif kind in ["company.list", "location.list"] and %Place.visible and _try_again(err, func():
+			if %Place.visible and logged_in:
+				_load_companies()):
+		%PlaceInfo.text = RELINKING
+	elif kind == "system.set_config" and $Device.visible and _try_again(err, func():
+			if $Device.visible and logged_in:
+				Service.set_system_config(_network_settings())):
+		%DeviceStatus.text = "Claimed. " + RELINKING
 	elif kind in ["company.list", "location.list"] and %Place.visible:  # 236: say why the lists are empty
 		%PlaceInfo.text = "Couldn't load your %s: %s" % ["companies" if kind == "company.list" else "locations", err]
 		%PlaceRetry.visible = true
@@ -624,12 +686,19 @@ func _on_auth(type, data) -> void:
 		"login":
 			logged_in = true
 			owner_form.get_node("info").text = "Connected as " + Service.network_data.username
+			if %Place.visible and %PlaceNext.disabled and _retry_until == 0:  # 388: back after the link changed
+				_load_companies()
 		"auth_error":
 			if $Device.visible and %DeviceKey.visible:  # the password for the key was wrong: logged in still
 				%DeviceStatus.text = "That password didn't open your key: " + str(data)
 				%Finish.disabled = false
 				return
 			logged_in = false
+			if $Owner.visible and _try_again(str(data), func():
+					if $Owner.visible and !logged_in:
+						_on_connect_pressed()):
+				owner_form.get_node("info").text = RELINKING
+				return
 			owner_form.get_node("info").text = str(data)
 		"key_needed":  # 237: the claim is signed with the login's key, which a resumed login hasn't opened
 			if $Device.visible:
@@ -640,8 +709,15 @@ func _on_auth(type, data) -> void:
 			%DeviceKey.visible = false
 			%DevicePassword.text = ""
 			%DeviceStatus.text = "Claiming…"
-		"logout":
-			logged_in = false
+		"logout":  # 388: the SDK logs back in by itself while it has a session token
+			if Service.session_token == "":
+				if logged_in:
+					_login_gone()
+			else:
+				owner_form.get_node("info").text = "Logging back in…"
+		"resume_failed":
+			if Service.session_token == "" and logged_in:
+				_login_gone()
 
 func _show_device() -> void:
 	if %DeviceHostname.text == "":
