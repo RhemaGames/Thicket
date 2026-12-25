@@ -7,9 +7,6 @@
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="favorites" type="Panel" parent="."]
 visible = false
@@ -27,9 +24,6 @@ offset_left = 26.0
 offset_top = 19.0
 offset_right = -30.0
 offset_bottom = -15.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="ScrollContainer" type="ScrollContainer" parent="applicationList"]
 anchor_right = 1.0
@@ -37,9 +31,6 @@ anchor_bottom = 1.0
 offset_top = 11.0
 offset_right = -14.0
 offset_bottom = -23.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="GridContainer" type="GridContainer" parent="applicationList/ScrollContainer"]
 theme_override_constants/v_separation = 5

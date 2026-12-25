@@ -24,9 +24,6 @@ tracks/0/keys = {
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 anchor_right = 1.0
@@ -59,13 +56,10 @@ offset_bottom = 98.4321
 grow_horizontal = 2
 grow_vertical = 2
 text = "Loading"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="trackandartist" type="Timer" parent="."]
 wait_time = 0.5
 
-[connection signal="alldone" from="." to="." method="_on_Loading_alldone"]
-[connection signal="bootup" from="." to="." method="_on_Loading_bootup"]
-[connection signal="next" from="." to="." method="_on_Loading_next"]
 [connection signal="timeout" from="trackandartist" to="." method="_on_trackandartist_timeout"]

@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>com.rhemagames.Thicket</id>
   <name>Thicket</name>
-  <summary>The arcade screen for a Thicket arcade machine</summary>
+  <summary>Games for your computer, and the screen of a Thicket arcade machine</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="com.rhemagames">
@@ -10,8 +10,9 @@
   </developer>
   <description>
     <p>
-      Thicket is what players see on a Thicket arcade machine: the menu, the games list and, the first time, the
-      setup screens. It needs Thicket-Service running in arcade mode on the same machine.
+      On your own computer, Thicket is where you find, buy and play games, keep up with your groups, and play the
+      music you have. On an arcade machine it's the menu, the games list and, the first time, the setup screens; there
+      it needs Thicket-Service running in arcade mode on the same machine. It asks which this is when it first starts.
     </p>
   </description>
   <launchable type="desktop-id">com.rhemagames.Thicket.desktop</launchable>

@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3 uid="uid://54jcspoo8301"]
 
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="1"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="1"]
 [ext_resource type="Texture2D" uid="uid://b0md3e0f8irls" path="res://Img/image-x-generic-symbolic.svg" id="2"]
 [ext_resource type="Theme" path="res://default.theme" id="3"]
-[ext_resource type="FontFile" path="res://Fonts/NaviFont.tres" id="4"]
+[ext_resource type="FontVariation" path="res://Fonts/NaviFont.tres" id="4"]
 [ext_resource type="Script" uid="uid://b1g2jahjj4l2o" path="res://elements/things/Genre.gd" id="5"]
 [ext_resource type="Script" uid="uid://cbklsd60j4i1q" path="res://elements/things/rating.gd" id="6"]
 
@@ -14,14 +14,12 @@ anchor_right = 0.626007
 anchor_bottom = 1.48829
 theme = ExtResource("3")
 theme_override_constants/separation = 20
-__meta__ = {
-"_edit_use_anchors_": true
-}
 
 [node name="Label" type="Label" parent="."]
 offset_right = 1191.0
 offset_bottom = 27.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Title"
 
 [node name="GameName" type="LineEdit" parent="."]
@@ -31,6 +29,7 @@ offset_bottom = 127.0
 grow_vertical = 2
 custom_minimum_size = Vector2(0, 80)
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 28
 placeholder_text = "Game Name"
 caret_blink = true
 caret_blink_interval = 0.5
@@ -40,6 +39,7 @@ offset_top = 147.0
 offset_right = 1191.0
 offset_bottom = 174.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Screen Shots"
 
 [node name="HSeparator" type="HSeparator" parent="."]
@@ -66,11 +66,8 @@ offset_right = 370.0
 offset_bottom = 260.0
 custom_minimum_size = Vector2(350, 250)
 texture = ExtResource("2")
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 5
 
 [node name="shot2" type="PanelContainer" parent="ScreenShots"]
 offset_left = 400.0
@@ -85,11 +82,8 @@ offset_right = 370.0
 offset_bottom = 260.0
 custom_minimum_size = Vector2(350, 250)
 texture = ExtResource("2")
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 5
 
 [node name="shot3" type="PanelContainer" parent="ScreenShots"]
 offset_left = 800.0
@@ -104,11 +98,8 @@ offset_right = 370.0
 offset_bottom = 260.0
 custom_minimum_size = Vector2(350, 250)
 texture = ExtResource("2")
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HSeparator2" type="HSeparator" parent="."]
 offset_top = 512.0
@@ -120,6 +111,7 @@ offset_top = 540.0
 offset_right = 1191.0
 offset_bottom = 567.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Store Listing"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
@@ -133,9 +125,10 @@ offset_right = 500.0
 offset_bottom = 47.0
 custom_minimum_size = Vector2(500, 0)
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Genre"
 flat = false
-align = 0
+alignment = 0
 script = ExtResource("5")
 
 [node name="subGenre" type="MenuButton" parent="HBoxContainer"]
@@ -144,9 +137,10 @@ offset_right = 1020.0
 offset_bottom = 47.0
 custom_minimum_size = Vector2(500, 0)
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Sub-Genre"
 flat = false
-align = 0
+alignment = 0
 script = ExtResource("5")
 
 [node name="rating" type="MenuButton" parent="HBoxContainer"]
@@ -156,7 +150,7 @@ offset_bottom = 47.0
 custom_minimum_size = Vector2(120, 0)
 text = "Rating"
 flat = false
-align = 0
+alignment = 0
 script = ExtResource("6")
 
 [node name="Label3" type="Label" parent="."]
@@ -177,6 +171,7 @@ offset_top = 1018.0
 offset_right = 1191.0
 offset_bottom = 1045.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Tags"
 
 [node name="tags" type="LineEdit" parent="."]
@@ -185,6 +180,7 @@ offset_right = 1191.0
 offset_bottom = 1094.0
 custom_minimum_size = Vector2(500, 0)
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 placeholder_text = "comma,seperated,search,tags"
 
 [node name="Label7" type="Label" parent="."]
@@ -192,6 +188,7 @@ offset_top = 1114.0
 offset_right = 1191.0
 offset_bottom = 1141.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Price Options"
 
 [node name="HSeparator4" type="HSeparator" parent="."]
@@ -244,6 +241,7 @@ offset_top = 1317.0
 offset_right = 1191.0
 offset_bottom = 1344.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Files"
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="."]
@@ -290,9 +288,6 @@ offset_right = 92.0
 offset_bottom = 22.0
 grow_vertical = 2
 text = "Cancel"
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Upload" type="Button" parent="Actions"]
 anchor_left = 1.0
@@ -305,9 +300,6 @@ offset_bottom = 22.0
 grow_horizontal = 0
 grow_vertical = 2
 text = "Upload"
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="endbuffer" type="Control" parent="."]
 offset_top = 1528.0

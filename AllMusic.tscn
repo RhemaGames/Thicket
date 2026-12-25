@@ -2,19 +2,13 @@
 
 [ext_resource type="Script" uid="uid://o7waqj2qijcw" path="res://AllMusic.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dbcvlqim6qxhj" path="res://Img/view-grid-symbolic_small.svg" id="2"]
-[ext_resource type="Script" uid="uid://bpnidyf3ft5m" path="res://NewArtists.gd" id="3"]
 [ext_resource type="Texture2D" uid="uid://dolfm1o7cynt6" path="res://Img/media-playback-start-symbolic-small.svg" id="4"]
-[ext_resource type="Script" uid="uid://cbp1oekqif62w" path="res://NewTracks.gd" id="5"]
-[ext_resource type="Script" uid="uid://bvm2kgy5tfo6y" path="res://playlistGrid.gd" id="6"]
 
 [node name="AllMusic" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 clip_contents = true
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Main" type="ScrollContainer" parent="."]
 anchor_left = 0.5
@@ -25,10 +19,7 @@ offset_left = -947.0
 offset_top = -485.0
 offset_right = 921.0
 offset_bottom = 393.0
-scroll_horizontal_enabled = false
-__meta__ = {
-"_edit_group_": true
-}
+horizontal_scroll_mode = 0
 
 [node name="MainView" type="VBoxContainer" parent="Main"]
 offset_right = 1800.0
@@ -47,7 +38,7 @@ offset_bottom = 57.0
 text = "ARTISTS"
 icon = ExtResource("2")
 flat = true
-align = 0
+alignment = 0
 
 [node name="HSeparator2" type="HSeparator" parent="Main/MainView"]
 offset_top = 65.0
@@ -61,13 +52,13 @@ offset_bottom = 121.0
 custom_minimum_size = Vector2(0, 40)
 
 [node name="NewArtists" type="HBoxContainer" parent="Main/MainView"]
+unique_name_in_owner = true
 offset_top = 129.0
 offset_right = 1800.0
 offset_bottom = 329.0
 custom_minimum_size = Vector2(1800, 200)
 theme_override_constants/separation = 20
 alignment = 1
-script = ExtResource("3")
 
 [node name="Control" type="Control" parent="Main/MainView"]
 offset_top = 337.0
@@ -82,14 +73,22 @@ offset_bottom = 414.0
 text = "NEW MUSIC"
 icon = ExtResource("4")
 flat = true
-align = 0
+alignment = 0
 
 [node name="HSeparator" type="HSeparator" parent="Main/MainView"]
 offset_top = 422.0
 offset_right = 1800.0
 offset_bottom = 430.0
 
+[node name="Empty" type="Label" parent="Main/MainView"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 100)
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="NewTracks" type="GridContainer" parent="Main/MainView"]
+unique_name_in_owner = true
 offset_top = 438.0
 offset_right = 1800.0
 offset_bottom = 438.0
@@ -97,7 +96,6 @@ grow_horizontal = 2
 theme_override_constants/v_separation = 20
 theme_override_constants/h_separation = 20
 columns = 5
-script = ExtResource("5")
 
 [node name="Control3" type="Control" parent="Main/MainView"]
 visible = false
@@ -127,7 +125,6 @@ offset_right = 1800.0
 offset_bottom = 446.0
 theme_override_constants/h_separation = 20
 columns = 2
-script = ExtResource("6")
 
 [node name="NewArtistTimer" type="Timer" parent="."]
 wait_time = 40.0
@@ -141,14 +138,5 @@ wait_time = 20.0
 [node name="resize" type="Timer" parent="."]
 wait_time = 0.1
 
-[connection signal="visibility_changed" from="." to="." method="_on_AllMusic_visibility_changed"]
 [connection signal="pressed" from="Main/MainView/artists" to="." method="_on_artists_pressed"]
-[connection signal="getNew" from="Main/MainView/NewArtists" to="Main/MainView/NewArtists" method="_on_NewArtists_getNew"]
 [connection signal="pressed" from="Main/MainView/newMusic" to="." method="_on_newMusic_pressed"]
-[connection signal="getNew" from="Main/MainView/NewTracks" to="Main/MainView/NewTracks" method="_on_NewTracks_getNew"]
-[connection signal="playlist" from="Main/MainView/NewTracks" to="Main/MainView/NewTracks" method="_on_NewTracks_playlist"]
-[connection signal="loadup" from="Main/MainView/playlistGrid" to="Main/MainView/playlistGrid" method="_on_playlistGrid_loadup"]
-[connection signal="timeout" from="NewArtistTimer" to="." method="_on_NewArtistTimer_timeout"]
-[connection signal="timeout" from="NewTrackTimer" to="." method="_on_NewTrackTimer_timeout"]
-[connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]
-[connection signal="timeout" from="resize" to="." method="_on_resize_timeout"]

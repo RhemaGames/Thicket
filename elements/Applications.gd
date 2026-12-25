@@ -1,63 +1,38 @@
 extends Control
+## The Apps page: the programs on this computer, favourites first. Off until it's turned on in Settings (G10).
 
-var app_view = preload("res://elements/App_Icon.tscn")
-var LoadingScreen 
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
-var Thicket
-var OpenSeed
-var pid = 0
-var executing = ""
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	Thicket = get_node("/root/Thicket")
-	OpenSeed = get_node("/root/OpenSeed")
-	Thicket.application_list()
-	create_list()
-	LoadingScreen = get_node("/root/MainWindow/Loading")
-	pass # Replace with function body.
+const Apps = preload("res://Backend/linux_apps.gd")
+const Icon = preload("res://elements/App_Icon.tscn")
+const PER_FRAME = 4
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta):
-	if pid != 0:
-		LoadingScreen.get_node("Label").text = "Launched "+executing+"("+str(pid)+")"
-		process_watcher(pid,executing)
-		
-	pass
+var _filling := 0
 
-func create_list():
-	for app in Thicket.applications:
-		var av = app_view.instantiate()
-		av.path = app
-		av.connect("execute", Callable(self, "execute"))
-		$applicationList/ScrollContainer/GridContainer.add_child(av)
-		
-func execute(program):
-	LoadingScreen.show()
-	var prog = program.split(" ")
-	var opts = []
-	var num = 1
-	while len(prog) > num:
-		if prog[num] != "%u" and prog[num] != "%U":
-			opts.append(prog[num])
-		num +=1
-	LoadingScreen.get_node("Label").text = "Launching "+prog[0]
-	OpenSeed.set_history("program_start",prog[0])
-	if LoadingScreen.visible == true:
-		print("ready to launch "+prog[0])
-		print ("executing "+prog[0] +" with "+str(opts))
-		pid = OS.execute(prog[0],opts,false)
-		executing = prog[0]
-	pass
+func open_part(_which:String) -> void:
+	show_apps(Apps.list() if Apps.possible() else [])
 
-func process_watcher(thepid,program):
-	var output = []
-	if OS.get_name() == "X11":
-# warning-ignore:return_value_discarded
-		OS.execute("/bin/ps",["--no-headers",str(thepid)],true,output)
-		if len(output[0]) > 10 and output[0].find("<defunct>") != -1:
-			pid = 0
-			executing = ""
-			OpenSeed.set_history("program_stop",program)
-			LoadingScreen.hide()
+func show_apps(list:Array) -> void:
+	_filling += 1
+	var mine = _filling
+	var grid = $applicationList/ScrollContainer/GridContainer
+	for c in grid.get_children():
+		grid.remove_child(c)
+		c.queue_free()
+	var liked = Thicket.list("favourite_apps")
+	list = list.filter(func(a): return a.id in liked) + list.filter(func(a): return !(a.id in liked))
+	for i in list.size():
+		if i > 0 and i % PER_FRAME == 0:
+			await get_tree().process_frame
+			if mine != _filling or !is_inside_tree():
+				return
+		var icon = Icon.instantiate()
+		grid.add_child(icon)
+		icon.show_app(list[i], list[i].id in liked)
+		icon.execute.connect(_on_execute)
+
+func _on_execute(app:Dictionary) -> void:
+	var loading = get_node("/root/MainWindow/Loading")
+	var ok = OS.create_process(app.program, app.args) != -1
+	loading.get_node("Label").text = ("Launching %s" if ok else "%s didn't start") % app.name
+	loading.show()
+	await get_tree().create_timer(2.0).timeout
+	loading.hide()

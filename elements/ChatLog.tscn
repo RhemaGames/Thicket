@@ -1,0 +1,85 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://elements/ChatLog.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Img/mail-send-symbolic.svg" id="2"]
+
+[node name="ChatLog" type="PanelContainer"]
+custom_minimum_size = Vector2(910, 500)
+clip_contents = true
+script = ExtResource("1")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+
+[node name="Title" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+text = "Chat"
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+
+[node name="Empty" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Question" type="VBoxContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 20
+
+[node name="Ask" type="Label" parent="VBoxContainer/Question"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="Buttons" type="HBoxContainer" parent="VBoxContainer/Question"]
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Yes" type="Button" parent="VBoxContainer/Question/Buttons"]
+custom_minimum_size = Vector2(120, 38)
+text = "Join"
+
+[node name="No" type="Button" parent="VBoxContainer/Question/Buttons"]
+custom_minimum_size = Vector2(120, 38)
+text = "No thanks"
+
+[node name="Scroll" type="ScrollContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Messages" type="VBoxContainer" parent="VBoxContainer/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Note" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+
+[node name="InputArea" type="HBoxContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 45)
+theme_override_constants/separation = 10
+
+[node name="message" type="LineEdit" parent="VBoxContainer/InputArea"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+max_length = 2000
+
+[node name="Send" type="TextureButton" parent="VBoxContainer/InputArea"]
+custom_minimum_size = Vector2(36, 36)
+focus_mode = 2
+texture_normal = ExtResource("2")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Foot" type="Control" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 60)
+
+[connection signal="pressed" from="VBoxContainer/Question/Buttons/Yes" to="." method="_on_yes_pressed"]
+[connection signal="pressed" from="VBoxContainer/Question/Buttons/No" to="." method="_on_no_pressed"]
+[connection signal="text_submitted" from="VBoxContainer/InputArea/message" to="." method="_on_message_text_submitted"]
+[connection signal="pressed" from="VBoxContainer/InputArea/Send" to="." method="_on_send_pressed"]

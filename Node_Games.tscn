@@ -5,3 +5,5 @@
 [node name="Node_Games" type="Node"]
 
 [node name="Games" parent="." instance=ExtResource("1")]
+layout_mode = 1
+anchors_preset = -1

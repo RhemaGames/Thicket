@@ -36,8 +36,8 @@ offset_bottom = -13.39
 rotation = -15.0
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf2" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -51,8 +51,8 @@ offset_bottom = -90.257
 rotation = 30.0
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf3" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -66,8 +66,8 @@ offset_bottom = 235.012
 rotation = -74.9999
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf4" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -81,8 +81,8 @@ offset_bottom = 110.371
 rotation = -44.9999
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf5" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -97,8 +97,8 @@ rotation = 162.282
 pivot_offset = Vector2(133.713, 207.641)
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf7" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -113,8 +113,8 @@ rotation = 132.282
 pivot_offset = Vector2(165.686, 225.361)
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf6" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -129,8 +129,8 @@ rotation = 216.714
 pivot_offset = Vector2(112.971, 194.382)
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="leaf8" type="TextureRect" parent="circlet"]
 anchor_left = 1.0
@@ -145,5 +145,5 @@ rotation = 102.282
 pivot_offset = Vector2(150.164, 172.333)
 mouse_filter = 2
 texture = ExtResource("2")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4

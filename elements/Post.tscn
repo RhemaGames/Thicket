@@ -7,9 +7,6 @@ offset_right = 1200.0
 offset_bottom = 44.0
 grow_horizontal = 2
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 offset_left = 14.0

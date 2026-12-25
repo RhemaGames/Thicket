@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://ctkdkqt8sjn7m"]
 
 [ext_resource type="Script" uid="uid://d3hc0rgtbgbw3" path="res://elements/NewPlaylist.gd" id="1"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="2"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="2"]
 
 [node name="NewPlaylist" type="Panel"]
 anchor_left = 0.5
@@ -32,18 +32,15 @@ offset_bottom = 4.10007
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 7.0
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 offset_right = 300.0
 offset_bottom = 29.0
 theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 22
 text = "New Playlist"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 offset_top = 37.0
@@ -57,10 +54,6 @@ anchor_bottom = 1.0
 offset_top = -30.0
 offset_bottom = 2.0
 custom_minimum_size = Vector2(0, 32)
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Cancel" type="Button" parent="Control"]
 anchor_top = 0.5
@@ -90,10 +83,6 @@ offset_left = 19.0
 offset_right = -14.0
 offset_bottom = 25.0
 placeholder_text = "PlayList"
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="LineEdit"]
 anchor_left = 0.5
@@ -105,8 +94,9 @@ offset_bottom = -12.7164
 grow_horizontal = 2
 grow_vertical = 2
 text = "Play List Name:"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="pressed" from="Control/Cancel" to="." method="_on_Cancel_pressed"]
 [connection signal="pressed" from="Control/Create" to="." method="_on_Create_pressed"]
+[connection signal="text_submitted" from="LineEdit" to="." method="_on_name_submitted"]

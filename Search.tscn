@@ -1,5 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://cfsjsrqaxtwuh"]
 
+[ext_resource type="Script" path="res://elements/song_list.gd" id="song_list"]
 [ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://b61p11mmr2dq5" path="res://Search.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://bm08mvpg425c5" path="res://doublePaneView.tscn" id="3"]
@@ -39,9 +40,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 self_modulate = Color(1, 1, 1, 0.360784)
@@ -51,7 +49,8 @@ anchor_bottom = 1.0
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 anims/searching = SubResource("1")
 
-[node name="Artists found" type="Control" parent="."]
+[node name="Artists" type="Control" parent="."]
+unique_name_in_owner = true
 visible = false
 anchor_right = 1.0
 offset_left = 9.0
@@ -59,24 +58,22 @@ offset_top = 80.0
 offset_right = -7.0
 offset_bottom = 128.0
 custom_minimum_size = Vector2(0, 48)
-__meta__ = {
-"_edit_group_": true
-}
 
-[node name="Label" type="Label" parent="Artists found"]
+[node name="Label" type="Label" parent="Artists"]
 offset_top = -8.16447
 offset_right = 46.0
 offset_bottom = 5.83553
 text = "Artists:"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Artists found"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Artists"]
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 custom_minimum_size = Vector2(0, 38)
-scroll_vertical_enabled = false
+vertical_scroll_mode = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Artists found/ScrollContainer"]
+[node name="ArtistRow" type="HBoxContainer" parent="Artists/ScrollContainer"]
+unique_name_in_owner = true
 alignment = 1
 
 [node name="Genres Found" type="Control" parent="."]
@@ -87,9 +84,6 @@ offset_top = 150.0
 offset_right = -6.0
 offset_bottom = 198.0
 custom_minimum_size = Vector2(0, 48)
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Label" type="Label" parent="Genres Found"]
 offset_top = -8.16447
@@ -102,7 +96,7 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 custom_minimum_size = Vector2(0, 38)
-scroll_vertical_enabled = false
+vertical_scroll_mode = 0
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Genres Found/ScrollContainer"]
 alignment = 1
@@ -116,12 +110,18 @@ offset_right = -9.0
 offset_bottom = -7.0
 
 [node name="list" type="VBoxContainer" parent="listView"]
+size_flags_horizontal = 3
+script = ExtResource("song_list")
 
 [node name="doublePaneView" parent="." instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = -1
 visible = false
 offset_top = 101.0
 
 [node name="leaves2" parent="." instance=ExtResource("4")]
+layout_mode = 1
+anchors_preset = -1
 visible = false
 modulate = Color(0.882353, 0.298039, 0.298039, 0.32549)
 
@@ -154,8 +154,8 @@ offset_bottom = -4.66165
 grow_horizontal = 2
 grow_vertical = 2
 text = "Search:"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="newArtist" type="Label" parent="."]
 visible = false
@@ -171,10 +171,13 @@ grow_vertical = 2
 text = "Looks like you searched for someone not currently known to Thicket. Due to the nature of the backend services it may take sometime to gather and serve the files. 
 
 Please close this dialog and either run another search or browse the avialable music while we prepare."
-valign = 1
-autowrap = true
+vertical_alignment = 1
+autowrap_mode = 3
 
-[connection signal="clear_search" from="." to="." method="_on_Search_clear_search"]
-[connection signal="go" from="." to="." method="_on_Search_go"]
-[connection signal="sort_children" from="listView/list" to="." method="_on_list_sort_children"]
+[node name="Typed" type="Timer" parent="."]
+wait_time = 0.3
+one_shot = true
+
+[connection signal="text_changed" from="search" to="." method="_on_search_text_changed"]
 [connection signal="text_submitted" from="search" to="." method="_on_search_text_entered"]
+[connection signal="timeout" from="Typed" to="." method="_find"]

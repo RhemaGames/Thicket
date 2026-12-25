@@ -15,17 +15,11 @@ grow_vertical = 2
 custom_minimum_size = Vector2(400, 720)
 clip_contents = true
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_styles/panel = SubResource("1")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="trackImage" type="TextureRect" parent="."]
 anchor_left = 0.5
@@ -35,8 +29,8 @@ offset_top = 40.0
 offset_right = 171.0
 offset_bottom = 240.0
 texture = ExtResource("2")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="trackpost" type="RichTextLabel" parent="."]
 anchor_right = 1.0
@@ -46,9 +40,6 @@ offset_top = 319.0
 offset_right = -5.0
 offset_bottom = -52.0
 
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-use_threads = true
-
 [node name="buttons" type="HBoxContainer" parent="."]
 anchor_right = 1.0
 offset_left = 1.16635
@@ -57,11 +48,9 @@ offset_right = 1.16635
 offset_bottom = 294.035
 theme_override_constants/separation = 30
 alignment = 1
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Like" type="Button" parent="buttons"]
+toggle_mode = true
 offset_left = 11.0
 offset_right = 86.0
 offset_bottom = 37.0
@@ -69,6 +58,7 @@ custom_minimum_size = Vector2(75, 0)
 text = "Like"
 
 [node name="Favorite" type="Button" parent="buttons"]
+toggle_mode = true
 offset_left = 116.0
 offset_right = 228.0
 offset_bottom = 37.0
@@ -76,6 +66,7 @@ custom_minimum_size = Vector2(75, 0)
 text = "Favorite"
 
 [node name="Comment" type="Button" parent="buttons"]
+visible = false
 offset_left = 258.0
 offset_right = 389.0
 offset_bottom = 37.0
@@ -91,9 +82,5 @@ custom_minimum_size = Vector2(75, 0)
 disabled = true
 text = "Tip"
 
-[connection signal="postview" from="." to="." method="_on_MusicInfo_postview"]
-[connection signal="request_completed" from="HTTPRequest" to="." method="_on_HTTPRequest_request_completed"]
-[connection signal="pressed" from="buttons/Like" to="." method="_on_Like_pressed"]
-[connection signal="pressed" from="buttons/Favorite" to="." method="_on_Favorite_pressed"]
-[connection signal="pressed" from="buttons/Comment" to="." method="_on_Comment_pressed"]
-[connection signal="pressed" from="buttons/Download" to="." method="_on_Download_pressed"]
+[connection signal="toggled" from="buttons/Like" to="." method="_on_Like_toggled"]
+[connection signal="toggled" from="buttons/Favorite" to="." method="_on_Favorite_toggled"]

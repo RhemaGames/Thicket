@@ -1,158 +1,44 @@
 extends Control
+## Finds music by title, artist or album, as it's typed.
 
-var songlisting = preload("res://elements/songListing.tscn")
-var list = []
-signal clear_search()
-# warning-ignore:unused_signal
-signal go(artist)
-signal update_playlist(list)
-# warning-ignore:unused_signal
-signal play_now(track)
+const Artist = preload("res://elements/GenreButton.tscn")
 
-var OpenSeed
-var Thicket
+var _up := false  # the field has moved to the top
 
-func _ready():
-	OpenSeed = get_node("/root/OpenSeed")
-	Thicket = get_node("/root/Thicket")
-	
-	$newArtist.hide()
-	pass # Replace with function body.
+@onready var music = get_node("/root/MainWindow/WindowContainer/Music")
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
-# warning-ignore:unused_signal
-signal clear_highlight(track)
-
-func _on_search_text_entered(new_text):
-	$AnimationPlayer.play("searching")
-	$Banner.emit_signal("retrieve",new_text)
-	var list = get_parent().get_music(new_text)
-	if len(list) >= 1:
-		$newArtist.hide()
-		$doublePaneView.artist = new_text
-		emit_signal("update_playlist",$doublePaneView.create_list(list))
-		$doublePaneView.show()
-	else:
-		$doublePaneView.hide()
-		$newArtist.show()
-		OpenSeed.openSeedRequest("musician_search",[new_text])
-	
-func _input(event):
-	if event.is_action_pressed("ui_cancel"):
-		emit_signal("clear_search")
-		
-		
-		
-func create_list(songarray):
-	clear_list()
-# warning-ignore:unused_variable
-#	var height = 0
-	var num = 0
-	for listitem in songarray:
-		
-		var thesong = songlisting.instantiate()
-		listitem.replace("'s","20%s")
-		var listing = listitem.split("', '")
-		if len(listing) == 16 or len(listing) == 17 or len(listing) == 18:
-			Thicket.local_knowledge_add("audio",listitem)
-			thesong.image = listing[3]
-			thesong.title = listing[1].replace("20%s","'s")
-			thesong.post  = listing[2]
-			if len(listing[0].split("'")) > 1:
-				thesong.artist = listing[0].split("'")[1]
-			else:
-				thesong.artist = listing[0].split("(")[1]
-				
-			thesong.fileName = listing[4].split("',")[0]
-			thesong.tracknum = num
-			$listView/list.add_child(thesong)
-		
-		if len(listing) == 13 or len(listing) == 14 or len(listing) == 15:
-			Thicket.local_knowledge_add("audio",listitem)
-			thesong.image = listing[3]
-			thesong.title = listing[1].replace("20%s","'s")
-			thesong.post  = listing[2]
-			if len(listing[0].split("'")) > 1:
-				thesong.artist = listing[0].split("'")[1]
-			else:
-				thesong.artist = listing[0].split("(")[1]
-			thesong.fileName = listing[4].split("',")[0]
-			thesong.tracknum = num
-			$listView/list.add_child(thesong)
-			
-		if len(listing) == 11 or len(listing) == 12:
-			Thicket.local_knowledge_add("audio",listitem)
-			thesong.image = listing[3]
-			thesong.title = listing[1].replace("20%s","'s")
-			thesong.post  = listing[2]
-			if len(listing[0].split("'")) > 1:
-				thesong.artist = listing[0].split("'")[1]
-			else:
-				thesong.artist = listing[0].split("(")[1]
-			thesong.fileName = listing[4].split("',")[0]
-			thesong.tracknum = num
-			$listView/list.add_child(thesong)
-			
-		if len(listing) == 10 :
-			Thicket.local_knowledge_add("audio",listitem)
-			thesong.image = listing[3].split("'")[0]
-			thesong.title = listing[1].replace("20%s","'s")
-			thesong.post  = listing[2]
-			if len(listing[0].split("'")) > 1:
-				thesong.artist = listing[0].split("'")[1]
-			else:
-				thesong.artist = listing[0].split("(")[1]
-			if len(listing[4].split(",")) > 1:
-				thesong.fileName = listing[4].split("',")[0]
-			else:
-				thesong.fileName = listing[4]
-			thesong.tracknum = num
-			$listView/list.add_child(thesong)
-# warning-ignore:return_value_discarded
-		if len(listing) > 3:
-			list.append([thesong.fileName,thesong.artist,thesong.title,thesong.image,thesong.post])
-			num +=1
-		connect("clear_highlight", Callable(thesong, "_clear_highlight"))
-		thesong.connect("clear_highlight", Callable(self, "_clear_highlight"))	
-		thesong.connect("play", Callable(get_parent(), "_on_Music_play"))
-		thesong.connect("play_now", Callable(get_parent(), "_on_play_now"))
-		#thesong.connect("postview",$HSplitContainer/MusicInfo,"_on_MusicInfo_postview")
-	emit_signal("update_playlist",list)
-	get_parent().genre_load()
-	
-func clear_list():
-	list = []
-	var clear = $listView/list.get_child_count() - 1
-	while clear >= 0:
-		$listView/list.remove_child($listView/list.get_child(clear))
-		clear -= 1
-		
-func _on_list_sort_children():
-	$listView.queue_sort()
-	pass # Replace with function body.
-
-func _on_Search_clear_search():
-	#clear_list()
-	hide()
-	$AnimationPlayer.play_backwards("searching")
-	$Banner.hide()
-	#$listView.hide()
-	$doublePaneView.hide()
+func open() -> void:
 	$search.text = ""
-	$newArtist.hide()
-	pass # Replace with function body.
-	
-func _clear_highlight(track):
-	self.emit_signal("clear_highlight",track)
+	_find()
+	$search.grab_focus()
 
+func _on_search_text_changed(_text:String) -> void:
+	$Typed.start()
 
-func _on_Search_go(artist):
-	$AnimationPlayer.play("searching")
-	$Banner.emit_signal("retrieve",artist)
-	var _list = get_parent().get_music(artist)
-	$doublePaneView.artist = artist
-	emit_signal("update_playlist",$doublePaneView.create_list(_list))
-	$doublePaneView.show()
+func _on_search_text_entered(_text:String) -> void:
+	_find()
 
+func _find() -> void:
+	$Typed.stop()
+	var text = $search.text.strip_edges()
+	if (text != "") != _up:
+		_up = text != ""
+		if _up:
+			$AnimationPlayer.play("searching")
+		else:
+			$AnimationPlayer.play_backwards("searching")
+	$listView.visible = _up
+	%Artists.visible = _up
+	for c in %ArtistRow.get_children():
+		%ArtistRow.remove_child(c)
+		c.queue_free()
+	if !_up:
+		return
+	var artists = music.Library.artists(music.songs).filter(func(a): return text.to_lower() in a.to_lower())
+	%Artists.visible = !artists.is_empty()
+	for a in artists.slice(0, 20):
+		var b = Artist.instantiate()
+		b.text = a
+		%ArtistRow.add_child(b)
+		b.pressed.connect(music.show_artist.bind(a))
+	$listView/list.show_songs(music.Library.find(music.songs, text), "Nothing found.")

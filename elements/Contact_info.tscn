@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://400yqqfc036r" path="res://elements/Contact_info.gd" id="1"]
 [ext_resource type="StyleBox" path="res://popup.tres" id="2"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="3"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="4"]
-[ext_resource type="FontFile" path="res://Fonts/subtitle.tres" id="5"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
+[ext_resource type="FontVariation" path="res://Fonts/subtitle.tres" id="5"]
 [ext_resource type="Texture2D" uid="uid://cwsh351gj44x4" path="res://Img/notification-alert-symbolic.svg" id="6"]
 
 [node name="Contact_info" type="Control"]
@@ -13,10 +13,8 @@ anchor_bottom = 1.0
 offset_right = -1620.0
 offset_bottom = -1000.0
 custom_minimum_size = Vector2(280, 60)
+focus_mode = 2
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 self_modulate = Color(1, 1, 1, 0.678431)
@@ -27,6 +25,9 @@ mouse_filter = 1
 theme_override_styles/panel = ExtResource("2")
 
 [node name="Contact" parent="." instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = -1
+mouse_filter = 2
 offset_left = 11.2038
 offset_top = 8.19116
 offset_right = 58.2038
@@ -40,11 +41,9 @@ offset_left = 65.0
 offset_top = -22.0
 offset_bottom = 7.0
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
 text = "User Name"
 clip_text = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Activity" type="Label" parent="."]
 offset_left = 65.0
@@ -52,11 +51,9 @@ offset_top = 32.0
 offset_right = 257.0
 offset_bottom = 56.0
 theme_override_fonts/font = ExtResource("5")
-text = "Not on OpenSeed"
-valign = 2
-__meta__ = {
-"_edit_use_anchors_": false
-}
+theme_override_font_sizes/font_size = 16
+text = "Activity"
+vertical_alignment = 2
 
 [node name="newMessage" type="TextureRect" parent="."]
 visible = false
@@ -67,17 +64,11 @@ offset_top = -6.00003
 offset_right = 8.0
 offset_bottom = 18.0
 texture = ExtResource("6")
-expand = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 volume_db = -5.0
 bus = "Interface"
 
-[node name="Timer" type="Timer" parent="."]
-autostart = true
 
 [connection signal="gui_input" from="." to="." method="_on_Contact_info_gui_input"]
-[connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]

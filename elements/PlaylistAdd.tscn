@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ddhycqrmr3g87" path="res://elements/PlaylistAdd.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://d2f2u5kc018nl" path="res://icon.png" id="2"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="5"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="5"]
 
 [node name="PlaylistAdd" type="Panel"]
 anchor_left = 0.5
@@ -10,15 +10,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -175.0
-offset_top = -175.0
+offset_top = -210.0
 offset_right = 175.0
-offset_bottom = 175.0
+offset_bottom = 210.0
 custom_minimum_size = Vector2(350, 350)
 pivot_offset = Vector2(316.078, 86.5961)
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 self_modulate = Color(0.0352941, 0.0352941, 0.0352941, 0.521569)
@@ -30,9 +27,6 @@ offset_top = 6.99811
 offset_right = 5.83179
 offset_bottom = 6.99811
 mouse_filter = 2
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Control" type="Control" parent="."]
 anchor_top = 1.0
@@ -43,9 +37,6 @@ offset_top = -35.0
 offset_right = 2.5
 offset_bottom = -3.0
 custom_minimum_size = Vector2(0, 32)
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Cancel" type="Button" parent="Control"]
 anchor_top = 0.5
@@ -74,12 +65,12 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -111.395
-offset_top = -31.7899
+offset_top = -72.0
 offset_right = 105.935
-offset_bottom = -4.78989
+offset_bottom = -45.0
 custom_minimum_size = Vector2(217.33, 0)
 text = "Play List"
-align = 1
+alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="."]
 anchor_left = 0.5
@@ -90,7 +81,7 @@ offset_right = 128.5
 offset_bottom = 171.0
 custom_minimum_size = Vector2(256, 256)
 texture = ExtResource("2")
-expand = true
+expand_mode = 1
 
 [node name="title" type="Label" parent="."]
 anchor_left = 0.5
@@ -98,14 +89,15 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -144.0
-offset_top = 10.0
+offset_top = -30.0
 offset_right = 144.0
-offset_bottom = 58.0
+offset_bottom = 18.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Song Title"
-align = 1
-valign = 1
-autowrap = true
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 max_lines_visible = 2
 
 [node name="artist" type="Label" parent="."]
@@ -114,12 +106,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -142.5
-offset_top = 60.0
+offset_top = 30.0
 offset_right = 145.5
-offset_bottom = 80.0
+offset_bottom = 50.0
 text = "Song Title"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 clip_text = true
 max_lines_visible = 1
 
@@ -129,15 +121,12 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -80.0
-offset_top = -65.0
+offset_top = -110.0
 offset_right = 80.0
-offset_bottom = -46.0
+offset_bottom = -88.0
 text = "Add to play list"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[connection signal="add_track" from="." to="." method="_on_PlaylistAdd_add_track"]
-[connection signal="visibility_changed" from="." to="." method="_on_PlaylistAdd_visibility_changed"]
 [connection signal="pressed" from="Control/Cancel" to="." method="_on_Cancel_pressed"]
 [connection signal="pressed" from="Control/Add" to="." method="_on_Button_pressed"]
-[connection signal="item_selected" from="Control/OptionButton" to="." method="_on_OptionButton_item_selected"]

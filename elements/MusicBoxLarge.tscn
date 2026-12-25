@@ -3,7 +3,7 @@
 [ext_resource type="StyleBox" path="res://item.tres" id="1"]
 [ext_resource type="Script" uid="uid://ceskhcxqvyssl" path="res://elements/MusicBoxLarge.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://bhwprl3ou23oo" path="res://Img/folder-music-symbolic.svg" id="3"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="4"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
 
 [sub_resource type="Animation" id="1"]
 resource_name = "active"
@@ -50,6 +50,7 @@ tracks/0/keys = {
 }
 
 [node name="MusicBoxLarge" type="Panel"]
+focus_mode = 2
 modulate = Color(1, 1, 1, 0)
 self_modulate = Color(1, 1, 1, 0.235294)
 offset_left = 1.36035
@@ -60,11 +61,11 @@ scale = Vector2(0.2, 0.2)
 pivot_offset = Vector2(99.3522, 106.967)
 theme_override_styles/panel = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+mouse_filter = 2
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -119.0
@@ -73,10 +74,12 @@ offset_right = 111.0
 offset_bottom = 214.0
 custom_minimum_size = Vector2(180, 180)
 texture = ExtResource("3")
-expand = true
-stretch_mode = 1
+expand_mode = 1
+stretch_mode = 0
 
 [node name="title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -88,16 +91,16 @@ offset_bottom = -3.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
 text = "Title"
-align = 1
-valign = 1
-autowrap = true
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 max_lines_visible = 2
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="artist" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
 visible = false
 anchor_top = 1.0
 anchor_right = 1.0
@@ -107,14 +110,8 @@ offset_top = -19.0
 offset_right = -1.0
 offset_bottom = -5.0
 text = "New Artist"
-align = 1
-valign = 1
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-use_threads = true
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 anims/active = SubResource("1")
@@ -122,12 +119,10 @@ anims/highlight = SubResource("2")
 
 [node name="Timer" type="Timer" parent="."]
 
-[node name="highlight_timer" type="Timer" parent="."]
-wait_time = 0.2
-
 [connection signal="gui_input" from="." to="." method="_on_MusicBoxLarge_gui_input"]
-[connection signal="refresh" from="." to="." method="_on_MusicBoxLarge_refresh"]
-[connection signal="request_completed" from="HTTPRequest" to="." method="_on_HTTPRequest_request_completed"]
+[connection signal="mouse_entered" from="." to="." method="_on_highlight"]
+[connection signal="mouse_exited" from="." to="." method="_on_highlight_end"]
+[connection signal="focus_entered" from="." to="." method="_on_highlight"]
+[connection signal="focus_exited" from="." to="." method="_on_highlight_end"]
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_AnimationPlayer_animation_finished"]
 [connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]
-[connection signal="timeout" from="highlight_timer" to="." method="_on_highlight_timer_timeout"]

@@ -28,7 +28,9 @@ func _ready() -> void:
 	else:
 		$Timer.start()
 	get_window().size_changed.connect(screen_resize)
-	initial_window_size = get_window().size
+	# The size the background is laid out for. Not the window's: start.gd opens this scene once it's full screen (407).
+	initial_window_size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	screen_resize()
 	if get_window().mode == 3:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:

@@ -5,8 +5,9 @@
 [sub_resource type="Gradient" id="1"]
 colors = PackedColorArray(0.0196078, 0.0627451, 0.0980392, 1, 0.141176, 1, 0.941176, 1)
 
-[sub_resource type="GradientTexture2D" id="2"]
+[sub_resource type="GradientTexture1D" id="2"]
 gradient = SubResource("1")
+width = 2048
 
 [sub_resource type="CanvasItemMaterial" id="3"]
 particles_animation = true
@@ -38,19 +39,19 @@ emission_shape = 1
 emission_sphere_radius = 128.0
 spread = 129.01
 gravity = Vector2(0, -10)
-initial_velocity = 0.5
-initial_velocity_random = 1.0
-angular_velocity = -10.58
-angular_velocity_random = 0.19
-scale_amount = 0.1
-scale_amount_random = 1.0
 color = Color(1, 1, 1, 0.317647)
-hue_variation = -0.05
-hue_variation_random = 0.25
-anim_speed = 81.45
-anim_speed_random = 0.86
-anim_offset = 0.86
-anim_offset_random = 0.56
+initial_velocity_min = 0
+initial_velocity_max = 0.5
+angular_velocity_min = -10.58
+angular_velocity_max = -8.5698
+scale_amount_min = 0.1
+scale_amount_max = 1
+hue_variation_min = -0.05
+hue_variation_max = -0.0375
+anim_speed_min = 11.403
+anim_speed_max = 81.45
+anim_offset_min = 0.3784
+anim_offset_max = 0.86
 
 [node name="bubbles2" type="CPUParticles2D" parent="ParallaxLayer"]
 material = SubResource("3")
@@ -65,19 +66,19 @@ emission_shape = 1
 emission_sphere_radius = 128.0
 spread = 103.2
 gravity = Vector2(0, -100)
-initial_velocity = 6.0
-initial_velocity_random = 0.68
-angular_velocity = 84.71
-angular_velocity_random = 0.19
-scale_amount = 0.1
-scale_amount_random = 1.0
 color = Color(1, 1, 1, 0.317647)
-hue_variation = -0.05
-hue_variation_random = 0.25
-anim_speed = 81.45
-anim_speed_random = 0.86
-anim_offset = 0.86
-anim_offset_random = 0.56
+initial_velocity_min = 1.92
+initial_velocity_max = 6
+angular_velocity_min = 68.6151
+angular_velocity_max = 84.71
+scale_amount_min = 0.1
+scale_amount_max = 1
+hue_variation_min = -0.05
+hue_variation_max = -0.0375
+anim_speed_min = 11.403
+anim_speed_max = 81.45
+anim_offset_min = 0.3784
+anim_offset_max = 0.86
 
 [node name="bubbles3" type="CPUParticles2D" parent="ParallaxLayer"]
 self_modulate = Color(0.454902, 0.45098, 0.45098, 1)
@@ -93,19 +94,19 @@ emission_shape = 1
 emission_sphere_radius = 128.0
 spread = 103.2
 gravity = Vector2(0, -100)
-initial_velocity = 11.28
-initial_velocity_random = 0.68
-angular_velocity = 84.71
-angular_velocity_random = 0.19
-scale_amount = 0.1
-scale_amount_random = 1.0
 color = Color(1, 1, 1, 0.317647)
-hue_variation = -0.05
-hue_variation_random = 0.25
-anim_speed = 81.45
-anim_speed_random = 0.86
-anim_offset = 0.86
-anim_offset_random = 0.56
+initial_velocity_min = 3.6096
+initial_velocity_max = 11.28
+angular_velocity_min = 68.6151
+angular_velocity_max = 84.71
+scale_amount_min = 0.1
+scale_amount_max = 1
+hue_variation_min = -0.05
+hue_variation_max = -0.0375
+anim_speed_min = 11.403
+anim_speed_max = 81.45
+anim_offset_min = 0.3784
+anim_offset_max = 0.86
 
 [node name="bubbles4" type="CPUParticles2D" parent="ParallaxLayer"]
 self_modulate = Color(0.462745, 0.462745, 0.462745, 1)
@@ -121,16 +122,17 @@ emission_shape = 1
 emission_sphere_radius = 128.0
 spread = 103.2
 gravity = Vector2(0, -100)
-initial_velocity = 4.0
-initial_velocity_random = 0.68
-angular_velocity = 84.71
-angular_velocity_random = 0.19
-scale_amount = 0.1
-scale_amount_random = 1.0
 color = Color(1, 1, 1, 0.317647)
-hue_variation = -0.05
-hue_variation_random = 0.25
-anim_speed = 81.45
-anim_speed_random = 0.86
-anim_offset = 0.86
-anim_offset_random = 0.56
+initial_velocity_min = 1.28
+initial_velocity_max = 4
+angular_velocity_min = 68.6151
+angular_velocity_max = 84.71
+scale_amount_min = 0.1
+scale_amount_max = 1
+hue_variation_min = -0.05
+hue_variation_max = -0.0375
+anim_speed_min = 11.403
+anim_speed_max = 81.45
+anim_offset_min = 0.3784
+anim_offset_max = 0.86
+

@@ -11,16 +11,10 @@ offset_bottom = -860.0
 custom_minimum_size = Vector2(248, 200)
 clip_contents = true
 script = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel2" type="Panel" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Indicator" type="TextureRect" parent="."]
 anchor_right = 1.0
@@ -32,11 +26,8 @@ offset_bottom = 58.0
 pivot_offset = Vector2(117.5, 117.5)
 clip_contents = true
 texture = ExtResource("1")
-expand = true
-stretch_mode = 5
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 4
 
 [node name="Info" type="Panel" parent="."]
 anchor_top = 1.0
@@ -46,9 +37,6 @@ offset_top = -65.0
 offset_bottom = 1.0
 custom_minimum_size = Vector2(0, 50)
 pivot_offset = Vector2(104.322, 119.996)
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Info"]
 anchor_right = 1.0
@@ -59,25 +47,17 @@ offset_right = 5.0
 offset_bottom = -64.7501
 theme_override_constants/separation = 20
 alignment = 1
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="StatNumber" type="Label" parent="Info/VBoxContainer"]
 offset_right = 259.0
 offset_bottom = 25.0
 text = "StatNum"
-align = 1
+horizontal_alignment = 1
 
 [node name="statTitle" type="Label" parent="Info/VBoxContainer"]
 offset_top = 45.0
 offset_right = 259.0
 offset_bottom = 70.0
 text = "Stat"
-align = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+horizontal_alignment = 1
 
-[connection signal="set_num" from="." to="." method="_on_StatCircle_set_num"]

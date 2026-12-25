@@ -17,19 +17,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-expand = true
-stretch_mode = 7
+expand_mode = 1
+stretch_mode = 6
 
 [node name="TextureRect" type="TextureRect" parent="TextureRect"]
 show_behind_parent = true
 anchor_right = 1.0
 anchor_bottom = 1.0
 texture = ExtResource("2")
-expand = true
-stretch_mode = 7
-
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-use_threads = true
+expand_mode = 1
+stretch_mode = 6
 
 [node name="About" type="RichTextLabel" parent="."]
 anchor_top = 1.0
@@ -51,7 +48,3 @@ offset_bottom = -8.0
 grow_vertical = 0
 text = "Name"
 
-[node name="Timer" type="Timer" parent="."]
-
-[connection signal="retrieve" from="." to="." method="_on_Banner_retrieve"]
-[connection signal="request_completed" from="HTTPRequest" to="." method="_on_HTTPRequest_request_completed"]

@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bc2555u8f1wpg" path="res://DeveloperSetup.gd" id="2"]
 [ext_resource type="StyleBox" path="res://popup.tres" id="3"]
 [ext_resource type="Texture2D" uid="uid://d2f2u5kc018nl" path="res://icon.png" id="4"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="5"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="5"]
 [ext_resource type="Texture2D" uid="uid://cyp8dtdypiniw" path="res://Img/Games.png" id="6"]
 [ext_resource type="StyleBox" path="res://border.tres" id="7"]
 
@@ -20,9 +20,6 @@ offset_bottom = 263.5
 custom_minimum_size = Vector2(1000, 600)
 theme = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="shadow" type="Panel" parent="."]
 modulate = Color(0.0784314, 0.945098, 0.211765, 0.635294)
@@ -33,9 +30,6 @@ offset_top = 18.0
 offset_right = 13.0
 offset_bottom = -6.0
 theme_override_styles/panel = ExtResource("3")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Panel" type="Panel" parent="."]
 anchor_left = 0.5
@@ -47,9 +41,6 @@ grow_vertical = 2
 custom_minimum_size = Vector2(999, 599)
 clip_contents = true
 theme_override_styles/panel = ExtResource("3")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Panel"]
 modulate = Color(1, 1, 1, 0.0117647)
@@ -60,20 +51,13 @@ offset_top = 34.0
 offset_right = -28.0
 offset_bottom = -15.0
 texture = ExtResource("4")
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_lock_": true
-}
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Welcome" type="Control" parent="Panel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/Welcome"]
 anchor_left = 0.5
@@ -125,9 +109,6 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/General"]
 anchor_left = 0.5
@@ -139,11 +120,9 @@ offset_top = -271.678
 offset_right = 106.392
 offset_bottom = -242.678
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "General Info"
 uppercase = true
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="HSeparator" type="HSeparator" parent="Panel/General"]
 anchor_right = 1.0
@@ -151,9 +130,6 @@ offset_left = 12.0
 offset_top = 39.0
 offset_right = -12.0
 offset_bottom = 45.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="companyName" type="LineEdit" parent="Panel/General"]
 offset_left = 180.284
@@ -161,10 +137,6 @@ offset_top = 78.2411
 offset_right = 484.284
 offset_bottom = 104.241
 max_length = 64
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="Panel/General/companyName"]
 anchor_left = 0.5
@@ -183,10 +155,6 @@ offset_top = 116.673
 offset_right = 484.664
 offset_bottom = 142.673
 max_length = 64
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="Panel/General/primaryContact"]
 anchor_left = 0.5
@@ -205,10 +173,6 @@ offset_top = 79.0
 offset_right = 984.443
 offset_bottom = 105.0
 max_length = 64
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="Panel/General/steemAccount"]
 anchor_left = 0.5
@@ -220,7 +184,7 @@ offset_top = -12.0
 offset_right = -150.651
 offset_bottom = 12.0
 text = "Steem Account:"
-align = 2
+horizontal_alignment = 2
 
 [node name="email" type="LineEdit" parent="Panel/General"]
 offset_left = 181.565
@@ -228,10 +192,6 @@ offset_top = 153.805
 offset_right = 485.565
 offset_bottom = 179.805
 max_length = 64
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="Panel/General/email"]
 anchor_left = 0.5
@@ -251,10 +211,6 @@ offset_left = 12.0
 offset_top = 213.0
 offset_right = -16.0
 offset_bottom = -8.0
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="Label" type="Label" parent="Panel/General"]
 offset_left = 13.2964
@@ -278,10 +234,6 @@ offset_left = 5.0
 offset_top = 6.0
 offset_right = -7.0
 offset_bottom = -53.0
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="LineEdit" type="LineEdit" parent="Panel/Verify"]
 anchor_top = 0.5
@@ -309,17 +261,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -0.773773
 offset_bottom = -0.773773
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/Verify/VBoxContainer"]
 offset_right = 987.0
 offset_bottom = 29.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Verify your Account"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Verify/VBoxContainer"]
 offset_top = 33.0
@@ -344,9 +294,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 1.80496
 offset_bottom = -43.195
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title2" type="Label" parent="Panel/Files"]
 anchor_left = 0.5
@@ -356,6 +303,7 @@ offset_top = 14.0
 offset_right = 41.5
 offset_bottom = 28.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Look & Feel"
 uppercase = true
 
@@ -371,11 +319,8 @@ offset_top = 70.0
 offset_right = -14.0
 offset_bottom = 185.0
 texture_normal = ExtResource("6")
-expand = true
+ignore_texture_size = true
 stretch_mode = 6
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Label" type="Label" parent="Panel/Files/Banner"]
 offset_left = -0.703613
@@ -404,11 +349,8 @@ offset_top = 229.707
 offset_right = -642.61
 offset_bottom = 350.707
 texture_normal = ExtResource("4")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Label" type="Label" parent="Panel/Files/Avatar"]
 offset_left = -2.0
@@ -443,9 +385,6 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/Finish"]
 anchor_left = 0.5
@@ -455,7 +394,7 @@ offset_top = 9.97229
 offset_right = 93.5
 offset_bottom = 23.9723
 text = "Well Done"
-align = 1
+horizontal_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Finish"]
@@ -528,9 +467,6 @@ offset_top = -39.0
 offset_right = -8.10803
 offset_bottom = -6.10803
 text = "Next"
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="backButton" type="Button" parent="Panel"]
 anchor_top = 1.0
@@ -540,9 +476,6 @@ offset_top = -39.0
 offset_right = 76.892
 offset_bottom = -6.0
 text = "Back"
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="FileDialog" type="FileDialog" parent="."]
 offset_left = 347.503
@@ -550,7 +483,7 @@ offset_top = 74.5717
 offset_right = 696.503
 offset_bottom = 475.572
 theme = ExtResource("1")
-window_title = "Open a File"
+title = "Open a File"
 mode = 0
 access = 2
 current_dir = "/mnt/extended/Games/Thicket"

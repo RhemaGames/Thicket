@@ -1,0 +1,144 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://elements/Login.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/thicket_sdk/UI/login_qr.tscn" id="2"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="3"]
+
+[node name="Login" type="Control"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 260.0
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = -30.0
+offset_bottom = -20.0
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Box"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
+text = "Log in"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="HSeparator" type="HSeparator" parent="Box"]
+
+[node name="Columns" type="HBoxContainer" parent="Box"]
+size_flags_vertical = 3
+theme_override_constants/separation = 40
+
+[node name="Form" type="VBoxContainer" parent="Box/Columns"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="UsernameLabel" type="Label" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+text = "Username:"
+
+[node name="Username" type="LineEdit" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+
+[node name="CodeLabel" type="Label" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+text = "Recovery code:"
+
+[node name="Code" type="LineEdit" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+
+[node name="PasswordLabel" type="Label" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+text = "Password:"
+
+[node name="Password" type="LineEdit" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+secret = true
+
+[node name="NewCode" type="LineEdit" parent="Box/Columns/Form"]
+theme_override_colors/font_uneditable_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+unique_name_in_owner = true
+visible = false
+editable = false
+
+[node name="Copy" type="Button" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 0
+text = "Copy"
+
+[node name="Note" type="Label" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+autowrap_mode = 3
+
+[node name="CancelPhone" type="Button" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 0
+text = "Stop waiting"
+
+[node name="Create" type="Button" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+text = "Create an account"
+flat = true
+
+[node name="Lost" type="Button" parent="Box/Columns/Form"]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+text = "Lost your password or your phone?"
+flat = true
+
+[node name="Phone" type="VBoxContainer" parent="Box/Columns"]
+unique_name_in_owner = true
+alignment = 1
+
+[node name="QR" parent="Box/Columns/Phone" instance=ExtResource("2")]
+code_size = 245
+
+[node name="Bottom" type="HBoxContainer" parent="Box"]
+theme_override_constants/separation = 20
+
+[node name="Later" type="Button" parent="Box/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+text = "Not now"
+
+[node name="Back" type="Button" parent="Box/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+text = "Back"
+
+[node name="Spacer" type="Control" parent="Box/Bottom"]
+size_flags_horizontal = 3
+
+[node name="Go" type="Button" parent="Box/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 42)
+text = "Log in"
+
+[connection signal="text_submitted" from="Box/Columns/Form/Username" to="." method="_on_submitted"]
+[connection signal="text_submitted" from="Box/Columns/Form/Code" to="." method="_on_submitted"]
+[connection signal="text_submitted" from="Box/Columns/Form/Password" to="." method="_on_submitted"]
+[connection signal="pressed" from="Box/Columns/Form/Copy" to="." method="_on_copy_pressed"]
+[connection signal="pressed" from="Box/Columns/Form/CancelPhone" to="." method="_on_cancel_phone_pressed"]
+[connection signal="pressed" from="Box/Columns/Form/Create" to="." method="_on_create_pressed"]
+[connection signal="pressed" from="Box/Columns/Form/Lost" to="." method="_on_lost_pressed"]
+[connection signal="pressed" from="Box/Bottom/Later" to="." method="_on_later_pressed"]
+[connection signal="pressed" from="Box/Bottom/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Box/Bottom/Go" to="." method="_on_go_pressed"]
