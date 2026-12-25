@@ -5,21 +5,25 @@
 [ext_resource type="Texture2D" uid="uid://bfma2s5ywee23" path="res://Img/window-maximize-symbolic.svg" id="3"]
 [ext_resource type="Texture2D" uid="uid://bmuafa3o6bvwr" path="res://Img/user-bookmarks-symbolic.svg" id="4"]
 [ext_resource type="Texture2D" uid="uid://dlaxu42vd1x8c" path="res://Img/emote-love-symbolic.svg" id="5"]
-[ext_resource type="FontFile" path="res://Fonts/NaviFont.tres" id="6"]
+[ext_resource type="FontVariation" path="res://Fonts/NaviFont.tres" id="6"]
 
 [node name="songListing" type="Control"]
 offset_right = 850.0
 offset_bottom = 64.0
 custom_minimum_size = Vector2(850, 96)
+size_flags_horizontal = 3
+focus_mode = 2
 script = ExtResource("1")
 
 [node name="bg" type="Panel" parent="."]
+mouse_filter = 2
 self_modulate = Color(1, 1, 1, 0.333333)
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_right = 502.0
 
 [node name="highlight" type="Panel" parent="."]
+mouse_filter = 2
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -28,6 +32,7 @@ offset_bottom = -1.0
 theme_override_styles/panel = ExtResource("2")
 
 [node name="container" type="HBoxContainer" parent="."]
+mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_right = 398.0
@@ -62,8 +67,9 @@ offset_bottom = 64.0
 grow_vertical = 2
 custom_minimum_size = Vector2(800, 0)
 theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
 text = "Song Title"
-valign = 3
+vertical_alignment = 3
 clip_text = true
 
 [node name="VSeparator" type="VSeparator" parent="container"]
@@ -77,9 +83,10 @@ offset_right = 1172.0
 offset_bottom = 96.0
 custom_minimum_size = Vector2(300, 0)
 theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
 text = "Artist"
 flat = true
-align = 0
+alignment = 0
 
 [node name="VSeparator2" type="VSeparator" parent="container"]
 offset_left = 1180.0
@@ -93,9 +100,10 @@ offset_right = 1332.0
 offset_bottom = 64.0
 custom_minimum_size = Vector2(136, 0)
 theme_override_fonts/font = ExtResource("6")
+theme_override_font_sizes/font_size = 28
 text = "Duration"
-align = 1
-valign = 3
+horizontal_alignment = 1
+vertical_alignment = 3
 
 [node name="VSeparator3" type="VSeparator" parent="container"]
 offset_left = 1340.0
@@ -110,7 +118,7 @@ offset_right = 651.0
 offset_bottom = 25.0
 custom_minimum_size = Vector2(200, 0)
 text = "File Name"
-valign = 3
+vertical_alignment = 3
 
 [node name="HSeparator" type="HSeparator" parent="."]
 visible = false
@@ -119,12 +127,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -4.0
 
-[node name="Timer" type="Timer" parent="."]
-wait_time = 0.05
-
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-
 [connection signal="gui_input" from="." to="." method="_on_songListing_gui_input"]
 [connection signal="pressed" from="container/playlist" to="." method="_on_playlist_pressed"]
 [connection signal="pressed" from="container/artist" to="." method="_on_artist_pressed"]
-[connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]

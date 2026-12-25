@@ -1,14 +1,11 @@
 [gd_scene load_steps=2 format=3 uid="uid://qawj6orf82av"]
 
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="1"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="1"]
 
 [node name="InfoBox" type="PanelContainer"]
 offset_right = 1555.0
 offset_bottom = 150.0
 custom_minimum_size = Vector2(1555, 150)
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 offset_left = 14.0
@@ -23,10 +20,8 @@ theme_override_constants/separation = 10
 offset_right = 1527.0
 offset_bottom = 29.0
 theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
 text = "Title"
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 offset_top = 39.0
@@ -38,4 +33,4 @@ offset_top = 57.0
 offset_right = 1527.0
 offset_bottom = 82.0
 text = "Description"
-autowrap = true
+autowrap_mode = 3

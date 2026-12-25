@@ -1,15 +1,10 @@
 [gd_scene load_steps=7 format=3 uid="uid://c18yam3nnpsbx"]
 
+[ext_resource type="Script" path="res://elements/song_list.gd" id="song_list"]
 [ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://b7lt60vaem0s2" path="res://elements/PlayListsEditor.gd" id="2"]
 [ext_resource type="StyleBox" path="res://menu.tres" id="3"]
 [ext_resource type="Texture2D" uid="uid://bfma2s5ywee23" path="res://Img/window-maximize-symbolic.svg" id="4"]
-
-[sub_resource type="Resource" id="Resource_eolu7"]
-metadata/__load_path__ = "res://elements/OpenSeed.tscn"
-
-[sub_resource type="Resource" id="Resource_i5dlf"]
-metadata/__load_path__ = "res://elements/Thicket.tscn"
 
 [node name="PlayListsEditor" type="Control"]
 anchor_right = 1.0
@@ -39,7 +34,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Control" type="Control" parent="HSplitContainer/Lists/VBoxContainer"]
-editor/display_folded = true
 offset_right = 400.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(0, 32)
@@ -77,9 +71,11 @@ anchor_bottom = 1.0
 offset_top = 42.0
 offset_right = -5.0
 offset_bottom = -5.0
-scroll_horizontal_enabled = false
+horizontal_scroll_mode = 0
 
 [node name="PlayListList" type="VBoxContainer" parent="HSplitContainer/Lists/ScrollContainer"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
 
 [node name="Tracks" type="Panel" parent="HSplitContainer"]
 offset_left = 400.0
@@ -88,18 +84,19 @@ offset_bottom = 720.0
 custom_minimum_size = Vector2(400, 0)
 
 [node name="ListView" type="VBoxContainer" parent="HSplitContainer/Tracks"]
-editor/display_folded = true
-visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="ScrollContainer" type="ScrollContainer" parent="HSplitContainer/Tracks/ListView"]
+size_flags_vertical = 3
 offset_right = 950.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HSplitContainer/Tracks/ListView/ScrollContainer"]
+[node name="Tracks" type="VBoxContainer" parent="HSplitContainer/Tracks/ListView/ScrollContainer"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+script = ExtResource("song_list")
 
 [node name="newListName" type="LineEdit" parent="HSplitContainer/Tracks"]
-editor/display_folded = true
 visible = false
 anchor_left = 0.5
 anchor_top = 0.5
@@ -139,11 +136,4 @@ offset_top = 18.0
 offset_bottom = 38.0
 text = "Create"
 
-[node name="OpenSeed" parent="."]
-
-[node name="Thicket" parent="."]
-
-[connection signal="visibility_changed" from="." to="." method="_on_PlayListsEditor_visibility_changed"]
 [connection signal="pressed" from="HSplitContainer/Lists/VBoxContainer/Control/new_list" to="." method="_on_new_list_pressed"]
-[connection signal="pressed" from="HSplitContainer/Tracks/newListName/cancel" to="." method="_on_cancel_pressed"]
-[connection signal="pressed" from="HSplitContainer/Tracks/newListName/create" to="." method="_on_create_pressed"]

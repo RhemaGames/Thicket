@@ -13,12 +13,9 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(42, 42)
 texture = ExtResource("1")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 script = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="cImage" type="TextureRect" parent="."]
 visible = false
@@ -27,10 +24,7 @@ material = SubResource("1")
 anchor_right = 1.0
 anchor_bottom = 1.0
 texture = ExtResource("1")
-expand = true
-__meta__ = {
-"_edit_use_anchors_": true
-}
+expand_mode = 1
 
 [node name="from_image" type="TextureRect" parent="."]
 anchor_left = 0.774304
@@ -41,10 +35,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(10, 10)
 texture = ExtResource("3")
-expand = true
-stretch_mode = 5
-__meta__ = {
-"_edit_use_anchors_": true
-}
+expand_mode = 1
+stretch_mode = 4
 
-[connection signal="refresh" from="." to="." method="_on_Contact_refresh"]

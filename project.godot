@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Thicket"
 config/version="0.4.0"
 config/tags=PackedStringArray("thicket")
-run/main_scene="res://BG/loading.tscn"
+run/main_scene="res://start.tscn"
 config/features=PackedStringArray("4.6")
 boot_splash/bg_color=Color(0.00351917, 0.00351917, 0.00351916, 1)
 boot_splash/stretch_mode=0
@@ -29,6 +29,7 @@ config/icon="res://icon.png"
 Storage="*uid://hh3waxmt3qh7"
 Config="*uid://b4uvdk7cixpy3"
 Service="*uid://nu0idl261rtr"
+Thicket="*res://elements/Thicket.tscn"
 
 [display]
 

@@ -1,16 +1,13 @@
 [gd_scene load_steps=3 format=3 uid="uid://cfcvfuvnwet2o"]
 
 [ext_resource type="PackedScene" path="res://elements/Genres.tscn" id="1"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="2"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="2"]
 
 [node name="GenreBox" type="VBoxContainer"]
 offset_right = 105.0
 offset_bottom = 862.0
 grow_horizontal = 2
 theme_override_constants/separation = 30
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Control" type="Control" parent="."]
 offset_right = 105.0
@@ -25,11 +22,9 @@ offset_top = -7.0
 offset_right = 49.0
 offset_bottom = 7.0
 theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 22
 text = "Genres"
 uppercase = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="HSeparator" type="HSeparator" parent="Control"]
 anchor_top = 1.0
@@ -39,9 +34,6 @@ offset_left = -0.513367
 offset_top = 3.18678
 offset_right = -0.513367
 offset_bottom = 11.1868
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 offset_top = 62.0

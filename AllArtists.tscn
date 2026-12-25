@@ -31,6 +31,3 @@ columns = 5
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 0.5
-
-[connection signal="visibility_changed" from="." to="." method="_on_AllArtists_visibility_changed"]
-[connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]

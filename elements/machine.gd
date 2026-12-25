@@ -7,6 +7,7 @@ extends CanvasLayer
 ## from Mgr.
 
 const ThicketOS = preload("res://Backend/thicket_os.gd")
+const AppMode = preload("res://Backend/app_mode.gd")
 const ServerAddress = preload("res://addons/thicket_sdk/network/server_address.gd")
 
 var claim:Dictionary = {}
@@ -41,8 +42,15 @@ func _on_start_over_pressed() -> void:
 	%Confirm.visible = true
 	%Status.text = "This retires the arcade: it leaves %s and goes back to first-time setup. Press Retire to go on." % company.get("company_name", "the company")
 
+## 0.4.5 (407): the way back for someone's own computer that was set to be an arcade. An arcade never offers it.
+func _on_desktop_pressed() -> void:
+	AppMode.save(AppMode.DESKTOP)
+	OS.set_restart_on_exit(true)
+	get_tree().quit()
+
 func show_panel() -> void:
 	visible = true
+	%Desktop.visible = !AppMode.thicket_os() and !Service.on_arcade()
 	%LoginBox.visible = true
 	%InfoBox.visible = false
 	%Confirm.visible = false

@@ -3,6 +3,15 @@ Media Delivery Platform based on IPFS,OpenSeed,and HIVE
 
 Written completely in Godot, Thicket is a one stop shop for Games,and Music. Thicket's goal is to create a complete solution for indie game devs and independant musicians. Thicket uses OpenSeed which is currently being developed in concert with Thicket and various other social platforms in order to create Open Source network for communications, online storage, and digital asset ownership. Check out OpenSeed's github repo [here](https://github.com/OpenSeedINC/OpenSeed/)
 
+# Desktop and arcade (0.4.5)
+
+Thicket is one app with two faces, and asks which it is at its first start:
+
+- **Your own computer:** the 2020 desktop, working again on Thicket's servers instead of OpenSeed: the games store and your library, your groups, news and history, and a player for the music you already have. Settings > System has the music folder, the switch for the programs on your computer, and "Use this as an arcade machine".
+- **An arcade machine:** the arcade's menu, linked to Thicket-Service on the same machine. Thicket-OS and arcades from before 0.4.5 are always this, without being asked. On other machines "This machine" has the way back to the desktop.
+
+`Backend/app_mode.gd` decides; `start.tscn` asks. Tests, all with no network: `tests/start.sh` (which face opens), `tests/desktop.sh` (`TEST=desktop`, `desktop_account`, `desktop_games`, `desktop_music` or `desktop_social`: checks and pictures of the desktop's pages), `tests/portrait.sh` and `tests/setup_relink.sh` (the arcade).
+
 # Current version 
 
 During development Thicket will stay in lockstep with the lastest beta version of Godot (3.2 beta 5 at time of writing). Once the project becomes stable and has all the features laid out in the MVP we will branch out and have a stable and development branch. Until that time breakage may happen. 

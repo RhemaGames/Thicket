@@ -2,16 +2,13 @@
 
 [ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://fr85lykvl8rj" path="res://elements/WelcomeSetup.gd" id="2"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="3"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="3"]
 
 [node name="WelcomeSetup" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Panel" type="Panel" parent="."]
 anchor_left = 0.5
@@ -24,17 +21,11 @@ offset_right = 397.108
 offset_bottom = 249.0
 custom_minimum_size = Vector2(786, 508)
 clip_contents = true
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Welcome" type="Control" parent="Panel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/Welcome"]
 anchor_left = 0.5
@@ -78,9 +69,6 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/General"]
 anchor_left = 0.5
@@ -90,6 +78,7 @@ offset_top = 9.97229
 offset_right = 125.0
 offset_bottom = 28.9723
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Trees, Leaves, and Seeds "
 uppercase = true
 
@@ -125,9 +114,6 @@ Seeds: Thicket's backend services are powered by OpenSeed which connects to vari
 
 
 "
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="NewAccount" type="Control" parent="Panel"]
 visible = false
@@ -135,9 +121,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 1.80496
 offset_bottom = -43.195
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title2" type="Label" parent="Panel/NewAccount"]
 anchor_left = 0.5
@@ -147,6 +130,7 @@ offset_top = 10.8329
 offset_right = 93.4525
 offset_bottom = 29.8329
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Connect To OpenSeed"
 uppercase = true
 
@@ -184,9 +168,6 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="title" type="Label" parent="Panel/Finish"]
 anchor_left = 0.5
@@ -196,7 +177,7 @@ offset_top = 9.97229
 offset_right = 93.5
 offset_bottom = 23.9723
 text = "Well Done"
-align = 1
+horizontal_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="Panel/Finish"]
@@ -270,7 +251,7 @@ offset_top = 74.5717
 offset_right = 696.503
 offset_bottom = 475.572
 theme = ExtResource("1")
-window_title = "Open a File"
+title = "Open a File"
 mode = 0
 access = 2
 current_dir = "/mnt/extended/Games/Thicket"

@@ -39,10 +39,8 @@ offset_right = -1772.0
 offset_bottom = -760.0
 custom_minimum_size = Vector2(256, 300)
 clip_contents = true
+focus_mode = 2
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="highlight" type="Panel" parent="."]
 visible = false
@@ -63,10 +61,7 @@ grow_vertical = 2
 custom_minimum_size = Vector2(128, 128)
 mouse_filter = 2
 texture = ExtResource("3")
-expand = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
 
 [node name="Label" type="Label" parent="."]
 anchor_top = 1.0
@@ -79,12 +74,9 @@ offset_bottom = -43.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "App Name"
-align = 1
-valign = 2
-autowrap = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="Options" type="Panel" parent="."]
 anchor_right = 1.0
@@ -92,10 +84,6 @@ anchor_bottom = 1.0
 offset_top = 312.754
 offset_bottom = 312.754
 mouse_filter = 2
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Options"]
 anchor_right = 1.0
@@ -112,8 +100,8 @@ theme_override_constants/separation = 20
 offset_right = 226.0
 offset_bottom = 25.0
 grow_horizontal = 2
-align = 1
-autowrap = true
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="HSeparator" type="HSeparator" parent="Options/VBoxContainer"]
 offset_top = 45.0
@@ -147,4 +135,3 @@ anims/OptionView = SubResource("1")
 [connection signal="mouse_exited" from="." to="." method="_on_App_Icon_mouse_exited"]
 [connection signal="pressed" from="Options/VBoxContainer/add" to="." method="_on_add_pressed"]
 [connection signal="pressed" from="Options/VBoxContainer/cancel" to="." method="_on_cancel_pressed"]
-[connection signal="mouse_exited" from="Options/Control" to="." method="_on_Control_mouse_exited"]

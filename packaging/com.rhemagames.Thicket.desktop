@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Thicket
-GenericName=Arcade
-Comment=The Thicket arcade: play the games on this machine
+GenericName=Games
+Comment=Find, buy and play games, on your own computer or an arcade machine
 Exec=thicket
 Icon=com.rhemagames.Thicket
 Terminal=false
 Categories=Game;
-Keywords=arcade;games;thicket;
+Keywords=arcade;games;music;thicket;
 StartupWMClass=Thicket

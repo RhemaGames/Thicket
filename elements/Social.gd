@@ -1,157 +1,302 @@
 extends Control
-var con = preload("res://elements/Contact_info.tscn")
-var textureList = []
-var imageFile = Image.new()
-var profileTexture = ImageTexture.new()
-var textureFile = []
-var contact_count = 0
-var texture_count = 0
-var connection = 0
-var currentuser = OpenSeed.username
-var chatbox
+## The Social page (412). Connections are the people in your groups (G1), the chat panel shows a group's posts (G2) or
+## Thicket's news (G7), and History is the games someone played, if they let you see (G3, G4).
 
-signal done()
-signal changeview(account)
+const Person = preload("res://elements/Contact_info.tscn")
+const REFRESH = 60.0  # seconds between looks for new posts while the page is up
 
-func _ready():
-	chatbox = $Main/HBoxContainer/ChatLog
-	chatbox.currentuser = currentuser
-	chatbox.SocialRoot = self
-# warning-ignore:return_value_discarded
-	OpenSeed.connect("profiledata", Callable(self, "on_profile_return"))
-	OpenSeed.connect("userLoaded", Callable(self, "profileblock"))
-# warning-ignore:return_value_discarded
-	OpenSeed.connect("connections", Callable(self, "get_connections"))
-	
-	
-func profileblock():
-	var loggedIn = $Chat/VBoxContainer/User_info
-	loggedIn.account = OpenSeed.username
-	textureFile.append(ImageTexture.new())
-	loggedIn.get_node("Contact").block = imageFile
-	loggedIn.get_node("Contact").texblock = textureFile[texture_count]
-	loggedIn.get_node("Contact").title = OpenSeed.username
-	loggedIn.get_node("Contact").pImage = OpenSeed.profile_image
-	loggedIn.get_node("UserName").text = OpenSeed.profile_name
-	loggedIn.get_node("Activity").text = "Account: "+OpenSeed.username
-	loggedIn.get_node("Contact").emit_signal("refresh")
-	loggedIn.connect("view", Callable(self, "set_view"))
-	texture_count += 1
-	currentuser = OpenSeed.username
-	set_view(OpenSeed.username)
-	emit_signal("done")
-	
-func _on_Social_visibility_changed():
-	if visible and $ScrollContainer/Connections.get_child_count() == 0:
-		list_connections()
-		
-func list_connections():
-	$iterate_connections.start()
-	
-func get_connections(_data):
-	$iterate_connections.start()
-	
-	
-func setup_connection(dat,_count):
-	var next = con.instantiate()
-	var name = ""
-	var image = ""
-	var perp = dat["profile"]
-	var username = dat["username"]
-	next.account = username
-	#var current_status = {"status":"offline"}
-	if perp.keys().has("openseed"):
-		var profile = perp["openseed"]
-		var hiveProfile = perp["imports"]
-		if profile.keys().has("name"):
-			name = profile["name"]
-			if hiveProfile.keys().has("profile"):
-				if str(hiveProfile["profile"]) != "Not found":
-					image = hiveProfile["profile"]["profile_image"]
-					textureFile.append(ImageTexture.new())
-					next.get_node("Contact").texblock = textureFile[texture_count]
-					next.get_node("Contact").block = imageFile
-					next.get_node("Contact").pImage = image
-					texture_count +=1
-			next.get_node("Contact").title = username
-			next.get_node("UserName").text = name
-			if dat.keys().has("linked"):
-				if dat["linked"] == 1:
-					next.get_node("Activity").text = "Please Wait"
-					next.connect("view", Callable(self, "_Show_connect_opts"))
-				elif dat["linked"] == 2:
-					next.connect("view", Callable(self, "_on_Social_view"))
-					next.get_node("Activity").text = "Please Wait"
-					
-			$Chat/VBoxContainer/UserLists/VBox/Online/list.add_child(next)
-		contact_count +=1
-	$iterate_connections.start()
-	
-func _on_iterate_connections_timeout():
-	if Thicket.connections_list and Thicket.connections_list.size() > 1 and connection < Thicket.connections_list.size():
-		$iterate_connections.stop()
-		if connection >= 0:
-			setup_connection(Thicket.connections_list[connection],contact_count)
-		else:
-			$iterate_connections.start()
-		connection += 1
+var groups := {}      # uuid -> row of request_groups
+var invites:Array = []
+var people := {}      # uuid -> {uuid, username, displayname, playing?}, everyone but you in your groups
+var members := {}     # group uuid -> [member]
+var posts := {}       # group uuid -> [post]
+var news:Array = []
+var found:Array = []  # what a search on the server found
+## Who or what is open: {kind: "me"|"person"|"group"|"invite", id}.
+var open_ := {"kind": "me", "id": ""}
+var _typed := ""
+
+@onready var chat = $Main/HBoxContainer/ChatLog
+
+func _ready() -> void:
+	Service.from_peer.connect(_on_from_peer)
+	Service.auth.connect(_on_auth)
+	Service.network_info.connect(_on_network_info)
+	chat.send.connect(_on_send)
+	chat.answered.connect(_on_answered)
+	$status_update.wait_time = REFRESH
+	$status_update.start()
+	_show_lists()
+	view("me", "")
+
+func open_part(_which:String) -> void:
+	refresh()
+
+func refresh() -> void:
+	if Service.connection.state != "connected":
+		return
+	Service.request_news({"limit": 20})
+	if Thicket.logged_in():
+		Service.request_groups()
+		Service.request_group_invites()
+		Service.request_profile_view(open_.id if open_.kind == "person" else "")
+
+func _on_status_update_timeout() -> void:
+	if is_visible_in_tree() and get_parent().get_parent().page == "Social":
+		refresh()
+
+func _on_auth(type, _data) -> void:
+	if type in ["login", "logout"]:
+		groups = {}
+		invites = []
+		people = {}
+		members = {}
+		posts = {}
+		found = []
+		_show_lists()
+		view("me", "")
+		if type == "login":
+			refresh()
+
+func _on_from_peer(_id, type, data) -> void:
+	match type:
+		"groups":
+			groups = {}
+			for g in data:
+				groups[str(g.uuid)] = g
+				Service.request_group_members(g.uuid)
+				Service.request_group_posts(g.uuid)
+			for gone in members.keys().filter(func(u): return !groups.has(u)):
+				members.erase(gone)
+				posts.erase(gone)
+			_gather()
+			if open_.kind == "group" and !groups.has(open_.id):
+				view("me", "")
+		"group_invites":
+			invites = data
+			_show_lists()
+		"group_members":
+			members[str(data.uuid)] = data.get("members", [])
+			_gather()
+		"group_posts":
+			if groups.has(str(data.uuid)) and int(data.get("offset", 0)) == 0:
+				_new_posts(str(data.uuid), data.get("posts", []))
+		"group_joined", "group_left":
+			view("me", "")
+			refresh()
+		"group_post_saved":
+			chat.sent()
+			Service.request_group_posts(str(data.group_uuid))
+		"news":
+			news = data if data is Array else []
+			_show_chat()
+		"profile_view":
+			_show_history(data)
+		"users_found":
+			if str(data.query) == _typed and _typed != "":
+				found = data.results.filter(func(u): return str(u.uuid) != Thicket.user_id())
+				_show_lists()
+		"profile_saved":
+			_show_me()
+
+func _on_network_info(type, info) -> void:
+	if type == "error" and info is Dictionary and str(info.get("kind", "")) == "group.post":
+		chat.failed(str(info.error))
+
+## Everyone in your groups, once each.
+func _gather() -> void:
+	people = {}
+	for g in members:
+		for m in members[g]:
+			var uuid = str(m.get("user_uuid", ""))
+			if uuid != "" and uuid != Thicket.user_id():
+				people[uuid] = {"uuid": uuid, "username": str(m.get("username", "")), "displayname": str(m.get("displayname", "")),
+					"playing": m.get("profile", {}).get("playing") if m.get("profile") is Dictionary else null}
+	_show_lists()
+	_show_banner()
+
+## A sound and a mark for a group with posts that weren't there before.
+func _new_posts(group:String, list:Array) -> void:
+	var before = posts.get(group)
+	posts[group] = list
+	if before != null and open_ != {"kind": "group", "id": group}:
+		var had = before.map(func(p): return str(p.uuid))
+		if list.any(func(p): return !(str(p.uuid) in had) and str(p.get("user_uuid", "")) != Thicket.user_id()):
+			for c in %GroupRows.get_children():
+				if c.id == group:
+					c.new_message()
+	_show_chat()
+
+#### The lists at the left
+
+static func name_of(p:Dictionary) -> String:
+	return str(p.displayname) if str(p.get("displayname", "")) != "" else str(p.get("username", ""))
+
+## "Playing X", if their privacy shows it.
+static func activity_of(playing) -> String:
+	var now = playing.get("now", []) if playing is Dictionary else []
+	return "Playing %s" % str(now[0].get("name", now[0].get("app", ""))) if now is Array and !now.is_empty() else ""
+
+func _show_me() -> void:
+	var me = $Chat/VBoxContainer/User_info
+	var shown = str(Service.profile.get("displayname", ""))
+	me.show_info("me", "", shown if shown != "" else Thicket.username() if Thicket.logged_in() else "Nobody", "Account: " + Thicket.username() if Thicket.logged_in() else "Not logged in")
+	me.get_node("Contact").show_user(Thicket.user_id())
+
+## Whether text has what's typed in the search ("" is in everything, which GDScript's "in" denies).
+func _matches(text:String) -> bool:
+	return _typed == "" or _typed.to_lower() in text.to_lower()
+
+func _show_lists() -> void:
+	_show_me()
+	for rows in [%PeopleRows, %GroupRows]:
+		for c in rows.get_children():
+			rows.remove_child(c)
+			c.queue_free()
+	var list = people.values().filter(func(p): return _matches(name_of(p)) or _matches(p.username))
+	list.sort_custom(func(a, b): return name_of(a).naturalnocasecmp_to(name_of(b)) < 0)
+	for p in list:
+		var doing = activity_of(p.playing)
+		_row(%PeopleRows, "person", p.uuid, name_of(p), doing if doing != "" else p.username, true)
+	for u in found:
+		if !people.has(str(u.uuid)):
+			_row(%PeopleRows, "person", str(u.uuid), name_of(u), "Not in your groups", true)
+	for i in invites:
+		_row(%GroupRows, "invite", str(i.get("group_uuid", i.get("uuid", ""))), str(i.get("groupname", "")), "You're invited", false)
+	for g in groups.values():
+		if _matches(str(g.groupname)):
+			_row(%GroupRows, "group", str(g.uuid), str(g.groupname), "Yours" if str(g.get("owner_id", "")) == Thicket.user_id() else "", false)
+
+func _row(into:Control, kind:String, id:String, title:String, below:String, is_person:bool) -> void:
+	var row = Person.instantiate()
+	into.add_child(row)
+	row.show_info(kind, id, title, below)
+	if is_person:
+		row.get_node("Contact").show_user(id)
 	else:
-		$iterate_connections.stop()
-	
-func _on_Social_done():
-	#set_view(OpenSeed.username)
-	OpenSeed.openSeedRequest("history",[OpenSeed.username,"all","10"])
-	#OpenSeed.openSeedRequest("getProfile",[OpenSeed.username])
-	pass
-	
-func set_view(account):
-	print("setting view for "+account)
-	$Main/Recent/TextInfo/Name.text = ""
-	$Main/Recent/TextInfo/TagLine.text = ""
-	$Main/Recent/Contact.pImage = ""
-	$Main/Recent/Contact.title = ""
-	$Main/Recent/Contact.title = account
-	$Main/Recent/Contact.block = imageFile
-	$Main/Recent/Contact.texblock = profileTexture
-	
-	if account == OpenSeed.username:
-		$Main/Recent/TextInfo/Name.text = OpenSeed.profile_name
-		$Main/Recent/TextInfo/TagLine.text = OpenSeed.profile_about
-		$Main/Recent/Contact.pImage = OpenSeed.profile_image
-		$Main/HBoxContainer/ChatLog.hide()
-		$Main/HBoxContainer/UserSettings.show()
-	else:
-		$Main/HBoxContainer/ChatLog.show()
-		$Main/HBoxContainer/UserSettings.hide()
-		OpenSeed.openSeedRequest("getProfile",[account])
-		currentuser = account
-		$Main/HBoxContainer/ChatLog.currentuser = account
-		
-		
-		$Main/Recent/Contact.pImage = ""
-		
-	$Main/Recent/Contact.emit_signal("refresh")
-	OpenSeed.openSeedRequest("history",[account,"all","10"])
-	chatbox.emit_signal("change_user",account)
-	
-func _on_Social_view(account):
-	$AnimationPlayer.play("Load")
-	set_view(account)
-	emit_signal('changeview',account)
-	
-func _Show_connect_opts(account):
-	OpenSeed.emit_signal("interface","request",account)
-	
-func _on_status_update_timeout():
-	OpenSeed.openSeedRequest("updateStatus",['{"chat":"Online"}'])
+		row.group_picture()
+	row.view.connect(view)
 
-func on_profile_return(profile):
-	if profile[0] == currentuser:
-		if profile[1].has("openseed"):
-			$Main/Recent/TextInfo/Name.text = profile[1]["openseed"]["name"]
-			if profile[1]["imports"].has("profile"):
-				if str(profile[1]["imports"]["profile"]) != "Not found":
-					if profile[1]["imports"]["profile"].has("about"):
-						$Main/Recent/TextInfo/TagLine.text = profile[1]["imports"]["profile"]["about"]
+func _on_search_text_changed(text:String) -> void:
+	_typed = text.strip_edges()
+	found = []
+	_show_lists()
+
+## Enter looks for them on Thicket too.
+func _on_search_text_submitted(_text:String) -> void:
+	if _typed != "" and Thicket.logged_in():
+		Service.search_users(_typed)
+
+#### The middle
+
+func view(kind:String, id:String) -> void:
+	var same = open_ == {"kind": kind, "id": id}
+	open_ = {"kind": kind, "id": id}
+	if !same:
+		$AnimationPlayer.play("Load")
+	_show_banner()
+	_show_chat()
+	_show_history({})
+	if Service.connection.state == "connected" and Thicket.logged_in() and kind in ["me", "person"]:
+		Service.request_profile_view(id)
+
+func _person(id:String) -> Dictionary:
+	if people.has(id):
+		return people[id]
+	for u in found:
+		if str(u.uuid) == id:
+			return {"uuid": id, "username": str(u.username), "displayname": str(u.get("displayname", "")), "playing": null}
+	return {"uuid": id, "username": "", "displayname": "", "playing": null}
+
+func _show_banner() -> void:
+	var title = ""
+	var line = ""
+	var count = people.size()
+	var what = "Connections"
+	var picture = $Main/Recent/Contact
+	match open_.kind:
+		"me":
+			title = $Chat/VBoxContainer/User_info.title
+			line = str(Service.profile.get("about", ""))
+			picture.show_user(Thicket.user_id())
+		"person":
+			var p = _person(open_.id)
+			title = name_of(p)
+			line = activity_of(p.playing) if activity_of(p.playing) != "" else p.username
+			count = members.values().filter(func(list): return list.any(func(m): return str(m.get("user_uuid", "")) == open_.id)).size()
+			what = "Shared Groups"
+			picture.show_user(open_.id)
+		"group":
+			title = str(groups.get(open_.id, {}).get("groupname", ""))
+			count = members.get(open_.id, []).size()
+			what = "Members"
+			picture.show_user("")
+		"invite":
+			title = str(_invite(open_.id).get("groupname", ""))
+			line = "You're invited to this group."
+			picture.show_user("")
+	$Main/Recent/TextInfo/Name.text = title
+	$Main/Recent/TextInfo/TagLine.text = line
+	$Main/Recent/HBoxContainer/total.show_number(count, what)
+	$Main/Recent/HBoxContainer/total.visible = open_.kind != "invite"
+
+func _invite(id:String) -> Dictionary:
+	for i in invites:
+		if str(i.get("group_uuid", i.get("uuid", ""))) == id:
+			return i
+	return {}
+
+func _show_chat() -> void:
+	match open_.kind:
+		"me":
+			chat.show_messages("News", news.map(func(n): return {"name": str(n.get("company_name", "")), "at": int(n.get("posted_at", 0)), "user": "",
+				"title": str(n.get("title", "")), "text": str(n.get("body", ""))}), "No news yet.", false)
+		"person":
+			var theirs = []
+			for g in posts:
+				for p in posts[g]:
+					if str(p.get("user_uuid", "")) == open_.id:
+						theirs.append(p)
+			theirs.sort_custom(func(a, b): return int(a.posted_at) > int(b.posted_at))
+			chat.show_messages("Posts", theirs.map(_message), "No posts in the groups you share.", false)
+		"group":
+			chat.show_messages("Chat", posts.get(open_.id, []).map(_message), "No posts yet.", "post" in groups.get(open_.id, {}).get("my_rights", []))
+		"invite":
+			chat.show_question("Join %s?" % str(_invite(open_.id).get("groupname", "this group")))
+
+func _message(p:Dictionary) -> Dictionary:
+	var title = str(p.get("title", ""))
+	if str(p.get("type", "")) == "recommend":
+		var app = p.get("app_name")
+		title = "Recommends %s" % (str(app) if app is String and app != "" else str(p.get("app", "")))
+	return {"name": name_of(p), "at": int(p.get("posted_at", 0)), "user": str(p.get("user_uuid", "")), "title": title, "text": str(p.get("body", ""))}
+
+func _on_send(text:String) -> void:
+	if open_.kind == "group":
+		Service.group_post(open_.id, "", text)
+
+func _on_answered(yes:bool) -> void:
+	var i = _invite(open_.id)
+	if i.is_empty():
+		return
+	if yes:
+		Service.group_accept(i)
+	else:
+		Service.group_decline(i)
+		invites.erase(i)
+		_show_lists()
+		view("me", "")
+
+func _show_history(p:Dictionary) -> void:
+	var history = $Main/HBoxContainer/History
+	if open_.kind in ["group", "invite"]:
+		history.show_games([], "")
+		return
+	var mine = open_.kind == "me"
+	if p.is_empty():
+		history.show_games([], "" if Thicket.logged_in() else "Log in to see what you've played.")
+	elif str(p.get("uuid", "")) == (Thicket.user_id() if mine else open_.id):
+		if p.get("playing") is Dictionary:
+			history.show_games(p.playing.get("recent", []), "No games played yet.")
 		else:
-			$Main/Recent/TextInfo/Name.text = currentuser
+			history.show_games([], "They keep what they play to themselves.")

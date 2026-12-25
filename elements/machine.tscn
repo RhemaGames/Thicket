@@ -105,6 +105,12 @@ unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
+[node name="Desktop" type="Button" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "This is my own computer, not an arcade"
+
 [node name="Close" type="Button" parent="Panel/Box"]
 layout_mode = 2
 text = "Close"
@@ -117,4 +123,5 @@ text = "Close"
 [connection signal="pressed" from="Panel/Box/InfoBox/Turns/inverted" to="." method="_turn" binds= ["inverted"]]
 [connection signal="pressed" from="Panel/Box/InfoBox/StartOver" to="." method="_on_start_over_pressed"]
 [connection signal="pressed" from="Panel/Box/InfoBox/Confirm" to="." method="_retire"]
+[connection signal="pressed" from="Panel/Box/Desktop" to="." method="_on_desktop_pressed"]
 [connection signal="pressed" from="Panel/Box/Close" to="." method="hide_panel"]

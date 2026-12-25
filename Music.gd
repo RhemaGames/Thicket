@@ -1,470 +1,235 @@
 extends Control
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
-var playing = false
-var file = File.new()
-var imgfile = File.new()
+## The Music page (412): the player and its views, for the music in this computer's own folder (G5). Playlists, favourites
+## and what was played stay on this computer (G6). Backend/music_library.gd reads the files.
 
-# Called when the node enters the scene tree for the first time.
-var stopImage = preload("res://Img/media-playback-stop-symbolic.svg")
-var startImage = preload("res://Img/media-playback-start-symbolic.svg")
-# warning-ignore:unused_class_variable
-var songlisting = preload("res://elements/songListing.tscn")
-var gbutton = preload("res://elements/GenreButton.tscn")
+const Library = preload("res://Backend/music_library.gd")
+const VIEWS = ["AllMusic", "AllArtists", "ArtistView", "OptionView", "libraryView", "Search", "PlayLists"]
 
-var noimage = preload("res://Img/folder-music-symbolic.svg")
-# warning-ignore:unused_class_variable
-var queue = ""
-var OpenSeed 
-var Thicket
-var MusicBar1
-var playlist = []
-var play_list_num = 0
+## The folder was read, or the song that plays has changed.
+signal library_changed()
+signal song_changed(song:Dictionary)
 
+var songs:Array = []          # every song, newest first
+var by_path := {}
+var playlist:Array = []       # what plays, in order
+var at := -1                  # which of playlist
+var playing := false
+var _paused_at := 0.0
+var _folder := ""
+var _thread:Thread = null
+var _stop := {}
+var _again := false
+var _art := {}                # path -> Texture2D or null, once looked for
+var _art_wanted := {}         # path -> the callables waiting
+var _art_tasks := {}          # path -> its task; each must be waited for, or Godot corrupts its memory at exit
 
-# warning-ignore:unused_signal
-#signal play(filename,artist,song,image)
-signal play(num)
-# warning-ignore:unused_signal
-signal play_now(num)
-signal clear_highlight(track)
+@onready var bar = get_node("/root/MainWindow/Navi/MusicBar")
 
-signal download()
-signal download_complete()
+func _ready() -> void:
+	bar.play_pressed.connect(_on_play_pressed)
+	bar.next_track.connect(_on_next)
+	bar.previous_track.connect(_on_previous)
+	Thicket.settings_changed.connect(func(): if Thicket.music_folder() != _folder: rescan())
+	Thicket.list_changed.connect(_on_list_changed)
+	rescan()
+	open_part("")
 
-# warning-ignore:unused_signal
-signal show(area)
+func _exit_tree() -> void:
+	_stop.on = true
+	if _thread != null:
+		_thread.wait_to_finish()
+		_thread = null
+	for path in _art_tasks:
+		WorkerThreadPool.wait_for_task_completion(_art_tasks[path])
+	_art_tasks.clear()
 
-func _ready():
-	OpenSeed = get_node("/root/OpenSeed")
-	Thicket = get_node("/root/Thicket")
-	MusicBar1 = get_tree().get_root().get_node("MainWindow/Navi/MusicBar")
-	MusicBar1.connect("play_pressed", Callable(self, "_on_play_pressed")) 
-	MusicBar1.connect("next_track", Callable(self, "_on_nexttrack_pressed"))
-	MusicBar1.connect("previous_track", Callable(self, "_on_lasttrack_pressed"))
-	pass # Replace with function body.
+#### The folder
 
-# warning-ignore:unused_argument
-func _process(delta):
-	if playing: 
-		MusicBar1.emit_signal("playposition",$AudioStreamPlayer.get_playback_position())
-	
-	if len(playlist) > 0:
-		MusicBar1.emit_signal("playlist_loaded",true)
+func rescan() -> void:
+	_folder = Thicket.music_folder()
+	if _thread != null:
+		_again = true
+		_stop.on = true
+		return
+	_stop = {}
+	_thread = Thread.new()
+	var folder = _folder
+	var stop = _stop
+	_thread.start(func():
+		var found = Library.scan(folder, stop)
+		_scanned.call_deferred(found))
 
-func _on_play_pressed(is_playing):
-	if playlist:
-		if is_playing == true:
-			music_play()
-			playing = true
-		else: 
-			$AudioStreamPlayer.stop()
-			playing = false
-		MusicBar1.emit_signal("playing",playing)
+func _scanned(found:Array) -> void:
+	if _thread == null:
+		return
+	_thread.wait_to_finish()
+	_thread = null
+	if _again:
+		_again = false
+		rescan()
+		return
+	songs = found
+	by_path = {}
+	for s in songs:
+		by_path[s.path] = s
+	library_changed.emit()
+	open_part(_part)
 
-func music_play():
-	var Oggy = AudioStreamOggVorbis.new()
-	MusicBar1.emit_signal("trackartist",playlist[play_list_num][1])
-	MusicBar1.emit_signal("tracktitle",playlist[play_list_num][2])
-	MusicBar1.emit_signal("trackart",get_image(playlist[play_list_num][3]))
-	
-	emit_signal("clear_highlight",playlist[play_list_num][0])
-	var song = "user://cache/Music/"+playlist[play_list_num][0]
-	if !$AllMusic.visible:
-		$OptionView/MusicInfo.emit_signal("postview",playlist[play_list_num][4],playlist[play_list_num][1],playlist[play_list_num][3])
-	if file.file_exists(song):
-		
-		file.open(song, File.READ)
-		var songlength = file.get_length()
-		Oggy.set_data(file.get_buffer(songlength))
-		#queue = Oggy.instance()
-		$AudioStreamPlayer.set_stream(Oggy)
-		file.close()
-		var minutes = 0
-		var seconds = 0
-		if str($AudioStreamPlayer.get_stream().get_length() / 60).find(".") != -1:
-			minutes = str($AudioStreamPlayer.get_stream().get_length() / 60).split(".")[0]
-			seconds = (int(str($AudioStreamPlayer.get_stream().get_length() / 60).split(".")[1]) * 0.1) * 60
-		else:
-			minutes = str($AudioStreamPlayer.get_stream().get_length() / 60)
-			seconds = 0
-		var seconds_string = ""
-		if seconds < 10:
-			seconds_string = "0"+str(seconds)
-		else:
-			seconds_string = str(seconds)[0]+str(seconds)[1]
-		MusicBar1.emit_signal("songlength",	$AudioStreamPlayer.get_stream().get_length())
-		MusicBar1.emit_signal("timeleft",minutes+":"+seconds_string)
-		$AudioStreamPlayer.play()
-		OpenSeed.set_history("playing",[playlist[play_list_num][2],playlist[play_list_num][1]])
-		get_window().set_title("Thicket - Playing: "+playlist[play_list_num][2]+" -by- "+playlist[play_list_num][1])
-	else:
-		emit_signal("download")
-		$AudioStreamPlayer.stop()
-		get_song("http://142.93.27.131","8080",playlist[play_list_num][0],play_list_num)
-	pass
-	
-func _on_Music_play(tracknum):
-	emit_signal("clear_highlight",playlist[tracknum][0])
-	play_list_num = tracknum
+func scanning() -> bool:
+	return _thread != null
 
-func _on_AudioStreamPlayer_finished():
-	Thicket.playlist_save("recent",playlist[play_list_num][0])
-	if len(playlist) -1 > play_list_num and playing == true:
-		play_list_num += 1
-		music_play()
-	else:
-		MusicBar1.emit_signal("playing",false)
-	
-# warning-ignore:unused_argument
-# warning-ignore:unused_argument
-# warning-ignore:unused_argument
-func _on_HTTPRequest_request_completed(result, response_code, headers, body):
-	if response_code == 200:
-		emit_signal("download_complete")
-		print("download complete song")
-		var num = 0
-		for song in playlist:
-			var newfile =$HTTPRequest.get_download_file().split("user://cache/Music/")[1]
-			if song[0] == newfile:
-				play_list_num = num
-				music_play()
-				break
-			num +=1
-	
-# warning-ignore:unused_argument
-func get_song(url,port,thefile,tracknum):
-		$HTTPRequest.set_download_file("user://cache/Music/"+thefile)
-		var headers = [
-			"User-Agent: Pirulo/1.0 (Godot)",
-			"Accept: */*"
-		]
-		$HTTPRequest.request(str(url)+":"+str(port)+"/ipfs/"+str(thefile),headers,false,HTTPClient.METHOD_GET)
+## The songs of paths that are still there, in that order.
+func songs_of(paths:Array) -> Array:
+	return paths.filter(func(p): return by_path.has(p)).map(func(p): return by_path[p])
 
-func _on_list_sort_children():
-	$OptionView/listView.queue_sort()
-	$OptionView.queue_sort()
-	pass # Replace with function body.
+## Calls then(texture) with a song's picture, null without one. It's read on a thread, once.
+func art_of(path:String, then:Callable) -> void:
+	if _art.has(path):
+		then.call(_art[path])
+		return
+	if _art_wanted.has(path):
+		_art_wanted[path].append(then)
+		return
+	_art_wanted[path] = [then]
+	_art_tasks[path] = WorkerThreadPool.add_task(func(): _art_read.call_deferred(path, Library.art(path)))
 
-func _on_Music_resized(): 
-	$Timer.start()
-	pass # Replace with function body.
+func _art_read(path:String, img:Image) -> void:
+	if _art_tasks.has(path):
+		WorkerThreadPool.wait_for_task_completion(_art_tasks[path])
+		_art_tasks.erase(path)
+	_art[path] = ImageTexture.create_from_image(img) if img != null else null
+	for then in _art_wanted.get(path, []):
+		if then.is_valid():
+			then.call(_art[path])
+	_art_wanted.erase(path)
 
-func _on_Timer_timeout():
-	#var _window_size = get_size()
-	#$OptionView.set_split_offset(window_size.x / 4)
-	$Timer.stop()
+#### Views
 
-func get_image(songImage):
-	var Imagetex = ImageTexture.new()
-	var Imagedata = Image.new()
-	if imgfile.file_exists("user://cache/Img/"+songImage):
-		imgfile.open("user://cache/Img/"+songImage, File.READ)
-		var imagesize = imgfile.get_length()
-		var err = Imagedata.load_jpg_from_buffer(imgfile.get_buffer(imagesize))
-		if err:
-			err = Imagedata.load_png_from_buffer(imgfile.get_buffer(imagesize))
-			if err:
-				Imagetex = noimage
-			else:
-				Imagetex.create_from_image(Imagedata) #,0
-				imgfile.close()
-		else:
-			Imagetex.create_from_image(Imagedata) #,0
-			imgfile.close()
-	else:
-		Imagetex = noimage
-			
-		
-		
-	return Imagetex
+var _part := ""
 
-
-func get_curated_music(_type):
-	#var list = OpenSeed.get_from_socket('{"act":"music_json","appID":"'+str(OpenSeed.appId)+'","devID":"'+str(OpenSeed.devId)+'","curator":"'+type+'"}')
-	var list = Thicket.tracks
-	return list
-
-func get_music(type):
-	var list = []
-	match(type):
-		"all":
-			list = Thicket.tracks
-		"favorites":
-			list = "favorites"
-		"liked":
-			list = OpenSeed.get_from_socket('{"act":"music_json","appPub":"'+str(OpenSeed.appId)+'","devPub":"'+str(OpenSeed.devId)+'","curator":"'+OpenSeed.steem+'"}')
+func open_part(which:String) -> void:
+	_part = which
+	match which:
+		"Recent":
+			_show("OptionView")
+			$OptionView.show_songs(songs_of(Thicket.list("recent_songs")), "Songs you play show here.")
+		"Favorites":
+			_show("OptionView")
+			$OptionView.show_songs(songs_of(Thicket.list("favourite_songs")), "No favorites yet: choose a song and press Favorite.")
+		"Play Lists":
+			_show("PlayLists")
+			$PlayLists.refresh()
+		"Library":
+			_show("libraryView")
+			$libraryView.refresh()
+		"Search":
+			_show("Search")
+			$Search.open()
 		_:
-			for t in Thicket.tracks:
-				if t and t["author"] == type:
-					list.append(t)
-			
+			_show("AllMusic")
+			$AllMusic.refresh()
 
-	return list
-	
-# Menu Buttons
+func _show(view:String) -> void:
+	for v in VIEWS:
+		get_node(v).visible = v == view
 
-func _on_allMusic_pressed():
-	$title.text = "Music Deck"	
-	$OptionView.hide()
-	$ArtistView.hide()
-	$AllArtists.hide()
-	$libraryView.hide()
-	$Search.hide()
-	$AllMusic.show()
-	if !playing:
-		play_list_num = 0
-	
-func _on_all_pressed():
-	$title.text = "All Music"
-	var content = []
-	for t in Thicket.tracks:
-		if t:
-			content.append(t)
-	playlist = $libraryView.create_list(content)
-	$AllMusic.hide()
-	$AllArtists.hide()
-	$OptionView.hide()
-	$libraryView.show()
-	$Search.hide()
-	if !playing:
-		play_list_num = 0
-	pass # Replace with function body.
+func show_artists() -> void:
+	_show("AllArtists")
+	$AllArtists.refresh()
 
-func load_playlist(list_name):
-	if !playing:
-		play_list_num = 0
-	$title.text = list_name
-# warning-ignore:shadowed_variable
-	var file = File.new()
-	if file.file_exists("user://playlists/"+list_name+".dat"):
-		file.open("user://playlists/"+list_name+".dat", File.READ)
-		var redict = []
-		var content = file.get_as_text().split(", \n")
-		for t in content:
-			if len(t) > 10:
-				var test_json_conv = JSON.new()
-				test_json_conv.parse(t))
-				redict.append(test_json_conv.get_data()
-		file.close()
-		playlist = $OptionView.create_list(redict)
-		$Search.hide()
-		$AllArtists.hide()
-		$AllMusic.hide()
-		$OptionView.show()
+func show_artist(artist:String) -> void:
+	_show("ArtistView")
+	var theirs = songs.filter(func(s): return s.artist == artist)
+	$ArtistView/Banner.show_artist(artist, theirs.size())
+	if !theirs.is_empty():
+		art_of(theirs[0].path, $ArtistView/Banner.set_picture)
+	$ArtistView/doublePaneView.show_songs(theirs)
 
-func _on_likes_pressed():
-	if !playing:
-		play_list_num = 0
-	$title.text = "Liked"
-# warning-ignore:shadowed_variable
-	var file = File.new()
-	if file.file_exists("user://database/liked.dat"):
-		file.open("user://database/liked.dat", File.READ)
-		var redict = []
-		var content = file.get_as_text().split(", \n")
-		for t in content:
-			if len(t) > 10:
-				var test_json_conv = JSON.new()
-				test_json_conv.parse(t))
-				redict.append(test_json_conv.get_data()
-		file.close()
-		playlist = $OptionView.create_list(redict)
-		$Search.hide()
-		$AllArtists.hide()
-		$AllMusic.hide()
-		$OptionView.show()
+func _on_list_changed(list_name:String) -> void:
+	if (list_name == "favourite_songs" and _part == "Favorites") or (list_name == "recent_songs" and _part == "Recent"):
+		if is_visible_in_tree():
+			open_part(_part)
 
-func _on_favorites_pressed():
-	if !playing:
-		play_list_num = 0
-	$title.text = "Favorites"
-# warning-ignore:shadowed_variable
-	var file = File.new()
-	if file.file_exists("user://database/favorite.dat"):
-		file.open("user://database/favorite.dat", File.READ)
-		var redict = []
-		var content = file.get_as_text().split(", \n")
-		for t in content:
-			if len(t) > 10:
-				var test_json_conv = JSON.new()
-				test_json_conv.parse(t))
-				redict.append(test_json_conv.get_data()
-		file.close()
-		playlist = $OptionView.create_list(redict)
-		$AllMusic.hide()
-		$AllArtists.hide()
-		$Search.hide()
-		$OptionView.show()
-	
-func _on_helpiecake_pressed():
-	if !playing:
-		play_list_num = 0
-	$title.text = "Helpie Cake"	
-	var songlist = get_curated_music("helpiecake")
-	$AllMusic.hide()
-	$ArtistView.hide()
-	$AllArtists.hide()
-	$Search.hide()
-	$OptionView.show()
-	$libraryView.hide()
-	$OptionView/MusicInfo.emit_signal("postview","would-you-like-to-have-some-cake","helpie","https://steemitimages.com/0x0/https://files.steempeak.com/file/steempeak/paintingangels/nRR4QXAt-helpiecakegirl2.jpg")
-	#https://steempeak.com/helpie/@helpie/would-you-like-to-have-some-cake
-	playlist = $OptionView.create_list(str(songlist).split("}, "))
+## The "+" of a song: which playlist does it go on?
+func add_to_playlist(song:Dictionary) -> void:
+	$PlaylistAdd.open(song)
 
-func _on_curie_pressed():
-	if !playing:
-		play_list_num = 0
-	$title.text = "C-Squared"	
-	var songlist = get_curated_music("c-squared")
-	$AllMusic.hide()
-	$ArtistView.hide()
-	$AllArtists.hide()
-	$Search.hide()
-	$OptionView.show()
-	$libraryView.hide()
-	$OptionView/MusicInfo.emit_signal("postview","witness-and-community-update-for-c-squared-january-23-2019","c-cubed","https://steemitimages.com/0x0/https://i.postimg.cc/25MsJ1dS/image.png")
-	playlist = $OptionView.create_list(str(songlist).split("}, "))
+#### The player
 
+func current() -> Dictionary:
+	return playlist[at] if at >= 0 and at < playlist.size() else {}
 
-# Search functions
-
-func _on_SearchButton_pressed():
-	if $Search.visible:
-		$Search.emit_signal("clear_search")
-	else:
-		$Search.show()
-		$AllArtists.hide()
-		$OptionView.hide()
-		$libraryView.hide()
-		$ArtistView.hide()
-		$AllMusic.hide()
-	
-
-func _on_artist_search(artist):
-	$AllMusic.hide()
-	$Search/search.text = artist
-	$Search.show()
-	$AllArtists.hide()
-	$OptionView.hide()
-	$libraryView.hide()
-	$ArtistView.hide()
-	$AllArtists.hide()
-	$Search.emit_signal("go",artist)
-	
-func _on_lasttrack_pressed():
-	if play_list_num > 0:
-		$AudioStreamPlayer.stop()
-		play_list_num -=1
-		playing = true
-		music_play()
-
-func _on_nexttrack_pressed():
-	if play_list_num+1 <= len(playlist) -1:
-		$AudioStreamPlayer.stop()
-		play_list_num +=1
-		playing = true
-		music_play()
-
-func _on_Search_update_playlist(list):
-	play_list_num = 0
+## Plays the num-th of list, and then the rest of it.
+func play_from(list:Array, num:int) -> void:
 	playlist = list
-	
-func get_all_music():
-# warning-ignore:unused_variable
-	var dir = DirAccess.new()
-	
-func _on_play_now(track):
+	at = num
+	_start()
+
+func _start(tries := 0) -> void:
+	var s = current()
+	if s.is_empty() or tries > 20:
+		_ended()
+		return
+	var stream = Library.stream(s.path)
+	if stream == null:  # gone, or not what its name says: the next one
+		at += 1
+		_start(tries + 1)
+		return
+	$AudioStreamPlayer.stream = stream
+	$AudioStreamPlayer.play()
+	_paused_at = 0.0
+	playing = true
+	bar.show_track(s.title, s.artist, null, stream.get_length())
+	bar.set_playing(true)
+	var path = s.path
+	art_of(path, func(art): if art != null and str(current().get("path", "")) == path: bar.show_track(s.title, s.artist, art, stream.get_length()))
+	get_window().title = "Thicket - Playing: %s -by- %s" % [s.title, s.artist]
+	song_changed.emit(s)
+	Thicket.used("recent_songs", s.path)
+
+func _ended() -> void:
+	playing = false
+	_paused_at = 0.0
 	$AudioStreamPlayer.stop()
-	play_list_num = track
-	playing = true
-	music_play()
-	MusicBar1.emit_signal("playing",playing)
-	
-func new_artist_search(artist):
-	var redict = []
-	var songlist = get_music(artist)
-	
-	$ArtistView/Banner.emit_signal("retrieve",artist)
-	for t in songlist:
-		redict.append(t)
-	playlist = $ArtistView/doublePaneView.create_list(redict)
-	$ArtistView.show()
-	$AllArtists.hide()
-	$AllMusic.hide()
-	$libraryView.hide()
-	$Search.hide()
-	
-func _on_g_pressed(list):
+	bar.set_playing(false)
+	get_window().title = "Thicket"
+
+func pause() -> void:
+	if playing:
+		_paused_at = $AudioStreamPlayer.get_playback_position()
+		$AudioStreamPlayer.stop()
+		playing = false
+		bar.set_playing(false)
+
+func _on_play_pressed(on:bool) -> void:
+	if !on:
+		pause()
+	elif current().is_empty():
+		if !songs.is_empty():
+			play_from(songs, 0)
+	elif $AudioStreamPlayer.stream != null:
+		$AudioStreamPlayer.play(_paused_at)
+		playing = true
+		bar.set_playing(true)
+
+func _on_next() -> void:
+	if at + 1 < playlist.size():
+		at += 1
+		_start()
+
+func _on_previous() -> void:
+	if at > 0:
+		at -= 1
+		_start()
+
+func _on_AudioStreamPlayer_finished() -> void:
 	if !playing:
-		play_list_num = 0
-	
-	$title.text = list
-	var content = []
-	for t in Thicket.tracks:
-		if t and t["genre"] == list:
-			content.append(t)
-	#var content = OpenSeed.get_from_socket('{"act":"genre_json","appID":"'+str(OpenSeed.appId)+'","devID":"'+str(OpenSeed.devId)+'","genre":"'+list+'"}')
-	playlist = $OptionView.create_list(content)
-	$AllMusic.hide()
-	$AllArtists.hide()
-	$OptionView.show()
-	$libraryView.hide()
-	$Search.hide()
+		return
+	if at + 1 < playlist.size():
+		_on_next()
+	else:
+		_ended()
 
-func _on_recent_pressed():
-	if !playing:
-		play_list_num = 0
-	
-	$title.text = "recent"
-# warning-ignore:shadowed_variable
-	var file = File.new()
-	file.open("user://database/recent.dat", File.READ)
-	var redict = []
-	var content = file.get_as_text().split(", \n")
-	for t in content:
-		if len(t) > 10:
-			var test_json_conv = JSON.new()
-			test_json_conv.parse(t))
-			redict.append(test_json_conv.get_data()
-	file.close()
-	playlist = $OptionView.create_list(redict)
-	$AllMusic.hide()
-	$AllArtists.hide()
-	$OptionView.show()
-	$libraryView.hide()
-	$Search.hide()
-
-func play_track(track):
-	playlist = []
-	playlist.append(track)
-	play_list_num = 0
-	playing = true
-	MusicBar1.emit_signal("playing",playing)
-	music_play()
-
-func _on_Music_download():
-	MusicBar1.emit_signal("wait","show")
-
-
-func _on_Music_download_complete():
-	MusicBar1.emit_signal("wait","hide")
-
-func _on_Music_visibility_changed():
-	if visible:
-		get_all_music()
-		#genre_load()
-		$title.text = "Music Deck"	
-		
-func _on_Music_show(area):
-	match(area):
-		"md":
-			_on_allMusic_pressed()
-		"recent":
-			_on_recent_pressed()
-		"library":
-			_on_all_pressed()
-		"search":
-			_on_SearchButton_pressed()
-	pass # Replace with function body.
+func _process(_delta:float) -> void:
+	if playing:
+		bar.show_position($AudioStreamPlayer.get_playback_position())

@@ -2,7 +2,7 @@
 
 [ext_resource type="StyleBox" path="res://blankslate.tres" id="1"]
 [ext_resource type="Script" uid="uid://x4n025j7ram4" path="res://navListButton.gd" id="2"]
-[ext_resource type="FontFile" path="res://Fonts/new_dynamicfont.tres" id="3"]
+[ext_resource type="FontVariation" path="res://Fonts/new_dynamicfont.tres" id="3"]
 
 [node name="navListButton" type="Panel"]
 offset_right = 189.0
@@ -19,5 +19,6 @@ offset_top = 6.0
 offset_right = -5.0
 offset_bottom = -4.0
 theme_override_fonts/font = ExtResource("3")
-valign = 1
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
 uppercase = true

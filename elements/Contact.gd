@@ -1,51 +1,31 @@
 extends TextureRect
-var fallback = preload("res://Img/avatar-default-symbolic.svg")
+## Someone's picture: their profile's logo, or the plain head until it's here (or without one).
 
-var title = ""
-var pImage = ""
-var imgfile = File.new()
-var block = Image.new()
-var texblock = ""
-var the_img
-var highlight = false
-#var loadAnimDone = false
-var OpenSeed
-var Thicket	
+const FALLBACK = preload("res://Img/avatar-default-symbolic.svg")
 
-# warning-ignore:unused_signal
-signal refresh()
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	OpenSeed = get_node("/root/OpenSeed")
-	Thicket = get_node("/root/Thicket")
-	OpenSeed.openSeedRequest("get_image",[pImage,"low"])
-	OpenSeed.connect("imagestored", Callable(self, "_on_Contact_refresh"))
+var user := ""
+var _sha := ""
 
-func set_box(image):
-	var imagehash = "No_Image_found"
-	if imagehash != "No_Image_found":
-		var fromStore = OpenSeed.get_from_image_store(imagehash)
-		if !fromStore:
-			the_img = OpenSeed.set_image(imagehash)
-			#the_img = fallback
-		else:
-			the_img = fromStore
-			
-		if the_img:
-			self.set_texture(the_img)
-		else:
-			self.set_texture(fallback)
+func _ready() -> void:
+	Service.from_peer.connect(_on_from_peer)
 
-func _on_Contact_refresh(data):
-	if data[1] != "No_Image_found" and data[0] == pImage:
-	#var texbox = TextureRect.new()
-		var fromStore = OpenSeed.get_from_image_store(data[1])
-		if !fromStore:
-			the_img = fallback
-		else:
-			the_img = fromStore
-			
-	if the_img:
-		self.set_texture(the_img)
-	else:
-		self.set_texture(fallback)
+func show_user(uuid:String) -> void:
+	if uuid == user and uuid != "":
+		return
+	user = uuid
+	_sha = ""
+	texture = FALLBACK
+	if user != "" and Service.connection.state == "connected":
+		Service.request_images("user", user)
+
+func _on_from_peer(_id, type, data) -> void:
+	if user == "":
+		return
+	if type == "images" and data.kind == "user" and data.owner == user:
+		if data.get("logo") is Dictionary:
+			_sha = str(data.logo.get("sha256", ""))
+			Service.load_image(data.logo)
+	elif type == "image" and _sha != "" and str(data.sha256) == _sha:
+		texture = data.texture
+	elif type == "image_saved" and data.kind == "user" and data.owner == user:
+		Service.request_images("user", user)

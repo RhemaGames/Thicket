@@ -1,9 +1,10 @@
 [gd_scene load_steps=13 format=3 uid="uid://epof1y4vpkaq"]
 
 [ext_resource type="Script" uid="uid://crxkgf7ad2n6g" path="res://Games.gd" id="1"]
+[ext_resource type="PackedScene" path="res://elements/GameInfo.tscn" id="20"]
 [ext_resource type="StyleBox" path="res://menu.tres" id="3"]
 [ext_resource type="Texture2D" uid="uid://cyp8dtdypiniw" path="res://Img/Games.png" id="4"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="5"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="5"]
 [ext_resource type="PackedScene" uid="uid://msshpaxtc7ge" path="res://elements/GameMedium.tscn" id="6"]
 [ext_resource type="Texture2D" uid="uid://dox5c6m48d3q3" path="res://Img/folder-recent-symbolic.svg" id="7"]
 [ext_resource type="Texture2D" uid="uid://bmuafa3o6bvwr" path="res://Img/user-bookmarks-symbolic.svg" id="8"]
@@ -23,9 +24,6 @@ anti_aliasing_size = 3.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Panel" type="Panel" parent="."]
 visible = false
@@ -33,10 +31,6 @@ self_modulate = Color(1, 1, 1, 0.141176)
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -1.0
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="error" type="Label" parent="."]
 visible = false
@@ -71,8 +65,8 @@ offset_right = 163.0
 offset_bottom = 48.0
 custom_minimum_size = Vector2(0, 48)
 texture = ExtResource("4")
-expand = true
-stretch_mode = 5
+expand_mode = 1
+stretch_mode = 4
 
 [node name="VBoxContainer" type="VBoxContainer" parent="mainMenu/VBoxContainer"]
 offset_top = 68.0
@@ -84,7 +78,7 @@ theme_override_constants/separation = 5
 offset_right = 163.0
 offset_bottom = 14.0
 text = "General"
-align = 1
+horizontal_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="mainMenu/VBoxContainer/VBoxContainer"]
@@ -98,7 +92,7 @@ offset_right = 163.0
 offset_bottom = 48.0
 text = " Store"
 flat = true
-align = 0
+alignment = 0
 
 [node name="Library" type="Button" parent="mainMenu/VBoxContainer/VBoxContainer"]
 offset_top = 53.0
@@ -106,7 +100,7 @@ offset_right = 163.0
 offset_bottom = 73.0
 text = " Library"
 flat = true
-align = 0
+alignment = 0
 
 [node name="spacer" type="Control" parent="mainMenu/VBoxContainer"]
 offset_top = 161.0
@@ -119,7 +113,8 @@ offset_top = 211.0
 offset_right = 163.0
 offset_bottom = 587.0
 
-[node name="LineEdit" type="LineEdit" parent="mainMenu/VBoxContainer/VBoxContainer2"]
+[node name="Find" type="LineEdit" parent="mainMenu/VBoxContainer/VBoxContainer2"]
+unique_name_in_owner = true
 offset_right = 163.0
 offset_bottom = 24.0
 placeholder_text = "Search"
@@ -135,7 +130,7 @@ offset_top = 64.0
 offset_right = 163.0
 offset_bottom = 78.0
 text = "Genre"
-valign = 1
+vertical_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="mainMenu/VBoxContainer/VBoxContainer2"]
 offset_top = 82.0
@@ -146,27 +141,31 @@ offset_bottom = 86.0
 offset_top = 90.0
 offset_right = 163.0
 offset_bottom = 218.0
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 400)
 
 [node name="Genres" type="VBoxContainer" parent="mainMenu/VBoxContainer/VBoxContainer2/ScrollContainer"]
+unique_name_in_owner = true
 
 [node name="Label2" type="Label" parent="mainMenu/VBoxContainer/VBoxContainer2"]
+visible = false
 offset_top = 222.0
 offset_right = 163.0
 offset_bottom = 236.0
 text = "Release"
-valign = 1
+vertical_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="mainMenu/VBoxContainer/VBoxContainer2"]
+visible = false
 offset_top = 240.0
 offset_right = 163.0
 offset_bottom = 244.0
 
 [node name="ScrollContainer2" type="ScrollContainer" parent="mainMenu/VBoxContainer/VBoxContainer2"]
+visible = false
 offset_top = 248.0
 offset_right = 163.0
 offset_bottom = 376.0
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 400)
 
 [node name="releases" type="VBoxContainer" parent="mainMenu/VBoxContainer/VBoxContainer2/ScrollContainer2"]
 
@@ -176,9 +175,6 @@ anchor_bottom = 1.0
 offset_left = 5.0
 offset_top = 55.0
 offset_bottom = 1.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="HSeparator" type="HSeparator" parent="Library"]
 visible = false
@@ -196,9 +192,6 @@ anchor_bottom = 0.5
 offset_top = -300.0
 offset_bottom = 223.0
 theme_override_styles/panel = SubResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Library/PanelContainer"]
 offset_top = 10.0
@@ -207,9 +200,10 @@ offset_bottom = 523.0
 grow_vertical = 2
 custom_minimum_size = Vector2(0, 400)
 clip_contents = false
-scroll_vertical_enabled = false
+vertical_scroll_mode = 0
 
-[node name="recent" type="GridContainer" parent="Library/PanelContainer/ScrollContainer"]
+[node name="Cards" type="GridContainer" parent="Library/PanelContainer/ScrollContainer"]
+unique_name_in_owner = true
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/v_separation = 80
@@ -223,6 +217,7 @@ offset_top = 198.0
 offset_right = 1691.0
 offset_bottom = 222.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Recently Updated"
 
 [node name="spacers" type="Control" parent="Library"]
@@ -293,6 +288,7 @@ offset_top = 520.0
 offset_right = 1121.0
 offset_bottom = 544.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Unplayed"
 
 [node name="HSeparator3" type="HSeparator" parent="Library"]
@@ -368,6 +364,7 @@ offset_top = 30.0
 offset_right = 1670.0
 offset_bottom = 54.0
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Recently Played"
 
 [node name="HSeparator" type="HSeparator" parent="Library/VBoxContainer"]
@@ -407,9 +404,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(92, 92)
 theme_override_styles/panel = SubResource("2")
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Library/Buttons/Recent"]
 anchor_left = 0.5
@@ -424,8 +418,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("7")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Favorites" type="Panel" parent="Library/Buttons"]
 self_modulate = Color(1, 0.796078, 0, 1)
@@ -436,9 +430,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(96, 96)
 theme_override_styles/panel = SubResource("2")
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Library/Buttons/Favorites"]
 anchor_left = 0.5
@@ -453,8 +444,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("8")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Store" type="Panel" parent="Library/Buttons"]
 self_modulate = Color(1, 0.352941, 0, 1)
@@ -465,9 +456,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(96, 96)
 theme_override_styles/panel = SubResource("2")
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Library/Buttons/Store"]
 anchor_left = 0.5
@@ -482,8 +470,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("9")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Library" type="Panel" parent="Library/Buttons"]
 self_modulate = Color(0.219608, 0.419608, 0.219608, 1)
@@ -494,9 +482,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(92, 92)
 theme_override_styles/panel = SubResource("2")
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Library/Buttons/Library"]
 anchor_left = 0.5
@@ -511,8 +496,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("10")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Genres" type="Panel" parent="Library/Buttons"]
 self_modulate = Color(0.219608, 0.384314, 0.419608, 1)
@@ -523,9 +508,6 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(92, 92)
 theme_override_styles/panel = SubResource("2")
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="TextureRect" type="TextureRect" parent="Library/Buttons/Genres"]
 anchor_left = 0.5
@@ -540,8 +522,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("11")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="title" type="Label" parent="."]
 visible = false
@@ -552,9 +534,21 @@ offset_top = 38.0001
 offset_right = 43.0
 offset_bottom = 62.0001
 theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 22
 text = "Libary"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[connection signal="launch_game" from="." to="." method="_on_Games_launch_game"]
-[connection signal="visibility_changed" from="." to="." method="_on_Games_visibility_changed"]
+[node name="GameInfo" parent="." instance=ExtResource("20")]
+layout_mode = 1
+anchors_preset = -1
+unique_name_in_owner = true
+visible = false
+
+[node name="Watch" type="Timer" parent="."]
+wait_time = 1.0
+
+[connection signal="pressed" from="mainMenu/VBoxContainer/VBoxContainer/Store" to="." method="_on_store_pressed"]
+[connection signal="pressed" from="mainMenu/VBoxContainer/VBoxContainer/Library" to="." method="_on_library_pressed"]
+[connection signal="text_changed" from="mainMenu/VBoxContainer/VBoxContainer2/Find" to="." method="_on_find_text_changed"]
+[connection signal="timeout" from="Watch" to="." method="_on_watch_timeout"]

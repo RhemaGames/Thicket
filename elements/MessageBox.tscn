@@ -3,53 +3,39 @@
 [ext_resource type="Script" uid="uid://wvwef6lti3ff" path="res://elements/MessageBox.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="2"]
 
-[node name="MessageBox" type="Panel"]
-offset_right = 840.0
-offset_bottom = 80.0
-custom_minimum_size = Vector2(840, 80)
-clip_contents = true
+[node name="MessageBox" type="PanelContainer"]
+size_flags_horizontal = 3
 script = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[node name="Contact" parent="." instance=ExtResource("2")]
-offset_left = 10.4455
-offset_top = 8.10462
-offset_right = 70.4455
-offset_bottom = 68.1046
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Contact" parent="Row" instance=ExtResource("2")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_vertical = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-offset_left = 84.0
-offset_top = 7.0
-offset_right = 845.0
-offset_bottom = 73.0
+[node name="VBoxContainer" type="VBoxContainer" parent="Row"]
+size_flags_horizontal = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
-offset_right = 761.0
-offset_bottom = 25.0
+[node name="Head" type="HBoxContainer" parent="Row/VBoxContainer"]
 theme_override_constants/separation = 40
 
-[node name="name" type="Label" parent="VBoxContainer/HBoxContainer"]
+[node name="Name" type="Label" parent="Row/VBoxContainer/Head"]
+unique_name_in_owner = true
 self_modulate = Color(0.917647, 0.94902, 0.235294, 1)
-offset_right = 119.0
-offset_bottom = 25.0
 text = "User name"
 
-[node name="date" type="Label" parent="VBoxContainer/HBoxContainer"]
+[node name="Date" type="Label" parent="Row/VBoxContainer/Head"]
+unique_name_in_owner = true
 self_modulate = Color(0.662745, 0.662745, 0.662745, 1)
-offset_left = 159.0
-offset_right = 207.0
-offset_bottom = 25.0
 text = "date"
 
-[node name="msg" type="Label" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 95.0
-offset_top = 44.0
-grow_horizontal = 2
-autowrap = true
+[node name="Title" type="Label" parent="Row/VBoxContainer"]
+unique_name_in_owner = true
+autowrap_mode = 3
 
-[connection signal="size_flags_changed" from="msg" to="." method="_on_msg_size_flags_changed"]
+[node name="Text" type="Label" parent="Row/VBoxContainer"]
+unique_name_in_owner = true
+autowrap_mode = 3

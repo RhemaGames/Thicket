@@ -3,9 +3,10 @@
 [ext_resource type="StyleBox" path="res://item.tres" id="1"]
 [ext_resource type="Script" uid="uid://q754bh7hvyuh" path="res://elements/MusicBoxMedium.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://bhwprl3ou23oo" path="res://Img/folder-music-symbolic.svg" id="3"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="4"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
 
 [node name="MusicBoxMedium" type="Panel"]
+focus_mode = 2
 self_modulate = Color(1, 1, 1, 0.352941)
 offset_right = 375.0
 offset_bottom = 100.0
@@ -13,11 +14,9 @@ custom_minimum_size = Vector2(375, 100)
 clip_contents = true
 theme_override_styles/panel = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="TextureRect" type="TextureRect" parent="."]
+mouse_filter = 2
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 6.80188
@@ -26,8 +25,8 @@ offset_right = 81.8019
 offset_bottom = 37.846
 custom_minimum_size = Vector2(75, 75)
 texture = ExtResource("3")
-expand = true
-stretch_mode = 7
+expand_mode = 1
+stretch_mode = 6
 
 [node name="title" type="Label" parent="."]
 anchor_top = 0.5
@@ -38,8 +37,9 @@ offset_right = 363.0
 offset_bottom = -1.0
 grow_vertical = 0
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
 text = "Song Title"
-valign = 1
+vertical_alignment = 1
 clip_text = true
 max_lines_visible = 1
 
@@ -51,11 +51,7 @@ offset_top = 7.0
 offset_right = 366.0
 offset_bottom = 21.0
 text = "Artist"
-valign = 1
+vertical_alignment = 1
 clip_text = true
 
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-use_threads = true
-
 [connection signal="gui_input" from="." to="." method="_on_MusicBoxMedium_gui_input"]
-[connection signal="request_completed" from="HTTPRequest" to="." method="_on_HTTPRequest_request_completed"]

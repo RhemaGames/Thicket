@@ -1,20 +1,16 @@
 [gd_scene load_steps=15 format=3 uid="uid://cnlkvybvnlxsi"]
 
+[ext_resource type="PackedScene" path="res://elements/ChatLog.tscn" id="chat"]
 [ext_resource type="Script" uid="uid://cur06hsv1lhsr" path="res://elements/Social.gd" id="1"]
 [ext_resource type="StyleBox" path="res://menu.tres" id="2"]
-[ext_resource type="FontFile" path="res://Fonts/NaviFont.tres" id="3"]
-[ext_resource type="FontFile" path="res://Fonts/subtitle.tres" id="4"]
+[ext_resource type="FontVariation" path="res://Fonts/NaviFont.tres" id="3"]
+[ext_resource type="FontVariation" path="res://Fonts/subtitle.tres" id="4"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="5"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="6"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="6"]
 [ext_resource type="Script" uid="uid://b81tunemecff2" path="res://elements/History.gd" id="8"]
-[ext_resource type="Script" uid="uid://dth6ki28wyn5t" path="res://elements/UserSettings.gd" id="9"]
 [ext_resource type="PackedScene" uid="uid://crrwjvskxiclc" path="res://elements/Contact_info.tscn" id="10"]
 [ext_resource type="Theme" path="res://default.theme" id="11"]
 [ext_resource type="PackedScene" path="res://elements/StatCircle.tscn" id="12"]
-[ext_resource type="Script" uid="uid://dh4iqvnpsyr75" path="res://elements/Banner.gd" id="13"]
-
-[sub_resource type="Resource" id="Resource_idghc"]
-metadata/__load_path__ = "res://OpenSeed-Godot/ChatLog.tscn"
 
 [sub_resource type="Animation" id="1"]
 resource_name = "Load"
@@ -24,18 +20,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("11")
 script = ExtResource("1")
-__meta__ = {
-"_edit_lock_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="bg" type="Panel" parent="."]
 self_modulate = Color(1, 1, 1, 0.454902)
 anchor_right = 1.0
 anchor_bottom = 1.0
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="TopBanner" type="Panel" parent="."]
 visible = false
@@ -46,9 +35,6 @@ offset_bottom = 100.0
 custom_minimum_size = Vector2(0, 100)
 clip_contents = true
 theme_override_styles/panel = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="TextInfo" type="VBoxContainer" parent="TopBanner"]
 anchor_top = 0.5
@@ -60,9 +46,6 @@ offset_bottom = 39.0
 clip_contents = true
 theme_override_constants/separation = 20
 alignment = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Name" type="Label" parent="TopBanner/TextInfo"]
 offset_top = 6.0
@@ -70,9 +53,10 @@ offset_right = 1417.0
 offset_bottom = 39.0
 custom_minimum_size = Vector2(400, 0)
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 28
 text = "User Name"
-valign = 1
-autowrap = true
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="TagLine" type="Label" parent="TopBanner/TextInfo"]
 offset_top = 59.0
@@ -80,12 +64,15 @@ offset_right = 1417.0
 offset_bottom = 78.0
 grow_vertical = 0
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
 text = "TagLine:"
-valign = 2
-autowrap = true
+vertical_alignment = 2
+autowrap_mode = 3
 max_lines_visible = 2
 
 [node name="Contact" parent="TopBanner" instance=ExtResource("5")]
+layout_mode = 1
+anchors_preset = -1
 offset_left = 10.75
 offset_top = 10.35
 offset_right = 86.75
@@ -97,9 +84,6 @@ offset_right = 360.0
 offset_bottom = -2.0
 custom_minimum_size = Vector2(360, 0)
 theme_override_styles/panel = ExtResource("2")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Chat"]
 anchor_right = 1.0
@@ -109,9 +93,6 @@ offset_top = 55.0
 offset_right = -8.0
 offset_bottom = -12.0
 theme_override_constants/separation = 10
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="User_info" parent="Chat/VBoxContainer" instance=ExtResource("10")]
 anchor_right = 0.0
@@ -124,7 +105,8 @@ offset_top = 70.0
 offset_right = 344.0
 offset_bottom = 97.0
 theme_override_fonts/font = ExtResource("6")
-text = "OpenSeed:"
+theme_override_font_sizes/font_size = 22
+text = "Thicket:"
 
 [node name="HSeparator" type="HSeparator" parent="Chat/VBoxContainer"]
 offset_top = 107.0
@@ -143,6 +125,7 @@ offset_top = 161.0
 offset_right = 344.0
 offset_bottom = 871.0
 custom_minimum_size = Vector2(344, 710)
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="Chat/VBoxContainer/UserLists"]
 offset_right = 340.0
@@ -174,6 +157,10 @@ offset_top = 34.0
 offset_right = 300.0
 offset_bottom = 42.0
 
+[node name="PeopleRows" type="VBoxContainer" parent="Chat/VBoxContainer/UserLists/VBox/Online/list"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
 [node name="Groups" type="PanelContainer" parent="Chat/VBoxContainer/UserLists/VBox"]
 self_modulate = Color(1, 1, 1, 0.705882)
 offset_top = 66.0
@@ -200,6 +187,10 @@ offset_top = 34.0
 offset_right = 300.0
 offset_bottom = 42.0
 
+[node name="GroupRows" type="VBoxContainer" parent="Chat/VBoxContainer/UserLists/VBox/Groups/list"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
 [node name="Main" type="VBoxContainer" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -207,10 +198,6 @@ offset_left = 369.0
 offset_top = 4.0
 offset_right = -11.0
 clip_contents = true
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="Recent" type="Panel" parent="Main"]
 offset_right = 1520.0
@@ -226,20 +213,13 @@ offset_right = -6.0
 offset_bottom = -5.0
 grow_horizontal = 2
 grow_vertical = 2
-expand = true
-stretch_mode = 5
-script = ExtResource("13")
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Main/Recent"]
 offset_right = 1500.0
 offset_bottom = 200.0
 alignment = 2
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="total" parent="Main/Recent/HBoxContainer" instance=ExtResource("12")]
 anchor_right = 0.0
@@ -258,10 +238,6 @@ offset_bottom = 64.0
 clip_contents = true
 theme_override_constants/separation = 20
 alignment = 1
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="Name" type="Label" parent="Main/Recent/TextInfo"]
 offset_top = 33.0
@@ -269,9 +245,10 @@ offset_right = 737.0
 offset_bottom = 66.0
 custom_minimum_size = Vector2(400, 0)
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 28
 text = "User Name"
-valign = 1
-autowrap = true
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="TagLine" type="Label" parent="Main/Recent/TextInfo"]
 offset_top = 86.0
@@ -279,12 +256,15 @@ offset_right = 737.0
 offset_bottom = 105.0
 grow_vertical = 0
 theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
 text = "TagLine:"
-valign = 2
-autowrap = true
+vertical_alignment = 2
+autowrap_mode = 3
 max_lines_visible = 2
 
 [node name="Contact" parent="Main/Recent" instance=ExtResource("5")]
+layout_mode = 1
+anchors_preset = -1
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 20.0
@@ -304,9 +284,8 @@ visible = false
 offset_right = 910.0
 offset_bottom = 680.0
 custom_minimum_size = Vector2(910, 630)
-script = ExtResource("9")
 
-[node name="ChatLog" parent="Main/HBoxContainer"]
+[node name="ChatLog" parent="Main/HBoxContainer" instance=ExtResource("chat")]
 offset_right = 912.0
 offset_bottom = 720.0
 custom_minimum_size = Vector2(910, 500)
@@ -341,12 +320,6 @@ custom_minimum_size = Vector2(550, 650)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Main/HBoxContainer/History/VBoxContainer/ScrollContainer"]
 
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
-use_threads = true
-
-[node name="iterate_connections" type="Timer" parent="."]
-wait_time = 0.2
-
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 anims/Load = SubResource("1")
 
@@ -355,10 +328,7 @@ wait_time = 4.0
 one_shot = true
 autostart = true
 
-[node name="history_update" type="Timer" parent="."]
-wait_time = 120.0
 
-[connection signal="done" from="." to="." method="_on_Social_done"]
-[connection signal="timeout" from="iterate_connections" to="." method="_on_iterate_connections_timeout"]
+[connection signal="text_changed" from="Chat/VBoxContainer/LineEdit" to="." method="_on_search_text_changed"]
+[connection signal="text_submitted" from="Chat/VBoxContainer/LineEdit" to="." method="_on_search_text_submitted"]
 [connection signal="timeout" from="status_update" to="." method="_on_status_update_timeout"]
-[connection signal="timeout" from="history_update" to="Main/HBoxContainer/History" method="_on_history_update_timeout"]

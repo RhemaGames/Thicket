@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://j5vtstqoi52n" path="res://AdvancedSearch.gd" id="2"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="3"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="3"]
 [ext_resource type="StyleBox" path="res://popup.tres" id="4"]
 
 [node name="AdvancedSearch" type="Control"]
@@ -33,7 +33,7 @@ offset_right = -7.0
 offset_bottom = 87.0
 grow_horizontal = 2
 grow_vertical = 2
-align = 1
+alignment = 1
 placeholder_text = "Search"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
@@ -55,9 +55,10 @@ offset_bottom = 19.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Search"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/TitleBar"]
@@ -103,6 +104,7 @@ offset_bottom = 50.0
 offset_right = 1110.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Users"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/UserSearch/VBoxContainer"]
@@ -137,9 +139,10 @@ offset_bottom = 7.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Users Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/UserSearch/VBoxContainer"]
 offset_top = 40.0
@@ -171,8 +174,9 @@ offset_bottom = 51.0
 offset_right = 1110.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Music"
-valign = 3
+vertical_alignment = 3
 
 [node name="spacer" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer"]
 offset_top = 31.0
@@ -191,7 +195,7 @@ theme_override_constants/separation = 10
 offset_right = 1300.0
 offset_bottom = 19.0
 text = "Artists"
-align = 1
+horizontal_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/ArtistsSearch"]
@@ -206,7 +210,6 @@ offset_bottom = 63.0
 custom_minimum_size = Vector2(0, 48)
 
 [node name="none" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/ArtistsSearch"]
-editor/display_folded = true
 visible = false
 offset_top = 67.0
 offset_right = 1300.0
@@ -227,9 +230,10 @@ offset_bottom = 7.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Users Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/ArtistsSearch"]
 offset_top = 94.0
@@ -256,7 +260,7 @@ offset_bottom = 85.0
 offset_right = 1280.0
 offset_bottom = 19.0
 text = "Tracks"
-align = 1
+horizontal_alignment = 1
 uppercase = true
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/TrackSearch"]
@@ -271,7 +275,6 @@ offset_bottom = 36.0
 custom_minimum_size = Vector2(0, 5)
 
 [node name="none" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/TrackSearch"]
-editor/display_folded = true
 visible = false
 offset_top = 40.0
 offset_right = 1300.0
@@ -292,9 +295,10 @@ offset_bottom = 7.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Tracks Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/TrackSearch"]
 offset_top = 40.0
@@ -309,7 +313,6 @@ offset_bottom = 41.0
 custom_minimum_size = Vector2(0, 30)
 
 [node name="GenreSearch" type="VBoxContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer"]
-editor/display_folded = true
 visible = false
 offset_top = 45.0
 offset_right = 1280.0
@@ -319,6 +322,7 @@ offset_bottom = 85.0
 offset_right = 1280.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Genre"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/GenreSearch"]
@@ -333,7 +337,6 @@ offset_bottom = 36.0
 custom_minimum_size = Vector2(0, 5)
 
 [node name="none" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/GenreSearch"]
-editor/display_folded = true
 visible = false
 offset_top = 40.0
 offset_right = 1300.0
@@ -354,9 +357,10 @@ offset_bottom = 7.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Tracks Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/MusicSearch/VBoxContainer/GenreSearch"]
 offset_top = 40.0
@@ -364,7 +368,6 @@ offset_right = 1280.0
 offset_bottom = 40.0
 
 [node name="GamesSearch" type="PanelContainer" parent="Panel/VBoxContainer/ScrollContainer/Main"]
-editor/display_folded = true
 visible = false
 offset_top = 45.0
 offset_right = 1130.0
@@ -383,6 +386,7 @@ offset_bottom = 51.0
 offset_right = 1120.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Games / Applications"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer"]
@@ -406,6 +410,7 @@ offset_bottom = 85.0
 offset_right = 1280.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Games"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Games"]
@@ -420,7 +425,6 @@ offset_bottom = 36.0
 custom_minimum_size = Vector2(0, 5)
 
 [node name="none" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Games"]
-editor/display_folded = true
 visible = false
 offset_top = 40.0
 offset_right = 1300.0
@@ -441,9 +445,10 @@ offset_bottom = 9.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Games Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Games"]
 offset_top = 40.0
@@ -465,6 +470,7 @@ offset_bottom = 139.0
 offset_right = 1280.0
 offset_bottom = 19.0
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "Applications"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Apps"]
@@ -479,7 +485,6 @@ offset_bottom = 36.0
 custom_minimum_size = Vector2(0, 5)
 
 [node name="none" type="Control" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Apps"]
-editor/display_folded = true
 offset_top = 40.0
 offset_right = 1280.0
 offset_bottom = 90.0
@@ -499,9 +504,10 @@ offset_bottom = 9.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
 text = "No Applications Found"
-align = 1
-valign = 1
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer/ScrollContainer/Main/GamesSearch/VBoxContainer/Apps"]
 offset_top = 94.0

@@ -1,5 +1,5 @@
-# The Thicket arcade app as a Flatpak, built from packaging/package.sh's tarball by build.sh (which unpacks it
-# into app/ next to a copy of this file). The arcade's Thicket-Service runs outside, on the same machine: the app
+# The Thicket app (arcade and desktop) as a Flatpak, built from packaging/package.sh's tarball by build.sh (which unpacks it
+# into app/ next to a copy of this file). An arcade's Thicket-Service runs outside, on the same machine: the app
 # reaches it at 127.0.0.1 and reads the games it installs.
 app-id: com.rhemagames.Thicket
 runtime: org.freedesktop.Platform
@@ -17,6 +17,7 @@ finish-args:
   # the games Thicket-Service installs (games.list gives their paths): tarball/deb/rpm, then the snap
   - --filesystem=/srv/thicket/games:ro
   - --filesystem=/var/snap/thicket/common/games:ro
+  - --filesystem=xdg-music:ro          # the desktop's Music page plays what's there
 modules:
   - name: thicket
     buildsystem: simple

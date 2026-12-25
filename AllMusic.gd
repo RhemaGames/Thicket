@@ -1,73 +1,38 @@
 extends Control
+## The Music Deck: the artists in the music folder, and its newest songs.
 
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
+const Artist = preload("res://elements/MusicBoxLarge.tscn")
+const Track = preload("res://elements/MusicBoxMedium.tscn")
+const ARTISTS = 5
+const TRACKS = 20
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
-# warning-ignore:return_value_discarded
-	get_parent().connect("resized", Callable(self, "on_resize"))
-# warning-ignore:return_value_discarded
-	get_node("/root/MainWindow").connect("loading_complete", Callable(self, "on_loading_done"))
+@onready var music = get_node("/root/MainWindow/WindowContainer/Music")
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
+func refresh() -> void:
+	for list in [%NewArtists, %NewTracks]:
+		for c in list.get_children():
+			list.remove_child(c)
+			c.queue_free()
+	%Empty.visible = music.songs.is_empty()
+	%Empty.text = "Reading your music folder…" if music.scanning() \
+		else "No music yet. Thicket plays the OGG, MP3 and WAV files in your music folder; choose the folder in Settings, under System."
+	var seen = {}
+	for s in music.songs:  # the newest songs' artists
+		if !seen.has(s.artist) and seen.size() < ARTISTS:
+			seen[s.artist] = true
+			var box = Artist.instantiate()
+			%NewArtists.add_child(box)
+			box.show_artist(s.artist, s.path)
+			box.search.connect(music.show_artist)
+	var newest = music.songs.slice(0, TRACKS)
+	for i in newest.size():
+		var box = Track.instantiate()
+		%NewTracks.add_child(box)
+		box.show_song(newest[i])
+		box.play.connect(func(): music.play_from(newest, i))
 
-func on_loading_done():
-	OpenSeed.openSeedRequest("newtracks",[])
-	OpenSeed.openSeedRequest("newartists",[])
+func _on_artists_pressed() -> void:
+	music.show_artists()
 
-
-func _on_AllMusic_visibility_changed():
-	if visible:
-		$resize.start()
-		$Main/MainView/NewArtists.emit_signal("getNew")
-		$Main.set_v_scroll(0)
-		$Main/MainView/playlistGrid.emit_signal("loadup")
-
-
-
-func _on_newMusic_pressed():
-	
-	var list = $Main/MainView/NewTracks._on_NewTracks_playlist()
-	get_parent().playlist = get_parent().get_node("OptionView").create_list(list)
-	get_parent().get_node("OptionView").show()
-	self.hide()
-
-
-
-func _on_NewArtistTimer_timeout():
-	#if visible:
-	#$Main/MainView/NewArtists.emit_signal("getNew")
-	pass # Replace with function body.
-
-
-func _on_NewTrackTimer_timeout():
-	#if visible:
-	#$Main/MainView/NewTracks.emit_signal("getNew")
-	pass # Replace with function body.
-
-
-func _on_Timer_timeout():
-	#$Main/MainView/NewTracks.emit_signal("getNew")
-	$Timer.stop()
-	pass # Replace with function body.
-
-func on_resize():
-	if get_size().x != 0:
-		$resize.start()
-
-func _on_resize_timeout():
-	$Main.size = Vector2(get_size().x-12,get_size().y)
-	$Main.queue_sort()
-	$resize.stop()
-
-
-
-func _on_artists_pressed():
-	get_parent().get_node("title").text = "All Artists"
-	get_parent().get_node("AllArtists").show()
-	self.hide()
-	pass # Replace with function body.
+func _on_newMusic_pressed() -> void:
+	get_node("/root/MainWindow/Navi").open("Library")

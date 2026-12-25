@@ -1,56 +1,47 @@
 extends Control
+## The Play Lists page: what was liked and played most, and the playlists made here, all kept on this computer (G6).
 
-var plist = preload("res://elements/plist.tscn")
+const Entry = preload("res://elements/plist.tscn")
+const LIKED = "Liked"
+const MOST = "Most Played"
+const MOST_MAX = 50
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	pass # Replace with function body.
+var chosen := LIKED
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
+@onready var music = get_node("/root/MainWindow/WindowContainer/Music")
 
+func _ready() -> void:
+	Thicket.list_changed.connect(func(n): if n == "playlists" and is_visible_in_tree(): refresh())
 
-func _on_new_list_pressed():
-	$HSplitContainer/Tracks/newListName.show()
-	pass # Replace with function body.
+func refresh() -> void:
+	var names = [LIKED, MOST] + Thicket.playlists()
+	if !(chosen in names):
+		chosen = LIKED
+	for c in %PlayListList.get_children():
+		%PlayListList.remove_child(c)
+		c.queue_free()
+	for n in names:
+		var e = Entry.instantiate()
+		%PlayListList.add_child(e)
+		e.show_list(n, n == chosen, !(n in [LIKED, MOST]))
+		e.opened.connect(_open)
+		e.removed.connect(Thicket.remove_playlist)
+	%Tracks.show_songs(songs_in(chosen), "Nothing on this list yet.")
 
+func songs_in(which:String) -> Array:
+	match which:
+		LIKED:
+			return music.songs_of(Thicket.list("liked_songs"))
+		MOST:
+			var plays = Thicket.list("plays")
+			var paths = plays.keys().filter(func(p): return music.by_path.has(p))
+			paths.sort_custom(func(a, b): return plays[a] > plays[b])
+			return music.songs_of(paths.slice(0, MOST_MAX))
+	return music.songs_of(Thicket.playlist(which))
 
-func _on_cancel_pressed():
-	$HSplitContainer/Tracks/newListName.hide()
-	pass # Replace with function body.
+func _open(which:String) -> void:
+	chosen = which
+	refresh()
 
-
-func _on_create_pressed():
-	if $Thicket.create_playlist($HSplitContainer/Tracks/newListName.text):
-		print("Created")
-		hide()
-		load_lists()
-	else:
-		print("Exists")
-	
-func load_lists():
-	var plistlist = $HSplitContainer/Lists/ScrollContainer/PlayListList
-	var listsnum = plistlist.get_child_count()
-	while listsnum > 0:
-		var child = plistlist.get_child(listsnum)
-		plistlist.remove_child(child)
-		listsnum -= 1
-	
-	var dir = DirAccess.new()
-	if dir.open("user://playlists/") == OK:
-		dir.list_dir_begin() # TODOConverter3To4 fill missing arguments https://github.com/godotengine/godot/pull/40547
-		var playlists = dir.get_next()
-		while playlists != "":
-			var g = plist.instantiate()
-			print(playlists.split(".")[0])
-			g.emit_signal("title",playlists.split(".")[0])
-			plistlist.add_child(g)
-			#g.connect("pressed",self,"_on_g_pressed",[playlists.split(".")[0]])
-			playlists = dir.get_next()
-
-
-func _on_PlayListsEditor_visibility_changed():
-	if visible:
-		load_lists()
-	
+func _on_new_list_pressed() -> void:
+	get_parent().get_node("NewPlaylist").open()

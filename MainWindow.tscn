@@ -5,30 +5,25 @@
 [ext_resource type="Texture2D" uid="uid://cfj7lqnvo570g" path="res://Img/window-close-symbolic.svg" id="5"]
 [ext_resource type="PackedScene" uid="uid://epof1y4vpkaq" path="res://Games.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://Music.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://Videos.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://Settings.tscn" id="9"]
-[ext_resource type="PackedScene" uid="uid://batoyipvak30f" path="res://elements/AppView.tscn" id="10"]
-[ext_resource type="PackedScene" uid="uid://cui5pc1b7snwm" path="res://DevConWindow.tscn" id="11"]
-[ext_resource type="PackedScene" uid="uid://b5i1i635jaepk" path="res://AdvancedSearch.tscn" id="12"]
 [ext_resource type="PackedScene" uid="uid://cnlkvybvnlxsi" path="res://elements/Social.tscn" id="13"]
 [ext_resource type="PackedScene" uid="uid://efuvdi4s154o" path="res://elements/Applications.tscn" id="14"]
 [ext_resource type="StyleBox" path="res://elements/control_backing.tres" id="15"]
 [ext_resource type="Script" uid="uid://dwnjlpwu1c43m" path="res://TopBar.gd" id="16"]
 [ext_resource type="StyleBox" path="res://button_no_border.tres" id="17"]
-[ext_resource type="FontFile" path="res://Fonts/titleFont.tres" id="18"]
+[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="18"]
 [ext_resource type="Texture2D" uid="uid://cwsh351gj44x4" path="res://Img/notification-alert-symbolic.svg" id="19"]
 [ext_resource type="Texture2D" uid="uid://bteo2lqr6coqn" path="res://Img/edit-find-symbolic.svg" id="20"]
-[ext_resource type="FontFile" path="res://Fonts/NaviFont.tres" id="21"]
+[ext_resource type="FontVariation" path="res://Fonts/NaviFont.tres" id="21"]
 [ext_resource type="StyleBox" path="res://elements/control_popout.tres" id="22"]
 [ext_resource type="Texture2D" uid="uid://d2f2u5kc018nl" path="res://icon.png" id="23"]
 [ext_resource type="Texture2D" uid="uid://cim3fen4cyiqe" path="res://Img/applications-engineering-symbolic.svg" id="24"]
 [ext_resource type="StyleBox" path="res://menu.tres" id="25"]
-[ext_resource type="FontFile" path="res://Fonts/subtitle.tres" id="26"]
+[ext_resource type="FontVariation" path="res://Fonts/subtitle.tres" id="26"]
 [ext_resource type="Texture2D" uid="uid://dscwogwtb8vos" path="res://Img/avatar-default-symbolic.svg" id="27"]
 [ext_resource type="StyleBox" path="res://elements/bandaid.tres" id="28"]
-[ext_resource type="PackedScene" uid="uid://j200ck24c3jx" path="res://DeveloperSetup.tscn" id="29"]
 [ext_resource type="PackedScene" path="res://Welcome.tscn" id="30"]
-[ext_resource type="PackedScene" uid="uid://dlbwbb5nk6w54" path="res://elements/WelcomeSetup.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://elements/Login.tscn" id="31"]
 [ext_resource type="PackedScene" uid="uid://8nxri882d5li" path="res://elements/Navi.tscn" id="32"]
 [ext_resource type="PackedScene" uid="uid://bgb4y478211f" path="res://elements/Loading.tscn" id="33"]
 [ext_resource type="Texture2D" uid="uid://dykb64242mxmk" path="res://Img/preferences-system-symbolic.svg" id="34"]
@@ -258,9 +253,6 @@ custom_minimum_size = Vector2(1024, 600)
 clip_contents = true
 theme = ExtResource("1")
 script = ExtResource("2")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="background" type="SubViewportContainer" parent="."]
 anchor_right = 1.0
@@ -268,9 +260,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch = true
-__meta__ = {
-"_edit_use_anchors_": true
-}
 
 [node name="SubViewport" type="SubViewport" parent="background"]
 size = Vector2(1900, 1060)
@@ -287,9 +276,6 @@ offset_bottom = -37.0
 grow_horizontal = 2
 grow_vertical = 2
 clip_contents = true
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="OpenSeed" type="Control" parent="Status"]
 offset_left = 10.4736
@@ -297,10 +283,6 @@ offset_top = 10.4211
 offset_right = 152.474
 offset_bottom = 77.4211
 clip_contents = true
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="username" type="Label" parent="Status/OpenSeed"]
 offset_right = 70.0
@@ -341,9 +323,6 @@ offset_top = -73.579
 offset_right = -13.8422
 offset_bottom = -7.57898
 clip_contents = true
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="steemaccount" type="Label" parent="Status/Steem"]
 offset_right = 82.0
@@ -373,10 +352,6 @@ offset_right = 1.0
 offset_bottom = -72.0
 clip_contents = true
 mouse_filter = 2
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="WindowContainer"]
 anims/Apps = SubResource("1")
@@ -384,56 +359,46 @@ anims/Games = SubResource("2")
 anims/Music = SubResource("3")
 anims/Settings = SubResource("4")
 anims/Social = SubResource("5")
-anims/Videos = SubResource("6")
 
 [node name="Games" parent="WindowContainer" instance=ExtResource("6")]
+layout_mode = 1
+anchors_preset = -1
 modulate = Color(1, 1, 1, 0)
 offset_top = 1029.0
 offset_bottom = 1053.0
 mouse_filter = 2
 
 [node name="Music" parent="WindowContainer" instance=ExtResource("7")]
+layout_mode = 1
+anchors_preset = -1
 modulate = Color(1, 1, 1, 0)
 offset_top = 1029.0
 offset_bottom = 1111.0
 mouse_filter = 2
 
-[node name="Videos" parent="WindowContainer" instance=ExtResource("8")]
-modulate = Color(1, 1, 1, 0)
-offset_top = 1029.0
-offset_bottom = 1029.0
-mouse_filter = 2
-
 [node name="Settings" parent="WindowContainer" instance=ExtResource("9")]
+layout_mode = 1
+anchors_preset = -1
 modulate = Color(1, 1, 1, 0)
 offset_top = 1029.0
 offset_bottom = 1045.0
 mouse_filter = 2
 
-[node name="DevConWindow" parent="WindowContainer" instance=ExtResource("11")]
-visible = false
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AdvancedSearch" parent="WindowContainer" instance=ExtResource("12")]
-visible = false
-offset_right = -4.0
-
 [node name="Social" parent="WindowContainer" instance=ExtResource("13")]
+layout_mode = 1
+anchors_preset = -1
 modulate = Color(1, 1, 1, 0)
 offset_top = 1025.0
 offset_bottom = 1025.0
 mouse_filter = 2
 
 [node name="Applications" parent="WindowContainer" instance=ExtResource("14")]
+layout_mode = 1
+anchors_preset = -1
 modulate = Color(1, 1, 1, 0)
 offset_top = 1000.0
 offset_bottom = 1000.0
 clip_contents = true
-
-[node name="AppView" parent="WindowContainer" instance=ExtResource("10")]
-visible = false
-offset_right = -1.0
 
 [node name="TopBar" type="Panel" parent="."]
 anchor_right = 1.0
@@ -443,10 +408,6 @@ offset_bottom = 60.0
 custom_minimum_size = Vector2(0, 64)
 theme_override_styles/panel = ExtResource("15")
 script = ExtResource("16")
-__meta__ = {
-"_edit_lock_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="HBoxContainer" type="HBoxContainer" parent="TopBar"]
 visible = false
@@ -460,15 +421,13 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 alignment = 1
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="Games" type="Button" parent="TopBar/HBoxContainer"]
 offset_right = 80.0
 offset_bottom = 40.0
 theme_override_styles/focus = ExtResource("17")
 theme_override_fonts/font = ExtResource("18")
+theme_override_font_sizes/font_size = 22
 text = "Games"
 flat = true
 
@@ -478,6 +437,7 @@ offset_right = 180.0
 offset_bottom = 40.0
 theme_override_styles/focus = ExtResource("17")
 theme_override_fonts/font = ExtResource("18")
+theme_override_font_sizes/font_size = 22
 text = "Music"
 flat = true
 
@@ -487,6 +447,7 @@ offset_right = 294.0
 offset_bottom = 40.0
 theme_override_styles/focus = ExtResource("17")
 theme_override_fonts/font = ExtResource("18")
+theme_override_font_sizes/font_size = 22
 disabled = true
 text = "Videos"
 flat = true
@@ -501,10 +462,6 @@ grow_vertical = 2
 custom_minimum_size = Vector2(0, 18)
 theme_override_constants/separation = 20
 alignment = 2
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": true
-}
 
 [node name="Social" type="TextureButton" parent="TopBar/HBoxContainer2"]
 visible = false
@@ -517,7 +474,7 @@ texture_pressed = ExtResource("19")
 texture_hover = ExtResource("19")
 texture_disabled = ExtResource("19")
 texture_focused = ExtResource("19")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Search" type="TextureButton" parent="TopBar/HBoxContainer2"]
@@ -533,7 +490,7 @@ texture_pressed = ExtResource("20")
 texture_hover = ExtResource("20")
 texture_disabled = ExtResource("20")
 texture_focused = ExtResource("20")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Settings" type="TextureButton" parent="TopBar/HBoxContainer2"]
@@ -546,11 +503,8 @@ texture_pressed = ExtResource("34")
 texture_hover = ExtResource("34")
 texture_disabled = ExtResource("34")
 texture_focused = ExtResource("34")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Power" type="TextureButton" parent="TopBar/HBoxContainer2"]
 offset_left = 132.0
@@ -562,11 +516,8 @@ texture_pressed = ExtResource("5")
 texture_hover = ExtResource("5")
 texture_disabled = ExtResource("5")
 texture_focused = ExtResource("5")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Account" type="TextureButton" parent="TopBar/HBoxContainer2"]
 visible = false
@@ -579,7 +530,7 @@ texture_pressed = ExtResource("27")
 texture_hover = ExtResource("27")
 texture_disabled = ExtResource("27")
 texture_focused = ExtResource("27")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Nav" type="Label" parent="TopBar/HBoxContainer2"]
@@ -590,6 +541,7 @@ offset_right = 141.0
 offset_bottom = 39.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("18")
+theme_override_font_sizes/font_size = 22
 
 [node name="Main" type="Button" parent="TopBar/HBoxContainer2"]
 visible = false
@@ -597,10 +549,8 @@ offset_left = 61.0
 offset_right = 141.0
 offset_bottom = 50.0
 theme_override_fonts/font = ExtResource("26")
+theme_override_font_sizes/font_size = 16
 text = "Account"
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Time" type="Label" parent="TopBar"]
 anchor_left = 0.5
@@ -613,12 +563,10 @@ offset_right = 48.0
 offset_bottom = 12.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("21")
+theme_override_font_sizes/font_size = 28
 text = "00:00:00"
-align = 2
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Controls" type="Panel" parent="TopBar"]
 offset_left = -11.0
@@ -627,9 +575,6 @@ offset_right = 300.0
 offset_bottom = 98.0
 custom_minimum_size = Vector2(300, 100)
 theme_override_styles/panel = ExtResource("22")
-__meta__ = {
-"_edit_lock_": true
-}
 
 [node name="Home" type="Button" parent="TopBar/Controls"]
 anchor_right = 0.334
@@ -643,11 +588,8 @@ theme_override_styles/pressed = ExtResource("17")
 theme_override_styles/focus = ExtResource("17")
 theme_override_styles/normal = ExtResource("17")
 theme_override_fonts/font = ExtResource("21")
+theme_override_font_sizes/font_size = 28
 text = "Thicket"
-__meta__ = {
-"_edit_lock_": true,
-"_edit_use_anchors_": false
-}
 
 [node name="icon" type="TextureRect" parent="TopBar/Controls/Home"]
 anchor_top = 0.5
@@ -660,11 +602,8 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2(64, 64)
 texture = ExtResource("23")
-expand = true
-stretch_mode = 6
-__meta__ = {
-"_edit_use_anchors_": false
-}
+expand_mode = 1
+stretch_mode = 5
 
 [node name="bandaid" type="Panel" parent="TopBar/Controls"]
 modulate = Color(0, 0, 0, 1)
@@ -674,9 +613,6 @@ offset_left = -20.0
 offset_right = 9.0
 offset_bottom = 71.0
 theme_override_styles/panel = ExtResource("28")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Settings" type="TextureRect" parent="TopBar"]
 visible = false
@@ -689,8 +625,8 @@ offset_top = -18.3298
 offset_right = -12.0
 offset_bottom = 21.6702
 texture = ExtResource("24")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Social" type="PanelContainer" parent="."]
 visible = false
@@ -713,7 +649,7 @@ offset_right = 275.0
 offset_bottom = 888.0
 grow_horizontal = 2
 custom_minimum_size = Vector2(250, 570)
-scroll_horizontal_enabled = false
+horizontal_scroll_mode = 0
 
 [node name="Connections" type="VBoxContainer" parent="Social/ScrollContainer"]
 offset_right = 250.0
@@ -731,16 +667,6 @@ wait_time = 0.1
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="DeveloperSetup" parent="Wizards" instance=ExtResource("29")]
-visible = false
-offset_left = -500.0
-offset_top = -300.0
-offset_right = 500.0
-offset_bottom = 300.0
 
 [node name="Welcome" parent="Wizards" instance=ExtResource("30")]
 visible = false
@@ -753,34 +679,30 @@ offset_top = -350.0
 offset_right = 300.0
 offset_bottom = 350.0
 
-[node name="WelcomeSetup" parent="Wizards" instance=ExtResource("31")]
+[node name="Login" parent="Wizards" instance=ExtResource("31")]
+layout_mode = 1
+anchors_preset = -1
 visible = false
 
 [node name="Navi" parent="." instance=ExtResource("32")]
+layout_mode = 1
+anchors_preset = -1
 offset_top = -67.0
 offset_bottom = 14.0
 
 [node name="Loading" parent="." instance=ExtResource("33")]
+layout_mode = 1
+anchors_preset = -1
 visible = false
 mouse_default_cursor_shape = 5
 
-[connection signal="checksteem" from="." to="." method="_on_MainWindow_checksteem"]
-[connection signal="loading_complete" from="." to="." method="_on_MainWindow_loading_complete"]
-[connection signal="loading_start" from="." to="." method="_on_MainWindow_loading_start"]
 [connection signal="animation_finished" from="WindowContainer/AnimationPlayer" to="." method="_on_AnimationPlayer_animation_finished"]
-[connection signal="done" from="WindowContainer/Social" to="." method="_on_Social_done"]
-[connection signal="gui_input" from="TopBar" to="." method="_on_TopBar_gui_input"]
 [connection signal="pressed" from="TopBar/HBoxContainer/Games" to="." method="_on_Games_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer/Audio" to="." method="_on_Audio_pressed"]
-[connection signal="pressed" from="TopBar/HBoxContainer/Video" to="." method="_on_Video_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Social" to="." method="_on_Social_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Search" to="." method="_on_Search_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Settings" to="." method="_on_Settings_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Power" to="." method="_on_Power_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Account" to="." method="_on_Account_pressed"]
 [connection signal="pressed" from="TopBar/Controls/Home" to="." method="_on_Home_pressed"]
-[connection signal="gui_input" from="TopBar/Settings" to="." method="_on_Settings_gui_input"]
-[connection signal="visibility_changed" from="Social" to="Social" method="_on_Social_visibility_changed"]
-[connection signal="timeout" from="Social/iterate_connections" to="Social" method="_on_iterate_connections_timeout"]
-[connection signal="timeout" from="Timer" to="." method="_on_Timer_timeout"]
 [connection signal="alldone" from="Loading" to="." method="_on_Loading_alldone"]

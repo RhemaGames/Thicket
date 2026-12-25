@@ -9,9 +9,6 @@
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("3")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="Panel" type="Panel" parent="."]
 anchor_right = 1.0
@@ -23,9 +20,6 @@ offset_top = 21.0
 offset_right = 200.0
 custom_minimum_size = Vector2(300, 0)
 theme_override_styles/panel = ExtResource("1")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Menu"]
 anchor_right = 1.0
@@ -36,17 +30,14 @@ offset_right = -11.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 15
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="TextureRect" type="TextureRect" parent="Menu/VBoxContainer"]
 offset_right = 279.0
 offset_bottom = 128.0
 custom_minimum_size = Vector2(279, 128)
 texture = ExtResource("2")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="Menu/VBoxContainer"]
 offset_top = 143.0
@@ -54,9 +45,9 @@ offset_right = 279.0
 offset_bottom = 168.0
 grow_horizontal = 2
 text = "App Name"
-align = 1
-valign = 1
-autowrap = true
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="HSeparator" type="HSeparator" parent="Menu/VBoxContainer"]
 offset_top = 183.0
@@ -84,18 +75,12 @@ offset_top = 23.0
 offset_right = -14.0
 offset_bottom = -10.0
 clip_contents = true
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Info"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 9.0
 offset_right = 11.0
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Info/ScrollContainer"]
 offset_right = 1555.0

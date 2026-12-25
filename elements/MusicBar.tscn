@@ -22,9 +22,6 @@ custom_minimum_size = Vector2(0, 76)
 theme = ExtResource("1")
 theme_override_styles/panel = ExtResource("2")
 script = ExtResource("3")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="PlayerControls" type="Panel" parent="."]
 anchor_left = 0.809623
@@ -34,10 +31,6 @@ anchor_bottom = 0.996581
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("4")
-__meta__ = {
-"_edit_group_": true,
-"_edit_use_anchors_": true
-}
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PlayerControls"]
 anchor_left = 0.5
@@ -53,9 +46,6 @@ grow_vertical = 2
 custom_minimum_size = Vector2(0, 28)
 theme_override_constants/separation = 20
 alignment = 1
-__meta__ = {
-"_edit_group_": true
-}
 
 [node name="lasttrack" type="TextureButton" parent="PlayerControls/HBoxContainer"]
 offset_right = 32.0
@@ -66,7 +56,7 @@ texture_pressed = ExtResource("5")
 texture_hover = ExtResource("5")
 texture_disabled = ExtResource("5")
 texture_focused = ExtResource("5")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="play" type="TextureButton" parent="PlayerControls/HBoxContainer"]
@@ -79,7 +69,7 @@ texture_pressed = ExtResource("6")
 texture_hover = ExtResource("6")
 texture_disabled = ExtResource("6")
 texture_focused = ExtResource("6")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="nexttrack" type="TextureButton" parent="PlayerControls/HBoxContainer"]
@@ -92,7 +82,7 @@ texture_pressed = ExtResource("7")
 texture_hover = ExtResource("7")
 texture_disabled = ExtResource("7")
 texture_focused = ExtResource("7")
-expand = true
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="Panel" type="Panel" parent="PlayerControls"]
@@ -104,9 +94,6 @@ offset_top = -14.0
 offset_right = 12.0
 offset_bottom = 57.0
 theme_override_styles/panel = ExtResource("9")
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
 [node name="PlayerStatus" type="Panel" parent="."]
 self_modulate = Color(1, 1, 1, 0)
@@ -125,8 +112,8 @@ offset_top = -35.6088
 offset_right = 78.7671
 offset_bottom = 24.3913
 texture = ExtResource("8")
-expand = true
-stretch_mode = 6
+expand_mode = 1
+stretch_mode = 5
 
 [node name="title" type="Label" parent="PlayerStatus/playing"]
 anchor_top = 0.5
@@ -137,7 +124,7 @@ offset_right = 469.0
 offset_bottom = 2.99995
 custom_minimum_size = Vector2(305, 14)
 text = "No Track Selected"
-autowrap = true
+autowrap_mode = 3
 max_lines_visible = 2
 
 [node name="artist" type="Label" parent="PlayerStatus/playing"]
@@ -170,11 +157,8 @@ offset_top = -13.0
 offset_right = 5.05969
 offset_bottom = 11.0
 text = "Time:"
-align = 2
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="left" type="Label" parent="songProgress"]
 anchor_left = 1.0
@@ -185,10 +169,7 @@ offset_top = -9.60876
 offset_right = 56.0
 offset_bottom = 14.3912
 text = "0.00"
-valign = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
+vertical_alignment = 1
 
 [node name="wait" type="Label" parent="."]
 visible = false
@@ -203,15 +184,6 @@ offset_bottom = 19.7293
 text = "Please Wait..."
 uppercase = true
 
-[connection signal="playing" from="." to="." method="_on_MusicBar_playing"]
-[connection signal="playlist_loaded" from="." to="." method="_on_MusicBar_playlist_loaded"]
-[connection signal="playposition" from="." to="." method="_on_MusicBar_playposition"]
-[connection signal="songlength" from="." to="." method="_on_MusicBar_songlength"]
-[connection signal="timeleft" from="." to="." method="_on_MusicBar_timeleft"]
-[connection signal="trackart" from="." to="." method="_on_MusicBar_trackart"]
-[connection signal="trackartist" from="." to="." method="_on_MusicBar_trackartist"]
-[connection signal="tracktitle" from="." to="." method="_on_MusicBar_tracktitle"]
-[connection signal="wait" from="." to="." method="_on_MusicBar_wait"]
 [connection signal="pressed" from="PlayerControls/HBoxContainer/lasttrack" to="." method="_on_lasttrack_pressed"]
 [connection signal="pressed" from="PlayerControls/HBoxContainer/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="PlayerControls/HBoxContainer/nexttrack" to="." method="_on_nexttrack_pressed"]

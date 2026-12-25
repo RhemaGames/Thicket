@@ -1,45 +1,39 @@
 extends Control
+## A game's card: its box art, or its name on the green sleeve with its genre's icon until there is any.
 
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
-var game = ""
-var title = "Title"
-var company = "Company"
-var GamesRoot
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	$Label.text = title
-	#$Company.text = company
-	if get_tree().get_root().get_child(2).name == "Loader":
-		GamesRoot = get_tree().get_root().get_child(2).get_node("MainWindow").get_node("WindowContainer").get_node("Games")
-		
-	else:
-		GamesRoot = get_tree().get_root().get_node("MainWindow").get_node("WindowContainer").get_node("Games")
+signal chosen(game:Dictionary)
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
+var game:Dictionary = {}
 
+func show_game(g:Dictionary, avoid := -1) -> void:
+	game = g
+	$Label.text = preload("res://elements/game_tile.gd").title_of(g)
+	if has_node("Company"):
+		$Company.text = company_of(g)
+	if has_node("Placeholder"):
+		$Placeholder.show_game(g, avoid)
+	tooltip_text = $Label.text
 
-func _on_GameBig_visibility_changed():
-	pass
+func set_cover(art:Texture2D) -> void:
+	$Cover.texture = art
+	$Cover.visible = art != null
 
+func show_state(text:String) -> void:
+	$State.text = text
+	$State.visible = text != ""
 
-func _on_GameBig_gui_input(event):
-	
-	if event is InputEventMouseButton and Input.is_mouse_button_pressed(1):
-		#var game = "user://games/Code Breakers.pck"
-		#GamesRoot.get_node("gameWindow").emit_signal("load_game",game)
-		GamesRoot.emit_signal("launch_game",game)
-	pass # Replace with function body.
+static func company_of(g:Dictionary) -> String:
+	var cfg = g.get("config") if g.get("config") is Dictionary else {}
+	var project = cfg.get("project") if cfg.get("project") is Dictionary else {}
+	return str(project.get("company", ""))
 
+func _gui_input(event:InputEvent) -> void:
+	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
+		accept_event()
+		chosen.emit(game)
 
-func _on_GameBig_mouse_entered():
-	$AnimationPlayer.play("mouseover",0,4)
-	pass # Replace with function body.
+func _on_GameBig_mouse_entered() -> void:
+	$AnimationPlayer.play("mouseover", -1, 4)
 
-
-func _on_GameBig_mouse_exited():
-	$AnimationPlayer.play("mouseover",0,-4,true)
-	pass # Replace with function body.
+func _on_GameBig_mouse_exited() -> void:
+	$AnimationPlayer.play("mouseover", -1, -4, true)

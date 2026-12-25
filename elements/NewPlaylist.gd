@@ -1,24 +1,27 @@
 extends Panel
+## Names a new playlist, and puts a song on it if it was opened for one.
 
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
+var song := {}
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	pass # Replace with function body.
+func open(s := {}) -> void:
+	song = s
+	$LineEdit.text = ""
+	$VBoxContainer/Label.text = "New Playlist"
+	show()
+	$LineEdit.grab_focus()
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
-
-
-func _on_Cancel_pressed():
+func _on_Cancel_pressed() -> void:
 	hide()
 
-
-func _on_Create_pressed():
-	var title = $LineEdit.text
-	if title.length() > 0:
-		Thicket.local_knowledge_add("../playlists/"+title,"")
+func _on_Create_pressed() -> void:
+	var n = $LineEdit.text.strip_edges()
+	if n == "":
+		return
+	if n in Thicket.playlists():
+		$VBoxContainer/Label.text = "There is one with that name"
+		return
+	Thicket.set_playlist(n, [song.path] if !song.is_empty() else [])
 	hide()
+
+func _on_name_submitted(_text:String) -> void:
+	_on_Create_pressed()
