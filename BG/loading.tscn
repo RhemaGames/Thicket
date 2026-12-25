@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Backend/kiosk.gd" id="8_kio"]
 [ext_resource type="PackedScene" path="res://elements/lock_screen.tscn" id="9_lock"]
 [ext_resource type="PackedScene" path="res://elements/attract.tscn" id="10_attr"]
+[ext_resource type="PackedScene" path="res://elements/login_corner.tscn" id="20_lc"]
 
 [node name="Loading" type="Node2D" unique_id=2101554617]
 script = ExtResource("1_vagh2")
@@ -51,6 +52,11 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 one_shot = true
 
+[node name="PlayerIdle" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 600.0
+one_shot = true
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=561381220]
 self_modulate = Color(0.233925, 0.233925, 0.233925, 1)
 position = Vector2(953, 529)
@@ -81,6 +87,25 @@ visible = false
 
 [node name="Machine" parent="." instance=ExtResource("7_mach")]
 
+[node name="Corner" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = 5
+
+[node name="Edge" type="MarginContainer" parent="Corner"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LoginCorner" parent="Corner/Edge" instance=ExtResource("20_lc")]
+layout_mode = 2
+
 [node name="Attract" parent="." instance=ExtResource("10_attr")]
 unique_name_in_owner = true
 
@@ -89,6 +114,7 @@ unique_name_in_owner = true
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="machine_wanted" from="GameList" to="Machine" method="show_panel"]
+[connection signal="timeout" from="PlayerIdle" to="." method="_on_player_idle_timeout"]
 [connection signal="timeout" from="Idle" to="." method="_on_idle_timeout"]
 [connection signal="lock_changed" from="Kiosk" to="." method="_on_lock_changed"]
 [connection signal="look_changed" from="Kiosk" to="." method="_on_look_changed"]

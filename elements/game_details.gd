@@ -8,9 +8,11 @@ signal favourite(game:Dictionary, on:bool)
 var game:Dictionary = {}
 var _quiet := false
 
-## Shows g. plays: how many times it was started here; banner: its banner (or box art) once it's here.
-func show_game(g:Dictionary, banner:Texture2D, is_favourite:bool, plays:int) -> void:
+## Shows g. plays: how many times it was started here; banner: its banner (or box art) once
+## it's here; until then, or without one, its placeholder.
+func show_game(g:Dictionary, banner:Texture2D, is_favourite:bool, plays:int, avoid := -1) -> void:
 	game = g
+	%Placeholder.show_game(g, avoid)
 	%Title.text = preload("res://elements/game_tile.gd").title_of(g)
 	var test = preload("res://elements/game_tile.gd").test_of(g)
 	%Test.visible = test != ""
@@ -27,7 +29,7 @@ func show_game(g:Dictionary, banner:Texture2D, is_favourite:bool, plays:int) -> 
 
 func set_banner(t:Texture2D) -> void:
 	%Banner.texture = t
-	%Banner.visible = t != null
+	%Placeholder.visible = t == null
 
 ## The line under the name: genres, inputs, players, rating, and plays here.
 static func facts_of(g:Dictionary, plays:int) -> String:

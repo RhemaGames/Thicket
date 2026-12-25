@@ -21,6 +21,7 @@ const RECENT_MAX = 12
 const TILE_W = 190
 
 const GameTile = preload("res://elements/game_tile.tscn")
+const PlaceholderArt = preload("res://elements/placeholder_art.gd")
 const PriceButton = preload("res://elements/price_button.tscn")
 const Kiosk = preload("res://Backend/kiosk.gd")
 
@@ -33,6 +34,7 @@ var play_time := {"left": 0.0, "counting": false, "pay_to_play": false, "locked"
 var kiosk:Node = null
 var filter := "all"
 var lists := ConfigFile.new()
+var _avoid := {}  # rdns -> the placeholder icon its neighbour has, so the two differ (405)
 
 func _ready() -> void:
 	lists.load(LISTS)
@@ -71,10 +73,11 @@ func _build() -> void:
 		c.queue_free()
 	var shown = shown_games(games, filter, favourites(), recent(), kiosk.games_on if kiosk else {})
 	var favs = favourites()
+	_avoid = PlaceholderArt.avoiding(shown)
 	for g in shown:
 		var t = GameTile.instantiate()
 		%Grid.add_child(t)
-		t.load_game(g, _icon(g.get("config", {})), str(g.get("rdns", "")) in favs)
+		t.load_game(g, _icon(g.get("config", {})), str(g.get("rdns", "")) in favs, _avoid.get(str(g.get("rdns", "")), -1))
 		t.chosen.connect(launch)
 		t.focused.connect(_show_details)
 		_art(g, "box_art", func(tex): t.set_art(tex))
@@ -111,20 +114,26 @@ func _on_filter_pressed(which:String) -> void:
 
 func _show_details(g:Dictionary) -> void:
 	var rdns = str(g.get("rdns", ""))
-	%Details.show_game(g, null, rdns in favourites(), int(plays().get(rdns, 0)))
-	_art(g, "banner", func(tex):
+	%Details.show_game(g, _icon(g.get("config", {})), rdns in favourites(), int(plays().get(rdns, 0)), _avoid.get(rdns, -1))
+	_art(g, "banner" if _has_art(g, "banner") else "box_art", func(tex):
 		if %Details.game == g:
 			%Details.set_banner(tex))
 
-## Gets a store image of g (box_art, banner) through the kiosk, then calls done(texture).
-func _art(g:Dictionary, slot:String, done:Callable) -> void:
+## True if g's store page has an image for slot.
+static func _has_art(g:Dictionary, slot:String) -> bool:
+	return str(_art_of(g, slot).get("sha256", "")).length() == 64
+
+static func _art_of(g:Dictionary, slot:String) -> Dictionary:
 	var cfg = g.get("config") if g.get("config") is Dictionary else {}
 	var store = cfg.get("store") if cfg.get("store") is Dictionary else {}
 	var images = store.get("images") if store.get("images") is Dictionary else {}
-	var img = images.get(slot) if images.get(slot) is Dictionary else {}
-	if kiosk == null or str(img.get("sha256", "")).length() != 64:
+	return images.get(slot) if images.get(slot) is Dictionary else {}
+
+## Gets a store image of g (box_art, banner) through the kiosk, then calls done(texture).
+func _art(g:Dictionary, slot:String, done:Callable) -> void:
+	if kiosk == null or !_has_art(g, slot):
 		return
-	kiosk.fetch(str(img.sha256), func(path):
+	kiosk.fetch(str(_art_of(g, slot).sha256), func(path):
 		var tex = Kiosk.texture_of(path)
 		if tex:
 			done.call(tex))
@@ -174,6 +183,7 @@ func show_location(name_text:String, logo:Texture2D) -> void:
 func _on_body_resized() -> void:
 	var size = %Body.size
 	%Body.vertical = size.y > size.x
+	%Side.vertical = !%Body.vertical  # the corner code keeps to the lower right either way
 	%Details.custom_minimum_size = Vector2(0, 260) if %Body.vertical else Vector2(300, 0)
 	var w = %Scroll.size.x if %Scroll.size.x > 0 else size.x
 	%Grid.columns = maxi(1, int(w / TILE_W))
