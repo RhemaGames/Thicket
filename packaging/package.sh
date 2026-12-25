@@ -32,6 +32,12 @@ fi
 echo "==> Exporting $NAME"
 # A fresh clone has no imported resources until this has run.
 "$GODOT" --headless --path "$ROOT" --import
+# The build's server (server.cfg), only while it's exported: the repo's config has none
+KEEP=$(mktemp -d)
+cp -p "$ROOT/thicket_config.dat" "$KEEP/config.dat"
+trap 'cp -p "$KEEP/config.dat" "$ROOT/thicket_config.dat"; rm -rf "$KEEP"' EXIT
+mkdir "$KEEP/empty"; echo 'config_version=5' >"$KEEP/empty/project.godot"
+"$GODOT" --headless --path "$KEEP/empty" -s "$ROOT/packaging/set_server.gd" -- "$ROOT/packaging/server.cfg" "$ROOT/thicket_config.dat"
 "$GODOT" --headless --path "$ROOT" --export-release "Linux" "$BUILD/Thicket.x86_64"
 [ -f "$BUILD/Thicket.pck" ] || { echo "Export failed: no Thicket.pck" >&2; exit 1; }
 

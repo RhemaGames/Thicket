@@ -5,6 +5,9 @@ One tarball and one Flatpak serve arcades and desktops: the app asks which it is
 `-- --mode=desktop` or `-- --mode=arcade` says so for one start. In the Flatpak the Apps page stays off, as it can't
 start programs outside it. The names keep `thicket-arcade-`, as the updates look for them.
 
+`packaging/server.cfg` is the Thicket network a desktop connects to. `package.sh` writes it into the build only; the
+repo's `thicket_config.dat` has no server, so tests never reach a real one. An arcade doesn't use it.
+
 ```sh
 GODOT=/path/to/godot packaging/package.sh     # dist/thicket-arcade-<v>-linux-x86_64.tar.gz
 packaging/flatpak/build.sh                    # build/flatpak/repo (signed) + dist/thicket-arcade-<v>.flatpak
