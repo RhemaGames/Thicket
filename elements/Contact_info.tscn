@@ -1,74 +1,62 @@
-[gd_scene load_steps=7 format=3 uid="uid://crrwjvskxiclc"]
+[gd_scene format=3 uid="uid://crrwjvskxiclc"]
 
 [ext_resource type="Script" uid="uid://400yqqfc036r" path="res://elements/Contact_info.gd" id="1"]
-[ext_resource type="StyleBox" path="res://popup.tres" id="2"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="3"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
-[ext_resource type="FontVariation" path="res://Fonts/subtitle.tres" id="5"]
-[ext_resource type="Texture2D" uid="uid://cwsh351gj44x4" path="res://Img/notification-alert-symbolic.svg" id="6"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/chat.svg" id="td_chat"]
 
-[node name="Contact_info" type="Control"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -1620.0
-offset_bottom = -1000.0
-custom_minimum_size = Vector2(280, 60)
+[node name="Contact_info" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 60)
 focus_mode = 2
+theme_type_variation = &"Clear"
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="Panel" type="Panel" parent="."]
-self_modulate = Color(1, 1, 1, 0.678431)
-anchor_right = 1.0
-anchor_bottom = 1.0
-custom_minimum_size = Vector2(280, 60)
-mouse_filter = 1
-theme_override_styles/panel = ExtResource("2")
-
-[node name="Contact" parent="." instance=ExtResource("3")]
-layout_mode = 1
-anchors_preset = -1
+[node name="Row" type="HBoxContainer" parent="."]
 mouse_filter = 2
-offset_left = 11.2038
-offset_top = 8.19116
-offset_right = 58.2038
-offset_bottom = 51.1912
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
-[node name="UserName" type="Label" parent="."]
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 65.0
-offset_top = -22.0
-offset_bottom = 7.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
-text = "User Name"
-clip_text = true
-
-[node name="Activity" type="Label" parent="."]
-offset_left = 65.0
-offset_top = 32.0
-offset_right = 257.0
-offset_bottom = 56.0
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 16
-text = "Activity"
-vertical_alignment = 2
-
-[node name="newMessage" type="TextureRect" parent="."]
-visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -16.0
-offset_top = -6.00003
-offset_right = 8.0
-offset_bottom = 18.0
-texture = ExtResource("6")
+[node name="Contact" parent="Row" instance=ExtResource("3")]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 4
 expand_mode = 1
+stretch_mode = 5
+layout_mode = 2
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TextColumn"
+layout_mode = 2
+
+[node name="UserName" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"Strong"
+text = "User Name"
+layout_mode = 2
+
+[node name="Activity" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"SmallNote"
+text = "Activity"
+layout_mode = 2
+
+[node name="newMessage" parent="Row" instance=ExtResource("td_icon")]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"AccentIcon"
+texture = ExtResource("td_chat")
+layout_mode = 2
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 volume_db = -5.0
 bus = "Interface"
-
 
 [connection signal="gui_input" from="." to="." method="_on_Contact_info_gui_input"]

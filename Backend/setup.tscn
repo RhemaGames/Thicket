@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://7npga7l4kidf"]
+[gd_scene format=3 uid="uid://7npga7l4kidf"]
 
 [ext_resource type="Script" uid="uid://clg8r7xrrc4c6" path="res://Backend/setup.gd" id="1_6oph3"]
 
@@ -26,12 +26,14 @@ custom_minimum_size = Vector2(360, 0)
 visible = false
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Welcome" type="Button" parent="Welcomne/VBoxContainer/Bar/Middle"]
 layout_mode = 2
 size_flags_vertical = 4
 unique_name_in_owner = true
 text = "Continue"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Screen" parent="." instance=ExtResource("3_step")]
 unique_name_in_owner = true
@@ -65,16 +67,19 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Back" type="Button" parent="Screen/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="Next" type="Button" parent="Screen/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Next"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Network" parent="." instance=ExtResource("3_step")]
 visible = false
@@ -92,6 +97,7 @@ layout_mode = 2
 layout_mode = 2
 text = "General"
 horizontal_alignment = 1
+theme_type_variation = &"CardTitle"
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Network/VBoxContainer/Content/settingContainer/General"]
 layout_mode = 2
@@ -106,6 +112,7 @@ layout_mode = 2
 layout_mode = 2
 text = "Connection "
 horizontal_alignment = 1
+theme_type_variation = &"CardTitle"
 
 [node name="HSeparator" type="HSeparator" parent="Network/VBoxContainer/Content/settingContainer/Connection"]
 layout_mode = 2
@@ -121,12 +128,12 @@ text = "Internet Access"
 [node name="ConnectionType" type="VBoxContainer" parent="Network/VBoxContainer/Content/settingContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 5
 
 [node name="Label" type="Label" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType"]
 layout_mode = 2
 text = "Connection Type"
 horizontal_alignment = 1
+theme_type_variation = &"CardTitle"
 
 [node name="HSeparator" type="HSeparator" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType"]
 layout_mode = 2
@@ -134,18 +141,18 @@ layout_mode = 2
 [node name="wifi" type="CheckButton" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType"]
 layout_mode = 2
 text = "Connect to WIFI"
-flat = true
 
 [node name="WifiOpts" type="VBoxContainer" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType"]
 layout_mode = 2
-theme_override_constants/separation = 10
 
 [node name="WifiSSID" type="HBoxContainer" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts"]
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="Label" type="Label" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts/WifiSSID"]
 layout_mode = 2
-text = "SSID:"
+text = "SSID"
+theme_type_variation = &"Strong"
 
 [node name="NetworkName" type="LineEdit" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts/WifiSSID"]
 layout_mode = 2
@@ -153,10 +160,12 @@ size_flags_horizontal = 3
 
 [node name="WifiPassword" type="HBoxContainer" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts"]
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="Label" type="Label" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts/WifiPassword"]
 layout_mode = 2
-text = "Password:"
+text = "Password"
+theme_type_variation = &"Strong"
 
 [node name="Password" type="LineEdit" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType/WifiOpts/WifiPassword"]
 layout_mode = 2
@@ -166,23 +175,25 @@ secret = true
 [node name="wired" type="CheckButton" parent="Network/VBoxContainer/Content/settingContainer/ConnectionType"]
 layout_mode = 2
 text = "Connect to Wired Network "
-flat = true
 
 [node name="NetworkInfo" type="Label" parent="Network/VBoxContainer/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Next" type="Button" parent="Network/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Next"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Cancel" type="Button" parent="Network/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Cancel"
+theme_type_variation = &"PlainButton"
 
 [node name="SSH" parent="." instance=ExtResource("3_step")]
 unique_name_in_owner = true
@@ -205,6 +216,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 1
+theme_type_variation = &"MutedLabel"
 
 [node name="FromStick" type="Button" parent="SSH/VBoxContainer/Content"]
 layout_mode = 2
@@ -212,6 +224,7 @@ text = "Keys from a USB stick"
 
 [node name="GithubRow" type="HBoxContainer" parent="SSH/VBoxContainer/Content"]
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="GithubName" type="LineEdit" parent="SSH/VBoxContainer/Content/GithubRow"]
 unique_name_in_owner = true
@@ -229,17 +242,20 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 1
+theme_type_variation = &"MutedLabel"
 
 [node name="Back" type="Button" parent="SSH/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="SshNext" type="Button" parent="SSH/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 unique_name_in_owner = true
 text = "Next"
+theme_type_variation = &"PrimaryButton"
 
 [node name="GithubKeys" type="HTTPRequest" parent="SSH"]
 unique_name_in_owner = true
@@ -250,7 +266,6 @@ visible = false
 title = "Thicket Login"
 
 [node name="Content" parent="Owner/VBoxContainer" index="2"]
-theme_override_constants/separation = 6
 
 [node name="TextureRect" type="TextureRect" parent="Owner/VBoxContainer/Content"]
 custom_minimum_size = Vector2(72, 72)
@@ -261,20 +276,24 @@ stretch_mode = 5
 
 [node name="Username" type="VBoxContainer" parent="Owner/VBoxContainer/Content"]
 layout_mode = 2
+theme_type_variation = &"TextColumn"
 
 [node name="Label" type="Label" parent="Owner/VBoxContainer/Content/Username"]
 layout_mode = 2
-text = "User Name:"
+text = "User Name"
+theme_type_variation = &"Strong"
 
 [node name="entry" type="LineEdit" parent="Owner/VBoxContainer/Content/Username"]
 layout_mode = 2
 
 [node name="Passphrase" type="VBoxContainer" parent="Owner/VBoxContainer/Content"]
 layout_mode = 2
+theme_type_variation = &"TextColumn"
 
 [node name="Label" type="Label" parent="Owner/VBoxContainer/Content/Passphrase"]
 layout_mode = 2
-text = "Password:"
+text = "Password"
+theme_type_variation = &"Strong"
 
 [node name="entry" type="LineEdit" parent="Owner/VBoxContainer/Content/Passphrase"]
 layout_mode = 2
@@ -283,10 +302,12 @@ secret = true
 [node name="info" type="Label" parent="Owner/VBoxContainer/Content"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"MutedLabel"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Owner/VBoxContainer/Content"]
 layout_mode = 2
 alignment = 1
+theme_type_variation = &"ListRow"
 
 [node name="Button" type="Button" parent="Owner/VBoxContainer/Content/HBoxContainer"]
 layout_mode = 2
@@ -296,6 +317,7 @@ text = "Connect"
 layout_mode = 2
 text = "Claim Code"
 horizontal_alignment = 1
+theme_type_variation = &"CardTitle"
 
 [node name="CodeSeparator" type="HSeparator" parent="Owner/VBoxContainer/Content"]
 layout_mode = 2
@@ -308,6 +330,7 @@ autowrap_mode = 3
 
 [node name="CodeRow" type="HBoxContainer" parent="Owner/VBoxContainer/Content"]
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="CodeEntry" type="LineEdit" parent="Owner/VBoxContainer/Content/CodeRow"]
 unique_name_in_owner = true
@@ -323,22 +346,26 @@ text = "Choose file…"
 [node name="Claim" type="Button" parent="Owner/VBoxContainer/Content/CodeRow"]
 layout_mode = 2
 text = "Claim"
+theme_type_variation = &"PrimaryButton"
 
 [node name="CodeInfo" type="Label" parent="Owner/VBoxContainer/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Back" type="Button" parent="Owner/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="Continue" type="Button" parent="Owner/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Continue"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Place" parent="." instance=ExtResource("3_step")]
 unique_name_in_owner = true
@@ -353,7 +380,8 @@ autowrap_mode = 3
 
 [node name="CompanyLabel" type="Label" parent="Place/VBoxContainer/Content"]
 layout_mode = 2
-text = "Company:"
+text = "Company"
+theme_type_variation = &"Strong"
 
 [node name="CompanyPick" type="OptionButton" parent="Place/VBoxContainer/Content"]
 unique_name_in_owner = true
@@ -361,7 +389,8 @@ layout_mode = 2
 
 [node name="LocationLabel" type="Label" parent="Place/VBoxContainer/Content"]
 layout_mode = 2
-text = "Location:"
+text = "Location"
+theme_type_variation = &"Strong"
 
 [node name="LocationPick" type="OptionButton" parent="Place/VBoxContainer/Content"]
 unique_name_in_owner = true
@@ -372,11 +401,13 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Back" type="Button" parent="Place/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="PlaceRetry" type="Button" parent="Place/VBoxContainer/Bar/Right"]
 layout_mode = 2
@@ -384,12 +415,14 @@ size_flags_vertical = 4
 unique_name_in_owner = true
 visible = false
 text = "Try again"
+theme_type_variation = &"PrimaryButton"
 
 [node name="PlaceNext" type="Button" parent="Place/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 unique_name_in_owner = true
 text = "Continue"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Server" parent="." instance=ExtResource("3_step")]
 unique_name_in_owner = true
@@ -411,17 +444,20 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 
 [node name="Back" type="Button" parent="Server/VBoxContainer/Bar/Left"]
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="ServerNext" type="Button" parent="Server/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 unique_name_in_owner = true
 text = "Next"
+theme_type_variation = &"PrimaryButton"
 
 [node name="Device" parent="." instance=ExtResource("3_step")]
 visible = false
@@ -429,10 +465,12 @@ title = "Device"
 
 [node name="NameRow" type="HBoxContainer" parent="Device/VBoxContainer/Content"]
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="Label" type="Label" parent="Device/VBoxContainer/Content/NameRow"]
 layout_mode = 2
 text = "Name"
+theme_type_variation = &"Strong"
 
 [node name="DeviceHostname" type="LineEdit" parent="Device/VBoxContainer/Content/NameRow"]
 unique_name_in_owner = true
@@ -452,6 +490,7 @@ autowrap_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"ListRow"
 
 [node name="DevicePassword" type="LineEdit" parent="Device/VBoxContainer/Content/DeviceKey"]
 unique_name_in_owner = true
@@ -463,6 +502,7 @@ secret = true
 [node name="Sign" type="Button" parent="Device/VBoxContainer/Content/DeviceKey"]
 layout_mode = 2
 text = "Sign"
+theme_type_variation = &"PrimaryButton"
 
 [node name="DeviceStatus" type="Label" parent="Device/VBoxContainer/Content"]
 unique_name_in_owner = true
@@ -474,12 +514,14 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 4
 text = "Back"
+theme_type_variation = &"PlainButton"
 
 [node name="Finish" type="Button" parent="Device/VBoxContainer/Bar/Right"]
 layout_mode = 2
 size_flags_vertical = 4
 unique_name_in_owner = true
 text = "Claim this machine"
+theme_type_variation = &"PrimaryButton"
 
 [node name="ClaimCheck" type="Timer" parent="."]
 unique_name_in_owner = true
@@ -525,7 +567,6 @@ filters = PackedStringArray("*.code ; Claim codes", "* ; Any file")
 [connection signal="pressed" from="Device/VBoxContainer/Bar/Right/Finish" to="." method="_on_finish_pressed"]
 [connection signal="timeout" from="ClaimCheck" to="." method="_on_claim_check_timeout"]
 [connection signal="file_selected" from="CodeDialog" to="." method="_on_code_dialog_file_selected"]
-
 [editable path="Welcomne"]
 [editable path="Screen"]
 [editable path="Network"]

@@ -1,4 +1,4 @@
-extends HSplitContainer
+extends HBoxContainer
 ## Songs at the left, the chosen one at the right.
 
 func show_songs(songs:Array, empty := "No songs here.") -> void:

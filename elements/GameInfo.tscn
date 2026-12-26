@@ -1,121 +1,136 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://elements/GameInfo.gd" id="1"]
-[ext_resource type="StyleBox" path="res://menu.tres" id="2"]
 [ext_resource type="PackedScene" path="res://elements/placeholder_art.tscn" id="3"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/close.svg" id="td_close"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/play.svg" id="td_play"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/download.svg" id="td_download"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/card.svg" id="td_card"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/remove.svg" id="td_remove"]
 
-[node name="GameInfo" type="Panel"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -650.0
-offset_top = -300.0
-offset_right = 650.0
-offset_bottom = 260.0
+[node name="GameInfo" type="PanelContainer"]
+custom_minimum_size = Vector2(340, 0)
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="Shade" type="Panel" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_styles/panel = ExtResource("2")
-
-[node name="Columns" type="HBoxContainer" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = 30.0
-offset_right = -30.0
-offset_bottom = -30.0
-theme_override_constants/separation = 30
-
-[node name="Placeholder" parent="Columns" instance=ExtResource("3")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(375, 0)
+[node name="Column" type="VBoxContainer" parent="."]
+theme_type_variation = &"CardColumn"
 layout_mode = 2
 
-[node name="Text" type="VBoxContainer" parent="Columns"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
+[node name="Art" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
 
-[node name="Top" type="HBoxContainer" parent="Columns/Text"]
-
-[node name="Title" type="Label" parent="Columns/Text/Top"]
+[node name="Placeholder" parent="Column/Art" instance=ExtResource("3")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 36
-text = "Game Title"
-clip_text = true
-uppercase = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Close" type="Button" parent="Columns/Text/Top"]
-text = "Close"
-flat = true
+[node name="Close" type="Button" parent="Column/Art"]
+theme_type_variation = &"IconButton"
+icon = ExtResource("td_close")
+tooltip_text = "Close"
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -52.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 52.0
+grow_horizontal = 0
 
-[node name="Company" type="Label" parent="Columns/Text"]
-unique_name_in_owner = true
-text = "Company"
-
-[node name="HSeparator" type="HSeparator" parent="Columns/Text"]
-
-[node name="Facts" type="Label" parent="Columns/Text"]
+[node name="Title" type="Label" parent="Column"]
 unique_name_in_owner = true
 autowrap_mode = 3
+theme_type_variation = &"PageTitle"
+text = "Game Title"
+layout_mode = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Columns/Text"]
+[node name="Company" type="Label" parent="Column"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+text = "Company"
+layout_mode = 2
+
+[node name="Facts" type="Label" parent="Column"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_type_variation = &"SmallNote"
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Column"]
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+layout_mode = 2
 
-[node name="About" type="Label" parent="Columns/Text/Scroll"]
+[node name="About" type="Label" parent="Column/Scroll"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 autowrap_mode = 3
+layout_mode = 2
 
-[node name="Note" type="Label" parent="Columns/Text"]
+[node name="Note" type="Label" parent="Column"]
 unique_name_in_owner = true
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+layout_mode = 2
 
-[node name="Progress" type="ProgressBar" parent="Columns/Text"]
+[node name="Progress" type="ProgressBar" parent="Column"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Columns/Text"]
-theme_override_constants/separation = 20
+[node name="Buttons" type="VBoxContainer" parent="Column"]
+theme_type_variation = &"ButtonColumn"
+layout_mode = 2
 
-[node name="Play" type="Button" parent="Columns/Text/Buttons"]
+[node name="Play" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 42)
+theme_type_variation = &"PrimaryButton"
+icon = ExtResource("td_play")
 text = "Play"
+layout_mode = 2
 
-[node name="Download" type="Button" parent="Columns/Text/Buttons"]
+[node name="Download" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 42)
+theme_type_variation = &"PrimaryButton"
+icon = ExtResource("td_download")
 text = "Download"
+layout_mode = 2
 
-[node name="Buy" type="Button" parent="Columns/Text/Buttons"]
+[node name="Buy" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 42)
+theme_type_variation = &"PrimaryButton"
+icon = ExtResource("td_card")
 text = "Buy"
+layout_mode = 2
 
-[node name="Favorite" type="CheckButton" parent="Columns/Text/Buttons"]
+[node name="More" type="HBoxContainer" parent="Column/Buttons"]
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="Favorite" type="CheckButton" parent="Column/Buttons/More"]
 unique_name_in_owner = true
-text = "Favorite"
-
-[node name="Spacer" type="Control" parent="Columns/Text/Buttons"]
 size_flags_horizontal = 3
+text = "Favorite"
+layout_mode = 2
 
-[node name="Remove" type="Button" parent="Columns/Text/Buttons"]
+[node name="Remove" type="Button" parent="Column/Buttons/More"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 42)
+theme_type_variation = &"PlainButton"
+icon = ExtResource("td_remove")
 text = "Remove"
+layout_mode = 2
 
-[connection signal="pressed" from="Columns/Text/Top/Close" to="." method="_on_close_pressed"]
-[connection signal="pressed" from="Columns/Text/Buttons/Play" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="Columns/Text/Buttons/Download" to="." method="_on_download_pressed"]
-[connection signal="pressed" from="Columns/Text/Buttons/Buy" to="." method="_on_buy_pressed"]
-[connection signal="toggled" from="Columns/Text/Buttons/Favorite" to="." method="_on_favorite_toggled"]
-[connection signal="pressed" from="Columns/Text/Buttons/Remove" to="." method="_on_remove_pressed"]
+[connection signal="pressed" from="Column/Art/Close" to="." method="_on_close_pressed"]
+[connection signal="pressed" from="Column/Buttons/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Column/Buttons/Download" to="." method="_on_download_pressed"]
+[connection signal="pressed" from="Column/Buttons/Buy" to="." method="_on_buy_pressed"]
+[connection signal="toggled" from="Column/Buttons/More/Favorite" to="." method="_on_favorite_toggled"]
+[connection signal="pressed" from="Column/Buttons/More/Remove" to="." method="_on_remove_pressed"]

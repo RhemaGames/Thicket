@@ -44,6 +44,7 @@ enabled=PackedStringArray("res://addons/thicket_sdk/plugin.cfg")
 
 [gui]
 
+theme/custom="res://addons/thicket_design/themes/light.tres"
 theme/use_hidpi=true
 
 [input]

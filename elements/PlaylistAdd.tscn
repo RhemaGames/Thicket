@@ -1,132 +1,111 @@
-[gd_scene load_steps=4 format=3 uid="uid://b6tk4xy51523o"]
+[gd_scene format=3 uid="uid://b6tk4xy51523o"]
 
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/music.svg" id="td_music"]
 [ext_resource type="Script" uid="uid://ddhycqrmr3g87" path="res://elements/PlaylistAdd.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://d2f2u5kc018nl" path="res://icon.png" id="2"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="5"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/placeholder.tscn" id="td_placeholder"]
 
-[node name="PlaylistAdd" type="Panel"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -175.0
-offset_top = -210.0
-offset_right = 175.0
-offset_bottom = 210.0
-custom_minimum_size = Vector2(350, 350)
-pivot_offset = Vector2(316.078, 86.5961)
+[node name="PlaylistAdd" type="Control"]
 script = ExtResource("1")
-
-[node name="Panel" type="Panel" parent="."]
-self_modulate = Color(0.0352941, 0.0352941, 0.0352941, 0.521569)
-show_behind_parent = true
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.83179
-offset_top = 6.99811
-offset_right = 5.83179
-offset_bottom = 6.99811
-mouse_filter = 2
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Control" type="Control" parent="."]
-anchor_top = 1.0
+[node name="Shade" type="Panel" parent="."]
+theme_type_variation = &"Shade"
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 2.5
-offset_top = -35.0
-offset_right = 2.5
-offset_bottom = -3.0
-custom_minimum_size = Vector2(0, 32)
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Cancel" type="Button" parent="Control"]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 5.1192
-offset_top = -9.93118
-offset_right = 59.1192
-offset_bottom = 11.0688
-text = "Cancel"
-
-[node name="Add" type="Button" parent="Control"]
-anchor_left = 1.0
-anchor_top = 0.5
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -72.0
-offset_top = -10.0
-offset_right = -6.0
-offset_bottom = 11.0
-pivot_offset = Vector2(32.8605, -0.16687)
-text = "Add"
-
-[node name="OptionButton" type="OptionButton" parent="Control"]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -111.395
-offset_top = -72.0
-offset_right = 105.935
-offset_bottom = -45.0
-custom_minimum_size = Vector2(217.33, 0)
-text = "Play List"
-alignment = 1
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="TextureRect" type="TextureRect" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -127.5
-offset_top = -85.0
-offset_right = 128.5
-offset_bottom = 171.0
-custom_minimum_size = Vector2(256, 256)
-texture = ExtResource("2")
+[node name="Box" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(380, 0)
+theme_type_variation = &"Float"
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Center/Box"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Box/Column"]
+theme_type_variation = &"PageTitle"
+text = "Add to a play list"
+layout_mode = 2
+
+[node name="Song" type="HBoxContainer" parent="Center/Box/Column"]
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Center/Box/Column/Song"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+stretch_mode = 6
 expand_mode = 1
+layout_mode = 2
 
-[node name="title" type="Label" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -144.0
-offset_top = -30.0
-offset_right = 144.0
-offset_bottom = 18.0
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 22
-text = "Song Title"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-max_lines_visible = 2
-
-[node name="artist" type="Label" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -142.5
-offset_top = 30.0
-offset_right = 145.5
-offset_bottom = 50.0
-text = "Song Title"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-max_lines_visible = 1
-
-[node name="Label" type="Label" parent="."]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+[node name="Placeholder" parent="Center/Box/Column/Song/TextureRect" instance=ExtResource("td_placeholder")]
+mouse_filter = 2
+kind = "Music"
+icon_size = 28
+icon = ExtResource("td_music")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -80.0
-offset_top = -110.0
-offset_right = 80.0
-offset_bottom = -88.0
-text = "Add to play list"
-horizontal_alignment = 1
-vertical_alignment = 1
+grow_horizontal = 2
+grow_vertical = 2
 
-[connection signal="pressed" from="Control/Cancel" to="." method="_on_Cancel_pressed"]
-[connection signal="pressed" from="Control/Add" to="." method="_on_Button_pressed"]
+[node name="Text" type="VBoxContainer" parent="Center/Box/Column/Song"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TextColumn"
+layout_mode = 2
+
+[node name="title" type="Label" parent="Center/Box/Column/Song/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"Strong"
+text = "Song Title"
+layout_mode = 2
+
+[node name="artist" type="Label" parent="Center/Box/Column/Song/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"SmallNote"
+text = "Artist"
+layout_mode = 2
+
+[node name="OptionButton" type="OptionButton" parent="Center/Box/Column"]
+unique_name_in_owner = true
+text = "Play List"
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Box/Column"]
+alignment = 2
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="Center/Box/Column/Buttons"]
+theme_type_variation = &"PlainButton"
+text = "Cancel"
+layout_mode = 2
+
+[node name="Add" type="Button" parent="Center/Box/Column/Buttons"]
+theme_type_variation = &"PrimaryButton"
+text = "Add"
+layout_mode = 2
+
+[connection signal="pressed" from="Center/Box/Column/Buttons/Cancel" to="." method="_on_Cancel_pressed"]
+[connection signal="pressed" from="Center/Box/Column/Buttons/Add" to="." method="_on_Button_pressed"]

@@ -1,20 +1,14 @@
 extends Node
-## The desktop's shared state (the Thicket autoload of the 2020 app, brought back in 0.4.5, 409): its colours,
+## The desktop's shared state (the Thicket autoload of the 2020 app, brought back in 0.4.5, 409): its
 ## settings, and what this computer keeps: favourites, recent games, playlists and song plays. It does nothing on an
 ## arcade until begin() is called, which only MainWindow does.
-
-const music_color = Color("#6A1B5D")
-const app_color = Color("#1B6A28")
-const social_color = Color("#6A501B")
-const games_color = Color("#1B356A")
-const settings_color = Color("#7C356B")
 
 ## Where people publish games and look after their company (G12).
 const DASHBOARD = "https://app.rhemagames.com"
 const SETTINGS = "user://settings.dat"
 const DATABASE = "user://database"
 const FOLDERS = ["user://cache", "user://cache/Img", "user://database", "user://games", "user://playlists"]
-const SETTINGS_DEFAULTS = {"creatorMode": false, "privacy_before": {}, "MusicFolder": "", "Apps": false, "welcomed": false}
+const SETTINGS_DEFAULTS = {"creatorMode": false, "privacy_before": {}, "MusicFolder": "", "Apps": false, "look": "system", "welcomed": false}
 const RECENT_MAX = 50
 
 signal settings_changed()
@@ -22,8 +16,6 @@ signal settings_changed()
 ## "liked_songs", "recent_songs", "favourite_apps", "plays" or "playlists".
 signal list_changed(list_name:String)
 
-## The colour of the nav button the mouse is on.
-var selected_color = Color(0.8, 0.8, 0.8)
 var settings:Dictionary = SETTINGS_DEFAULTS.duplicate()
 var _lists := {}
 
@@ -53,6 +45,10 @@ func logged_in() -> bool:
 	return user_id() != ""
 
 #### Settings
+
+## System, Light or Dark, for every window.
+func apply_look() -> void:
+	preload("res://addons/thicket_design/theme_mode.gd").apply(get_tree().root, settings.look)
 
 func settings_load() -> void:
 	settings = SETTINGS_DEFAULTS.duplicate()

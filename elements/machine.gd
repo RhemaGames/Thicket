@@ -7,6 +7,7 @@ extends CanvasLayer
 ## from Mgr.
 
 const ThicketOS = preload("res://Backend/thicket_os.gd")
+const Look = preload("res://Backend/look.gd")
 const AppMode = preload("res://Backend/app_mode.gd")
 const ServerAddress = preload("res://addons/thicket_sdk/network/server_address.gd")
 
@@ -17,6 +18,7 @@ var is_owner := false  # the login is the company's owner
 var _asked := false  # this panel logged in, and waits for the answers
 
 func _ready() -> void:
+	%ThemeChoice.mode = Look.saved()
 	%ScreenTitle.visible = ThicketOS.available()  # the screen turns only on Thicket-OS
 	%Turns.visible = ThicketOS.available()
 	Service.from_peer.connect(_on_from_peer)
@@ -37,6 +39,11 @@ func _on_password_text_submitted(_t:String) -> void:
 func _turn(rotation:String) -> void:
 	%Status.text = "Turning…"
 	ThicketOS.ask({"DISPLAY_ROTATION": rotation}, func(err): %Status.text = "Turned." if err == "" else "Couldn't turn it: " + err)
+
+## Light or dark, kept on this machine.
+func _on_look_chosen(mode:String) -> void:
+	Look.save(mode)
+	Look.apply(get_tree().root)
 
 func _on_start_over_pressed() -> void:
 	%Confirm.visible = true

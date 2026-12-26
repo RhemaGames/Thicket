@@ -27,6 +27,7 @@ func _screens(size:Vector2i) -> void:
 	root.add_child(vp)
 	var scene = load("res://BG/loading.tscn").instantiate()
 	vp.add_child(scene)
+	load("res://addons/thicket_design/theme_mode.gd").apply(root, OS.get_environment("MODE") if OS.get_environment("MODE") != "" else "dark")
 	await create_timer(1.0).timeout
 	var setup = scene.get_node("Setup")
 	if tag == "portrait":  # 233: an unclaimed arcade's setup shows by itself (the layer starts hidden in loading.tscn)
@@ -544,6 +545,6 @@ func _same_frame(setup, tag:String) -> void:
 		setup._show(p)
 		await create_timer(0.1).timeout
 		var bar = p.get_node("VBoxContainer/Bar")
-		ok("%s: 406: %s has the steps' frame" % [tag, p.title], p.size == Vector2(400, 600) and p.get_node("%Title").text != "Step"
-			and p.get_node("VBoxContainer/HSeparator").visible and bar.size.y == 42.0
+		ok("%s: 406: %s has the steps' frame" % [tag, p.title], p.size == Vector2(460, 710) and p.get_node("%Title").text != "Step"
+			and p.get_node("VBoxContainer/HSeparator").visible and bar.size.y == 49.0
 			and !bar.find_children("*", "Button", true, false).is_empty(), [p.size, bar.size])

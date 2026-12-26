@@ -22,7 +22,7 @@ func show_game(g:Dictionary, banner:Texture2D, is_favourite:bool, plays:int, avo
 	set_banner(banner)
 	_quiet = true
 	%Favourite.button_pressed = is_favourite
-	%Favourite.text = "★ Favourite" if is_favourite else "☆ Favourite"
+	%Favourite.text = "A favourite" if is_favourite else "Favourite"
 	_quiet = false
 	%Play.disabled = false
 	%Favourite.disabled = false
@@ -66,6 +66,6 @@ func _on_play_pressed() -> void:
 		play.emit(game)
 
 func _on_favourite_toggled(on:bool) -> void:
-	%Favourite.text = "★ Favourite" if on else "☆ Favourite"
+	%Favourite.text = "A favourite" if on else "Favourite"
 	if !_quiet and !game.is_empty():
 		favourite.emit(game, on)

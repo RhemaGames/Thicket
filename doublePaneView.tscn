@@ -1,40 +1,31 @@
-[gd_scene load_steps=3 format=3 uid="uid://bm08mvpg425c5"]
+[gd_scene format=3 uid="uid://bm08mvpg425c5"]
 
 [ext_resource type="Script" path="res://elements/song_list.gd" id="song_list"]
 [ext_resource type="Script" uid="uid://hqoep55vyc7p" path="res://doublePaneView.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://duqn3xfir7vf1" path="res://elements/MusicInfo.tscn" id="2"]
 
-[node name="doublePaneView" type="HSplitContainer"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_vertical = 2
-split_offset = 140
-dragger_visibility = 2
+[node name="doublePaneView" type="HBoxContainer"]
+theme_type_variation = &"WideRow"
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="Panel" type="Panel" parent="."]
-self_modulate = Color(1, 1, 1, 0.513726)
-offset_right = 1340.0
-offset_bottom = 1060.0
-custom_minimum_size = Vector2(1200, 800)
+[node name="Panel" type="PanelContainer" parent="."]
+size_flags_horizontal = 3
+theme_type_variation = &"RowsCard"
+layout_mode = 2
 
 [node name="listView" type="ScrollContainer" parent="Panel"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 3.0
-offset_bottom = -26.0
-custom_minimum_size = Vector2(500, 500)
+horizontal_scroll_mode = 0
+layout_mode = 2
 
 [node name="list" type="VBoxContainer" parent="Panel/listView"]
 size_flags_horizontal = 3
+theme_type_variation = &"RowsColumn"
 script = ExtResource("song_list")
-theme_override_constants/separation = 0
+layout_mode = 2
 
 [node name="MusicInfo" parent="." instance=ExtResource("2")]
-offset_left = 1340.0
-offset_right = 1900.0
-offset_bottom = 1060.0
-custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
 
 [node name="resize_timer" type="Timer" parent="."]
 wait_time = 0.1

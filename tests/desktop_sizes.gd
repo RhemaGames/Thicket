@@ -15,6 +15,7 @@ func _init() -> void:
 	current_scene._on_desktop_pressed()
 	await wait(0.8)
 	main = current_scene
+	look()
 	main.get_node("Loading").finish()
 	await wait(1.0)
 	log_in()
@@ -37,7 +38,7 @@ func _init() -> void:
 		await shot("61-%s-store" % name)
 		main.get_node("Wizards/Login").open()
 		await wait(0.3)
-		var panel = rect("Wizards/Login/Box")
+		var panel = rect("Wizards/Login/%Box")
 		check(name + ": the login is in the middle", panel.get_center().distance_to(all / 2) < 80, [panel, all])
 		await shot("62-%s-login" % name)
 		main.get_node("Wizards/Login").hide()

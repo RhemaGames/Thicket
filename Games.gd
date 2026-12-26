@@ -9,6 +9,7 @@ const PlaceholderArt = preload("res://elements/placeholder_art.gd")
 const Tile = preload("res://elements/game_tile.gd")
 const EMPTY = {"Recent": "Games you play show here.", "Favorites": "No favorites yet: open a game and press Favorite.",
 	"Library": "No games yet. The Store has some.", "Search": "No game by that name.", "Store": "No games here yet."}
+const TITLES = {"Recent": "Recently played", "Favorites": "Your favorites", "Store": "Store", "Library": "Your games", "Search": "Search"}
 
 ## "Recent", "Favorites", "Store", "Library" or "Search".
 var part := "Library"
@@ -32,8 +33,8 @@ func _ready() -> void:
 func open_part(which:String) -> void:
 	part = which if which != "" else "Library"
 	%GameInfo.close()
-	$mainMenu.visible = part in ["Store", "Search"]
-	$Library.offset_left = $mainMenu.size.x + 10.0 if $mainMenu.visible else 5.0
+	%mainMenu.visible = part in ["Store", "Search"]
+	%title.text = TITLES[part]
 	if part == "Search":
 		%Find.grab_focus()
 	else:
@@ -119,7 +120,7 @@ func refresh() -> void:
 		return
 	var here = Library.installed()
 	var names = here.map(func(g): return g.rdns)
-	var games = games_of(part, catalog, here, owned, Thicket.list("favourites"), Thicket.list("recent_games"), genre if $mainMenu.visible else "", query)
+	var games = games_of(part, catalog, here, owned, Thicket.list("favourites"), Thicket.list("recent_games"), genre if %mainMenu.visible else "", query)
 	for c in %Cards.get_children():
 		%Cards.remove_child(c)
 		c.queue_free()
@@ -132,9 +133,8 @@ func refresh() -> void:
 		card.show_state("" if g.rdns in names else "Bought" if owned.has(g.rdns) else "In the store" if part != "Store" else "")
 		card.chosen.connect(_on_card_chosen)
 		_cover(card, g)
-	%Cards.columns = maxi(1, games.size())
-	$error.visible = games.is_empty()
-	$error.text = EMPTY[part] if part != "Store" or Service.connection.state == "connected" else "The store needs a connection."
+	%error.visible = games.is_empty()
+	%Says.text = EMPTY[part] if part != "Store" or Service.connection.state == "connected" else "The store needs a connection."
 	_show_genres()
 
 func _cover(card:Control, g:Dictionary) -> void:

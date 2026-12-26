@@ -1,9 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://elements/price_button.gd" id="1_pbtn"]
 
 [node name="PriceButton" type="Button"]
+theme_type_variation = &"PrimaryButton"
 text = "30 minutes play  $3.00"
 script = ExtResource("1_pbtn")
+layout_mode = 3
 
 [connection signal="pressed" from="." to="." method="_on_pressed"]

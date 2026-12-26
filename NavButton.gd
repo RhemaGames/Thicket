@@ -4,18 +4,19 @@ extends Control
 signal activeSet(title:String)
 
 var active := false
-var bgColor := Color(0.1, 1, 0.5)
-var icon := ""
-## The name, and the name as it's written down the button.
+## Which of the theme's section colours it has: Games, Music, Social, Apps or Settings.
+var section := "Games"
+var icon:Texture2D = null
 var title := ""
-var text := ""
 
 func _ready() -> void:
-	for n in [$background, $underlay, $Icon, $background/area]:
-		n.self_modulate = bgColor
-	$background/area.text = text
-	if icon != "":
-		$Icon.texture = load(icon)
+	$background.theme_type_variation = section + "Tab"
+	%Icon.theme_type_variation = section + "Icon"
+	$background/Column/area.theme_type_variation = section + "Small"
+	$background/Column/area.text = title
+	tooltip_text = title
+	if icon != null:
+		%Icon.texture = icon
 
 func _rise() -> void:
 	if active:
@@ -23,7 +24,6 @@ func _rise() -> void:
 	$AnimationPlayer.play("focus")
 	$AudioStreamPlayer2D.pitch_scale = 0.5 + 0.1 * (get_index() + 1)
 	$AudioStreamPlayer2D.play()
-	Thicket.selected_color = bgColor
 
 func _sink() -> void:
 	if !active and !has_focus():

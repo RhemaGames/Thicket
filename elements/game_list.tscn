@@ -3,19 +3,22 @@
 [ext_resource type="Script" path="res://elements/game_list.gd" id="1_glst"]
 [ext_resource type="PackedScene" path="res://elements/game_details.tscn" id="2_gdet"]
 [ext_resource type="PackedScene" path="res://elements/login_corner.tscn" id="3_lc"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/star.svg" id="td_star"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/clock.svg" id="td_clock"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/arcade.svg" id="td_arcade"]
 
 [sub_resource type="ButtonGroup" id="Filter"]
-
-[sub_resource type="StyleBoxFlat" id="Shade"]
-bg_color = Color(0.06, 0.07, 0.09, 0.93)
 
 [node name="GameList" type="CanvasLayer"]
 layer = 10
 visible = false
+visible = false
+layer = 10
 script = ExtResource("1_glst")
 
 [node name="Panel" type="PanelContainer" parent="."]
-theme_override_styles/panel = SubResource("Shade")
+theme_type_variation = &"Page"
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -23,134 +26,146 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
+theme_type_variation = &"PageMargin"
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
 
 [node name="Column" type="VBoxContainer" parent="Panel/Margin"]
+theme_type_variation = &"CardColumn"
 layout_mode = 2
-theme_override_constants/separation = 8
 
 [node name="Brand" type="HBoxContainer" parent="Panel/Margin/Column"]
+theme_type_variation = &"ListRow"
 layout_mode = 2
-theme_override_constants/separation = 10
 
 [node name="Logo" type="TextureRect" parent="Panel/Margin/Column/Brand"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
+layout_mode = 2
 
 [node name="LocationName" type="Label" parent="Panel/Margin/Column/Brand"]
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Games"
 text_overrun_behavior = 3
+theme_type_variation = &"PageTitle"
+text = "Games"
+layout_mode = 2
 
 [node name="PlayTime" type="Label" parent="Panel/Margin/Column/Brand"]
 unique_name_in_owner = true
 visible = false
+size_flags_vertical = 4
+theme_type_variation = &"OkLabel"
 layout_mode = 2
 
 [node name="Top" type="HFlowContainer" parent="Panel/Margin/Column"]
+theme_type_variation = &"TightFlow"
 layout_mode = 2
 
 [node name="ShowAll" type="Button" parent="Panel/Margin/Column/Top"]
+button_group = SubResource("Filter")
 unique_name_in_owner = true
-layout_mode = 2
 toggle_mode = true
 button_pressed = true
-button_group = SubResource("Filter")
+theme_type_variation = &"TabButton"
 text = "All games"
+layout_mode = 2
 
 [node name="ShowFavourites" type="Button" parent="Panel/Margin/Column/Top"]
-unique_name_in_owner = true
-layout_mode = 2
-toggle_mode = true
 button_group = SubResource("Filter")
-text = "★ Favourites"
+unique_name_in_owner = true
+toggle_mode = true
+theme_type_variation = &"TabButton"
+icon = ExtResource("td_star")
+text = "Favourites"
+layout_mode = 2
 
 [node name="ShowRecent" type="Button" parent="Panel/Margin/Column/Top"]
-unique_name_in_owner = true
-layout_mode = 2
-toggle_mode = true
 button_group = SubResource("Filter")
+unique_name_in_owner = true
+toggle_mode = true
+theme_type_variation = &"TabButton"
 text = "Recently played"
+layout_mode = 2
 
 [node name="BuyPlayTime" type="Button" parent="Panel/Margin/Column/Top"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
+icon = ExtResource("td_clock")
 text = "Buy play time"
+layout_mode = 2
 
 [node name="ThisMachine" type="Button" parent="Panel/Margin/Column/Top"]
 unique_name_in_owner = true
-layout_mode = 2
+theme_type_variation = &"PlainButton"
+icon = ExtResource("td_arcade")
 text = "This machine"
+layout_mode = 2
 
 [node name="PriceNote" type="Label" parent="Panel/Margin/Column"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
 text = "Loading prices…"
+layout_mode = 2
 
 [node name="Prices" type="HFlowContainer" parent="Panel/Margin/Column"]
 unique_name_in_owner = true
+theme_type_variation = &"CardFlow"
 layout_mode = 2
 
 [node name="Body" type="BoxContainer" parent="Panel/Margin/Column"]
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_type_variation = &"WideBox"
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Column/Body"]
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-size_flags_stretch_ratio = 2.0
-follow_focus = true
 horizontal_scroll_mode = 0
+follow_focus = true
+layout_mode = 2
 
 [node name="Grid" type="GridContainer" parent="Panel/Margin/Column/Body/Scroll"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
+theme_type_variation = &"CardGrid"
 columns = 3
+layout_mode = 2
 
-[node name="Empty" type="Label" parent="Panel/Margin/Column/Body"]
+[node name="Empty" type="PanelContainer" parent="Panel/Margin/Column/Body"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
 size_flags_horizontal = 3
-text = "No games here yet."
+size_flags_vertical = 4
+layout_mode = 2
+
+[node name="Says" type="Label" parent="Panel/Margin/Column/Body/Empty"]
+unique_name_in_owner = true
+autowrap_mode = 3
 horizontal_alignment = 1
+theme_type_variation = &"MutedLabel"
+text = "No games here yet."
+layout_mode = 2
 
 [node name="Side" type="BoxContainer" parent="Panel/Margin/Column/Body"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 12
 vertical = true
+theme_type_variation = &"WideBox"
+layout_mode = 2
 
 [node name="Details" parent="Panel/Margin/Column/Body/Side" instance=ExtResource("2_gdet")]
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+layout_mode = 2
 
 [node name="LoginCorner" parent="Panel/Margin/Column/Body/Side" instance=ExtResource("3_lc")]
 unique_name_in_owner = true
+size_flags_vertical = 8
 layout_mode = 2
 
 [connection signal="pressed" from="Panel/Margin/Column/Top/BuyPlayTime" to="." method="show_prices"]

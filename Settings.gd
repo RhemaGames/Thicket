@@ -27,7 +27,7 @@ func open_part(which:String) -> void:
 		return
 	which = which if PARTS.has(which) else "Account"
 	for p in PARTS:
-		$Panel.get_node(PARTS[p]).visible = p == which
+		%Panel.get_node(PARTS[p]).visible = p == which
 	if which == "Account" and Thicket.logged_in():
 		Service.get_profile()
 		Service.request_privacy()
@@ -132,6 +132,7 @@ func _show_settings() -> void:
 	%applications.set_pressed_no_signal(Thicket.settings.Apps)
 	%applications.disabled = !preload("res://Backend/linux_apps.gd").possible()
 	%MusicFolder.text = Thicket.music_folder()
+	%ThemeChoice.mode = Thicket.settings.look
 
 func _on_music_folder_submitted(path:String) -> void:
 	path = path.strip_edges()
@@ -144,6 +145,10 @@ func _on_music_folder_submitted(path:String) -> void:
 func _on_choose_pressed() -> void:
 	%FolderDialog.current_dir = Thicket.music_folder()
 	%FolderDialog.popup_centered_ratio(0.6)
+
+func _on_look_chosen(mode:String) -> void:
+	Thicket.set_setting("look", mode)
+	Thicket.apply_look()
 
 func _on_applications_toggled(on:bool) -> void:
 	Thicket.set_setting("Apps", on)

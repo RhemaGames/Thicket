@@ -22,6 +22,15 @@ script = ExtResource("8_kio")
 [node name="Backdrop" type="CanvasLayer" parent="."]
 layer = -10
 
+[node name="Page" type="Panel" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Page"
+
 [node name="BgA" type="TextureRect" parent="Backdrop"]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -100,8 +109,7 @@ anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_type_variation = &"SmallMargin"
 
 [node name="LoginCorner" parent="Corner/Edge" instance=ExtResource("20_lc")]
 layout_mode = 2

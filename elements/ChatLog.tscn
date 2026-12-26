@@ -1,83 +1,94 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://elements/ChatLog.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Img/mail-send-symbolic.svg" id="2"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/send.svg" id="td_send"]
 
 [node name="ChatLog" type="PanelContainer"]
-custom_minimum_size = Vector2(910, 500)
-clip_contents = true
 script = ExtResource("1")
+layout_mode = 3
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
 
 [node name="Title" type="Label" parent="VBoxContainer"]
 unique_name_in_owner = true
+theme_type_variation = &"CardTitle"
 text = "Chat"
-
-[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
 
 [node name="Empty" type="Label" parent="VBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
+autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_type_variation = &"MutedLabel"
+layout_mode = 2
 
 [node name="Question" type="VBoxContainer" parent="VBoxContainer"]
 unique_name_in_owner = true
 visible = false
-theme_override_constants/separation = 20
+theme_type_variation = &"CardColumn"
+layout_mode = 2
 
 [node name="Ask" type="Label" parent="VBoxContainer/Question"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
+autowrap_mode = 3
 horizontal_alignment = 1
-vertical_alignment = 2
+vertical_alignment = 1
+layout_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="VBoxContainer/Question"]
-theme_override_constants/separation = 20
 alignment = 1
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
 [node name="Yes" type="Button" parent="VBoxContainer/Question/Buttons"]
-custom_minimum_size = Vector2(120, 38)
+theme_type_variation = &"PrimaryButton"
 text = "Join"
+layout_mode = 2
 
 [node name="No" type="Button" parent="VBoxContainer/Question/Buttons"]
-custom_minimum_size = Vector2(120, 38)
 text = "No thanks"
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="VBoxContainer"]
 unique_name_in_owner = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+layout_mode = 2
 
 [node name="Messages" type="VBoxContainer" parent="VBoxContainer/Scroll"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_type_variation = &"CardColumn"
+layout_mode = 2
 
 [node name="Note" type="Label" parent="VBoxContainer"]
 unique_name_in_owner = true
+autowrap_mode = 3
+theme_type_variation = &"DangerLabel"
+layout_mode = 2
 
 [node name="InputArea" type="HBoxContainer" parent="VBoxContainer"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 45)
-theme_override_constants/separation = 10
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
 [node name="message" type="LineEdit" parent="VBoxContainer/InputArea"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 max_length = 2000
+layout_mode = 2
 
-[node name="Send" type="TextureButton" parent="VBoxContainer/InputArea"]
-custom_minimum_size = Vector2(36, 36)
-focus_mode = 2
-texture_normal = ExtResource("2")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Foot" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 60)
+[node name="Send" type="Button" parent="VBoxContainer/InputArea"]
+theme_type_variation = &"IconButton"
+icon = ExtResource("td_send")
+tooltip_text = "Send"
+layout_mode = 2
 
 [connection signal="pressed" from="VBoxContainer/Question/Buttons/Yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="VBoxContainer/Question/Buttons/No" to="." method="_on_no_pressed"]

@@ -9,19 +9,19 @@ const NavButton = preload("res://NavButton.tscn")
 var active_area := ""
 
 const MAIN = [
-	{"title": "Games", "icon": "res://Img/applications-games-symbolic.svg", "color": Thicket.games_color},
-	{"title": "Music", "icon": "res://Img/folder-music-symbolic.svg", "color": Thicket.music_color},
-	{"title": "Apps", "icon": "res://Img/view-grid-symbolic.svg", "color": Thicket.app_color},
-	{"title": "Social", "icon": "res://Img/avatar-default-symbolic.svg", "color": Thicket.social_color}]
+	{"title": "Games", "icon": preload("res://addons/thicket_design/icons/games.svg"), "section": "Games"},
+	{"title": "Music", "icon": preload("res://addons/thicket_design/icons/music.svg"), "section": "Music"},
+	{"title": "Apps", "icon": preload("res://addons/thicket_design/icons/apps.svg"), "section": "Apps"},
+	{"title": "Social", "icon": preload("res://addons/thicket_design/icons/groups.svg"), "section": "Social"}]
 ## Each page's buttons, in order: [title, icon].
 const AREAS = {
-	"music": [["Deck", "view-list"], ["Recent", "folder-recent"], ["Favorites", "user-bookmarks"], ["Play Lists", "playlist"],
-		["Library", "network-server"], ["Search", "edit-find"]],
-	"games": [["Recent", "folder-recent"], ["Favorites", "user-bookmarks"], ["Store", "gnome-software"], ["Library", "network-server"],
-		["Search", "edit-find"]],
-	"settings": [["Account", "avatar-default"], ["System", "folder"], ["Network", "network-workgroup"], ["Creator", "applications-engineering"]],
+	"music": [["Deck", preload("res://addons/thicket_design/icons/music.svg")], ["Recent", preload("res://addons/thicket_design/icons/clock.svg")], ["Favorites", preload("res://addons/thicket_design/icons/star.svg")],
+		["Play Lists", preload("res://addons/thicket_design/icons/list.svg")], ["Library", preload("res://addons/thicket_design/icons/folder.svg")], ["Search", preload("res://addons/thicket_design/icons/search.svg")]],
+	"games": [["Recent", preload("res://addons/thicket_design/icons/clock.svg")], ["Favorites", preload("res://addons/thicket_design/icons/star.svg")], ["Store", preload("res://addons/thicket_design/icons/store.svg")],
+		["Library", preload("res://addons/thicket_design/icons/games.svg")], ["Search", preload("res://addons/thicket_design/icons/search.svg")]],
+	"settings": [["Account", preload("res://addons/thicket_design/icons/account.svg")], ["System", preload("res://addons/thicket_design/icons/display.svg")], ["Network", preload("res://addons/thicket_design/icons/network.svg")],
+		["Creator", preload("res://addons/thicket_design/icons/tools.svg")]],
 	"apps": [], "social": []}
-const AREA_COLORS = {"music": Thicket.music_color, "games": Thicket.games_color, "settings": Thicket.settings_color}
 
 func _ready() -> void:
 	Thicket.settings_changed.connect(func(): nav_buttons(active_area))
@@ -32,11 +32,9 @@ static func buttons_for(area:String, apps:bool, creator:bool) -> Array:
 	if area == "main":
 		return MAIN.filter(func(b): return b.title != "Apps" or apps)
 	var out = []
-	var n = 0
 	for b in AREAS.get(area, []):
-		n += 1
 		if b[0] != "Creator" or creator:
-			out.append({"title": b[0], "icon": "res://Img/%s-symbolic.svg" % b[1], "color": color_phase(AREA_COLORS[area], n)})
+			out.append({"title": b[0], "icon": b[1], "section": area.capitalize()})
 	return out
 
 func nav_buttons(area:String) -> void:
@@ -47,8 +45,7 @@ func nav_buttons(area:String) -> void:
 	for b in buttons_for(area, Thicket.settings.Apps, Thicket.settings.creatorMode):
 		var note = NavButton.instantiate()
 		note.title = b.title
-		note.text = vert_words(b.title)
-		note.bgColor = b.color
+		note.section = b.section
 		note.icon = b.icon
 		$Main.add_child(note)
 		note.activeSet.connect(open)
@@ -68,15 +65,3 @@ func open(title:String) -> void:
 		return
 	main.get_node("WindowContainer/" + node).open_part(title)
 	main.get_node("TopBar/HBoxContainer2/Nav").text = title if node == "Settings" else "%s - %s" % [node, title]
-
-static func vert_words(word:String) -> String:
-	return "\n".join(word.split(""))
-
-## The page's colour, brighter for each button.
-static func color_phase(color:Color, shift:int) -> Color:
-	color.b *= shift
-	if shift % 2 == 0:
-		color.g *= shift
-	if shift % 3 == 0:
-		color.r *= shift
-	return color
