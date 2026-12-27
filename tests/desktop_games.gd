@@ -66,6 +66,78 @@ func list_tests() -> void:
 	check("a genre", ids.call(Games.games_of("Store", cat, here, {}, [], [], "Puzzle")) == ["r.a", "r.c"])
 	check("a search finds games here too", ids.call(Games.games_of("Search", cat, here, {}, [], [], "", "ze")) == ["r.z"])
 
+func file(uuid:String, review:String, at:int, version:String) -> Dictionary:
+	return {"uuid": uuid, "sha256": uuid.repeat(32).left(64), "size": 5242880, "status": "published", "type": "game", "signed_at": at, "review": review, "meta": {"version": version}}
+
+## Free games (454) and builds in review (465).
+func review_tests(games, info) -> void:
+	log_in()
+	main.get_node("Navi").open("Store")
+	var free = cfg("Kite Day", "Puzzle")
+	free.store["free"] = true
+	games.take_catalog({"com.sample.kite": free, "com.sample.sky": cfg("Sky Hell", "Bullet Hell")})
+	var states = {}
+	for c in games.get_node("%Cards").get_children():
+		states[c.game.rdns] = c.get_node("%State").text
+	check("454: a free game's card says so", states["com.sample.kite"] == "Free" and states["com.sample.sky"] == "", states)
+	games._on_card_chosen(games.catalog["com.sample.kite"])
+	info._on_from_peer(1, "files", {"app": "com.sample.kite", "type": "game", "files": [file("aa", "approved", 1, "1.0"), file("bb", "waiting", 2, "1.1")]})
+	check("454: nothing says Free before the price is known", !info.get_node("%Free").visible)
+	info._on_products(true, [], "com.sample.kite")
+	check("454: then its page says Free, with Download", info.get_node("%Free").visible and info.get_node("%Download").visible and !info.get_node("%Buy").visible)
+	check("465: the approved build is the one offered, and the waiting one is named", info.build.uuid == "aa" and info.get_node("%Review").text == "Version 1.1 is in review.", info.get_node("%Review").text)
+	await shot("24-game-free")
+	info._on_products(true, [{"uuid": "p", "ref": "com.sample.kite", "amount": 100, "currency": "usd"}], "com.sample.kite")
+	check("454: a price counts more", !info.get_node("%Free").visible and info.get_node("%Buy").visible)
+	info._on_from_peer(1, "files", {"app": "com.sample.kite", "type": "game", "files": [file("cc", "rejected", 3, "2"), file("bb", "waiting", 2, "1.1")]})
+	check("465: with none approved the waiting one says who has it, never a rejected one", info.build.uuid == "bb" and "only its company" in info.get_node("%Review").text)
+	check("no Reviews before this account may review", !main.get_node("Navi/Main").get_children().any(func(b): return b.title == "Reviews"))
+	var build = {"file_uuid": "f1", "company_uuid": "c1", "company_name": "Sample Games", "rdns": "com.sample.sky", "app_name": "Sky Hell", "type": "game", "name": "sky.zip",
+		"meta": {"version": "0.9"}, "size": 5242880, "signed_at": 5, "review": "", "note": null}
+	service().connection.features = ["review_reports"]
+	arrives("reviews", {"reviews": [build]})
+	check("465: a waiting build's card says In review", games.get_node("%Cards").get_children().any(func(c): return c.game.rdns == "com.sample.sky" and c.get_node("%State").text == "In review"))
+	main.get_node("Navi").open("Reviews")
+	arrives("reviews", {"reviews": [build, build.merged({"file_uuid": "f2", "app_name": "A game with quite a long name that goes on", "type": "update"}, true)]})
+	var page = games.get_node("%Reviews")
+	check("465: reviewers have the list", page.visible and page.get_node("%Rows").get_child_count() == 2)
+	await shot("25-reviews")
+	page.open(build)
+	var view = page.opened()
+	arrives("review_checks", {"file_uuid": "f1", "checks": [{"name": "Starts", "ok": true, "detail": ""}, {"name": "Icon", "ok": false, "detail": "none"}], "pending": false})
+	arrives("review_reports", {"file_uuid": "f1", "reports": [{"uuid": "r1", "app": "com.sample.sky", "version": "0.9", "user_uuid": "u2", "username": "kim", "displayname": "", "body": "**Good**, but level 2 is silent.", "media": [], "posted_at": 1764000000}]})
+	await wait(0.3)
+	await shot("26-review")
+	view.get_node("%Play").pressed.emit()
+	check("465: with no connection Play says so", view.get_node("%PlayNote").text.begins_with("It can't be downloaded") and !view.get_node("%Play").disabled)
+	view._wanted = true  # as if the question went out
+	view.show_play()
+	check("465: Play waits for the build", view.get_node("%Play").disabled and view.get_node("%Progress").visible)
+	var zipped = zip("user://sky.zip", {"run.sh": "#!/bin/sh\nsleep 2\n"})
+	var row = file("f1", "waiting", 5, "0.9")
+	row.uuid = "f1"
+	row.sha256 = "f".repeat(64)
+	arrives("files", {"app": "com.sample.sky", "type": "game", "status": "published", "files": [file("zz", "approved", 1, "0.1"), row]})
+	check("465: it downloads this very build", root.get_node("Thicket").downloading == row.sha256, view.get_node("%PlayNote").text)
+	arrives("file_downloaded", {"sha256": row.sha256, "path": zipped, "size": 1})
+	check("465: then starts it, apart from the installed games", games.pid > 0 and !view.here().is_empty() and Library.game("com.sample.sky").is_empty(), view.get_node("%PlayNote").text)
+	check("465: it isn't in Recent", !("com.sample.sky" in root.get_node("Thicket").list("recent_games")))
+	await wait(4.0)
+	check("465: Play again needs no download", view.get_node("%Play").text == "Play" and !view.get_node("%Play").disabled)
+	view.get_node("%Body").markdown = "Level **2** has no sound."
+	view._on_text_changed("")
+	page.open(build)
+	view = page.opened()
+	check("465: a report being written survives", view.get_node("%Body").markdown == "Level **2** has no sound.")
+	view._on_send_report_pressed()
+	check("465: it says it's sending", view.get_node("%SendReport").disabled)
+	arrives("review_report_saved", {"uuid": "r2", "file_uuid": "f1"})
+	check("465: and that it's sent", !view.get_node("%SendReport").disabled)
+	arrives("review_saved", {"file_uuid": "f1", "status": "approved"})
+	check("465: a decided build doesn't stay here", view.get_node("%Status").text == "Approved" and view.here().is_empty())
+	service().network_info.emit("error", {"kind": "review.list", "error": "Not allowed"})
+	check("465: without the right the page goes", games.part == "Library" and !page.visible)
+
 func _init() -> void:
 	await process_frame
 	library_tests()
@@ -109,5 +181,6 @@ func _init() -> void:
 	check("Remove asks first", !Library.game("com.sample.run").is_empty())
 	info._on_remove_pressed()
 	check("then removes it", Library.game("com.sample.run").is_empty())
+	await review_tests(games, info)
 	print("SUMMARY  desktop_games")
 	quit()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://crxkgf7ad2n6g" path="res://Games.gd" id="1"]
 [ext_resource type="PackedScene" path="res://elements/GameInfo.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://elements/reviews.tscn" id="21"]
 [ext_resource type="PackedScene" uid="uid://msshpaxtc7ge" path="res://elements/GameMedium.tscn" id="6"]
 [ext_resource type="Texture2D" uid="uid://dox5c6m48d3q3" path="res://Img/folder-recent-symbolic.svg" id="7"]
 [ext_resource type="Texture2D" uid="uid://bmuafa3o6bvwr" path="res://Img/user-bookmarks-symbolic.svg" id="8"]
@@ -122,6 +123,7 @@ text = "No Games"
 layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Row/Middle"]
+unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -134,6 +136,12 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"TileFlow"
+layout_mode = 2
+
+[node name="Reviews" parent="Margin/Row/Middle" instance=ExtResource("21")]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
 layout_mode = 2
 
 [node name="GameInfo" parent="Margin/Row" instance=ExtResource("20")]

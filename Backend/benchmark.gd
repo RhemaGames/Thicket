@@ -35,7 +35,7 @@ func run() -> void:
 	if vsync != -1:
 		DisplayServer.window_set_vsync_mode(vsync)
 	Engine.max_fps = cap
-	var scores = make_scores(fps2, fps3, sound_seconds(), float(Service.connection.get("rtt_ms", 0.0)) if Service.local_service else 0.0)
+	var scores = make_scores(fps2, fps3, sound_seconds(), float(Service.connection.get("rtt_ms", 0.0)) if str(Service.connection.state) == "connected" else 0.0)
 	running = false
 	finished.emit(scores)
 

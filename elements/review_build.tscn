@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/review_build.gd" id="review_build"]
+[ext_resource type="PackedScene" path="res://addons/godot_md/markdown_editor.tscn" id="markdown_editor"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/play.svg" id="i_play"]
+
+[node name="ReviewBuild" type="VBoxContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+script = ExtResource("review_build")
+
+[node name="Build" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Build"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Title" type="Label" parent="Build/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardTitle"
+autowrap_mode = 3
+
+[node name="About" type="Label" parent="Build/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Build/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ChecksTitle" type="Label" parent="Build/Box"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Automated checks"
+
+[node name="Checks" type="Label" parent="Build/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "Checking…"
+
+[node name="Progress" type="ProgressBar" parent="Build/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PlayNote" type="Label" parent="Build/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+
+[node name="Play" type="Button" parent="Build/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Download and play"
+icon = ExtResource("i_play")
+
+[node name="ReportsCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="ReportsCard"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Title" type="Label" parent="ReportsCard/Box"]
+layout_mode = 2
+theme_type_variation = &"CardTitle"
+text = "Reports"
+
+[node name="Help" type="Label" parent="ReportsCard/Box"]
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+text = "Read by reviewers and the company that made it, nobody else."
+
+[node name="Reports" type="VBoxContainer" parent="ReportsCard/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="MineTitle" type="Label" parent="ReportsCard/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Your report"
+
+[node name="Body" parent="ReportsCard/Box" instance=ExtResource("markdown_editor")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+line_breaks = true
+placeholder = "What works, what doesn't, and how to see it happen"
+
+[node name="ReportRow" type="HBoxContainer" parent="ReportsCard/Box"]
+layout_mode = 2
+theme_type_variation = &"TightRow"
+
+[node name="ReportNote" type="Label" parent="ReportsCard/Box/ReportRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+
+[node name="AddVideo" type="Button" parent="ReportsCard/Box/ReportRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Add a video"
+
+[node name="SendReport" type="Button" parent="ReportsCard/Box/ReportRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Send report"
+
+[node name="Decision" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Decision"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Title" type="Label" parent="Decision/Box"]
+layout_mode = 2
+theme_type_variation = &"CardTitle"
+text = "Decision"
+
+[node name="Help" type="Label" parent="Decision/Box"]
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+text = "Approved, it's sold and reaches arcades. The company sees the note either way."
+
+[node name="NoteField" type="VBoxContainer" parent="Decision/Box"]
+layout_mode = 2
+theme_type_variation = &"FormColumn"
+
+[node name="Label" type="Label" parent="Decision/Box/NoteField"]
+layout_mode = 2
+text = "Note for the company"
+
+[node name="Note" type="LineEdit" parent="Decision/Box/NoteField"]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 2000
+placeholder_text = "Level 2 has no sound"
+
+[node name="Buttons" type="HBoxContainer" parent="Decision/Box"]
+layout_mode = 2
+theme_type_variation = &"ListRow"
+
+[node name="Reject" type="Button" parent="Decision/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "Reject"
+
+[node name="Space" type="Control" parent="Decision/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Approve" type="Button" parent="Decision/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Approve"
+
+[node name="MediaDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Choose a file"
+file_mode = 0
+access = 2
+use_native_dialog = true
+
+[node name="CheckAgain" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 4.0
+one_shot = true
+
+[connection signal="image_requested" from="ReportsCard/Box/Body" to="." method="_on_picture_wanted"]
+[connection signal="link_clicked" from="ReportsCard/Box/Body" to="." method="_on_link_clicked"]
+[connection signal="changed" from="ReportsCard/Box/Body" to="." method="_on_text_changed"]
+[connection signal="pressed" from="ReportsCard/Box/ReportRow/AddVideo" to="." method="_on_add_video_pressed"]
+[connection signal="pressed" from="ReportsCard/Box/ReportRow/SendReport" to="." method="_on_send_report_pressed"]
+[connection signal="pressed" from="Decision/Box/Buttons/Approve" to="." method="_on_decide" binds= [true]]
+[connection signal="pressed" from="Decision/Box/Buttons/Reject" to="." method="_on_decide" binds= [false]]
+[connection signal="pressed" from="Build/Box/Play" to="." method="_on_play_pressed"]
+[connection signal="file_selected" from="MediaDialog" to="." method="_on_media_picked"]
+[connection signal="timeout" from="CheckAgain" to="." method="_ask_checks"]

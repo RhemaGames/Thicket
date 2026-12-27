@@ -74,6 +74,20 @@ size_flags_horizontal = 3
 autowrap_mode = 3
 layout_mode = 2
 
+[node name="Review" type="Label" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Strong"
+autowrap_mode = 3
+
+[node name="Free" type="Label" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Strong"
+text = "Free"
+
 [node name="Note" type="Label" parent="Column"]
 unique_name_in_owner = true
 autowrap_mode = 3
