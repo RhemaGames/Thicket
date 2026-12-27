@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/reviews.gd" id="reviews"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/refresh.svg" id="refresh"]
+
+[node name="Reviews" type="HBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"WideRow"
+script = ExtResource("reviews")
+
+[node name="List" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="List"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Head" type="HBoxContainer" parent="List/Box"]
+layout_mode = 2
+theme_type_variation = &"TightRow"
+
+[node name="ShowAll" type="CheckButton" parent="List/Box/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show reviewed too"
+
+[node name="Refresh" type="Button" parent="List/Box/Head"]
+layout_mode = 2
+tooltip_text = "Look again"
+theme_type_variation = &"IconButton"
+icon = ExtResource("refresh")
+
+[node name="Status" type="Label" parent="List/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="List/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="List/Box/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardColumn"
+
+[node name="Side" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="Side"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PlainButton"
+text = "All builds"
+icon = ExtResource("back")
+
+[node name="PickCard" type="PanelContainer" parent="Side"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Pick" type="Label" parent="Side/PickCard"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Choose a build at the left. Play it, write what you found, then approve or reject it."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BuildScroll" type="ScrollContainer" parent="Side"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[connection signal="toggled" from="List/Box/Head/ShowAll" to="." method="_on_show_all_toggled"]
+[connection signal="pressed" from="List/Box/Head/Refresh" to="." method="refresh"]
+[connection signal="pressed" from="Side/Back" to="." method="_on_back_pressed"]
+[connection signal="resized" from="." to="." method="_fit"]

@@ -18,6 +18,8 @@ var _loaded := false
 func _ready() -> void:
 	Thicket.settings_load()
 	Thicket.apply_look()
+	if Thicket.settings.full_screen:
+		Thicket.apply_full_screen()
 	$background/SubViewport.add_child(load("res://BG/dancing.tscn").instantiate())
 	Thicket.begin()
 	$background.resized.connect(_fit_background)
@@ -28,10 +30,7 @@ func _ready() -> void:
 
 func _input(event:InputEvent) -> void:
 	if event is InputEventKey and event.pressed and !event.echo and event.keycode in [KEY_F10, KEY_F11]:
-		var w = get_window()
-		w.mode = Window.MODE_WINDOWED if w.mode >= Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		if w.mode == Window.MODE_WINDOWED:
-			w.size = Vector2i(1280, 720)  # the project's own window is the arcade's square
+		Thicket.set_full_screen(get_window().mode < Window.MODE_FULLSCREEN)
 		get_viewport().set_input_as_handled()
 
 ## The background was drawn for a window of DRAWN: it covers a window of any other shape, without stretching.
@@ -98,10 +97,15 @@ func _on_Power_pressed() -> void:
 
 ## A game was started from here, or has ended: while one runs, nothing here moves or plays.
 func game_running(on:bool) -> void:
-	$background/SubViewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
-	$background.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	Thicket.playing = on
+	still(on)
 	if on:
 		$WindowContainer/Music.pause()
+
+## Stops the moving background, for a game or the benchmark.
+func still(on:bool) -> void:
+	$background/SubViewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+	$background.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 
 #### Starting and the login
 
@@ -112,6 +116,9 @@ func _on_Loading_alldone() -> void:
 	_loaded = true
 	$Loading.hide()
 	loading_complete.emit()
+	var first = Thicket.settings.start_page
+	if first in PAGES and page == "" and (first != "Apps" or Thicket.settings.Apps):
+		$Navi.open(first)
 	if !Thicket.logged_in() and Service.session_token == "":
 		$Wizards/Welcome.open()
 

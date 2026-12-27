@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/review_row.gd" id="review_row"]
+
+[node name="ReviewRow" type="Button"]
+custom_minimum_size = Vector2(200, 96)
+layout_mode = 3
+toggle_mode = true
+theme_type_variation = &"PickButton"
+script = ExtResource("review_row")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"CardMargin"
+
+[node name="Box" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_type_variation = &"TextColumn"
+
+[node name="Title" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Strong"
+text_overrun_behavior = 3
+
+[node name="About" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+text = "Waiting"

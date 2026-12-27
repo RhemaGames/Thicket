@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_md/markdown_editor.gd" id="1_edit"]
+[ext_resource type="PackedScene" path="res://addons/godot_md/markdown_label.tscn" id="2_label"]
+
+[node name="MarkdownEditor" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_edit")
+
+[node name="Toolbar" type="HFlowContainer" parent="."]
+layout_mode = 2
+
+[node name="Heading" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Heading"
+text = "H"
+
+[node name="Bold" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Bold"
+text = "B"
+
+[node name="Italic" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Italic"
+text = "I"
+
+[node name="Strike" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Strikethrough"
+text = "S"
+
+[node name="Code" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Code"
+text = "Code"
+
+[node name="Quote" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Quote"
+text = "Quote"
+
+[node name="Bullets" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Bulleted list"
+text = "List"
+
+[node name="Numbers" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Numbered list"
+text = "1. 2."
+
+[node name="Tasks" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Task list"
+text = "Tasks"
+
+[node name="Link" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Link"
+text = "Link"
+
+[node name="Table" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Table"
+text = "Table"
+
+[node name="Image" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Picture"
+text = "Picture"
+
+[node name="Panes" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Text" type="TextEdit" parent="Panes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+wrap_mode = 1
+
+[node name="PreviewScroll" type="ScrollContainer" parent="Panes"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Preview" parent="Panes/PreviewScroll" instance=ExtResource("2_label")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Delay" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.25
+one_shot = true
+
+[connection signal="pressed" from="Toolbar/Heading" to="." method="_on_heading_pressed"]
+[connection signal="pressed" from="Toolbar/Bold" to="." method="_on_bold_pressed"]
+[connection signal="pressed" from="Toolbar/Italic" to="." method="_on_italic_pressed"]
+[connection signal="pressed" from="Toolbar/Strike" to="." method="_on_strike_pressed"]
+[connection signal="pressed" from="Toolbar/Code" to="." method="_on_code_pressed"]
+[connection signal="pressed" from="Toolbar/Quote" to="." method="_on_quote_pressed"]
+[connection signal="pressed" from="Toolbar/Bullets" to="." method="_on_bullets_pressed"]
+[connection signal="pressed" from="Toolbar/Numbers" to="." method="_on_numbers_pressed"]
+[connection signal="pressed" from="Toolbar/Tasks" to="." method="_on_tasks_pressed"]
+[connection signal="pressed" from="Toolbar/Link" to="." method="_on_link_pressed"]
+[connection signal="pressed" from="Toolbar/Table" to="." method="_on_table_pressed"]
+[connection signal="pressed" from="Toolbar/Image" to="." method="_on_image_pressed"]
+[connection signal="text_changed" from="Panes/Text" to="." method="_on_text_changed"]
+[connection signal="link_clicked" from="Panes/PreviewScroll/Preview" to="." method="_on_preview_link_clicked"]
+[connection signal="timeout" from="Delay" to="." method="_preview"]

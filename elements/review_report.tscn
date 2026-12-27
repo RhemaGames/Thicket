@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/review_report.gd" id="review_report"]
+[ext_resource type="PackedScene" path="res://addons/godot_md/markdown_label.tscn" id="markdown_label"]
+
+[node name="ReviewReport" type="PanelContainer"]
+theme_type_variation = &"Inset"
+script = ExtResource("review_report")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Who" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+autowrap_mode = 3
+
+[node name="Text" parent="Box" instance=ExtResource("markdown_label")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+line_breaks = true
+
+[connection signal="link_clicked" from="Box/Text" to="." method="_on_link_clicked"]

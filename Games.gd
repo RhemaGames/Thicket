@@ -9,9 +9,9 @@ const PlaceholderArt = preload("res://elements/placeholder_art.gd")
 const Tile = preload("res://elements/game_tile.gd")
 const EMPTY = {"Recent": "Games you play show here.", "Favorites": "No favorites yet: open a game and press Favorite.",
 	"Library": "No games yet. The Store has some.", "Search": "No game by that name.", "Store": "No games here yet."}
-const TITLES = {"Recent": "Recently played", "Favorites": "Your favorites", "Store": "Store", "Library": "Your games", "Search": "Search"}
+const TITLES = {"Recent": "Recently played", "Favorites": "Your favorites", "Store": "Store", "Library": "Your games", "Search": "Search", "Reviews": "Reviews"}
 
-## "Recent", "Favorites", "Store", "Library" or "Search".
+## "Recent", "Favorites", "Store", "Library", "Search" or, for reviewers, "Reviews" (465).
 var part := "Library"
 var genre := ""
 var query := ""
@@ -28,6 +28,8 @@ func _ready() -> void:
 	Thicket.list_changed.connect(func(n): if n in ["favourites", "recent_games"] and part in ["Favorites", "Recent"]: refresh())
 	%GameInfo.play.connect(launch)
 	%GameInfo.changed.connect(refresh)
+	%Reviews.play.connect(start)
+	Thicket.access_changed.connect(_on_access_changed)
 	open_part("")
 
 func open_part(which:String) -> void:
@@ -35,6 +37,12 @@ func open_part(which:String) -> void:
 	%GameInfo.close()
 	%mainMenu.visible = part in ["Store", "Search"]
 	%title.text = TITLES[part]
+	%Reviews.visible = part == "Reviews"
+	%Scroll.visible = part != "Reviews"
+	if part == "Reviews":
+		%error.hide()
+		%Reviews.refresh()
+		return
 	if part == "Search":
 		%Find.grab_focus()
 	else:
@@ -60,6 +68,13 @@ func _on_from_peer(_id, type, data) -> void:
 				if is_instance_valid(card):
 					card.set_cover(data.texture)
 			_covers.erase(str(data.sha256))
+
+## Who may review changed, or which builds wait.
+func _on_access_changed() -> void:
+	if part == "Reviews" and !Thicket.reviewer:
+		open_part("")
+	else:
+		refresh()
 
 func take_catalog(c:Dictionary) -> void:
 	catalog.clear()
@@ -116,7 +131,7 @@ static func genres_of(g:Dictionary) -> Array:
 	return (list if list is Array else [list]).map(func(x): return str(x)).filter(func(x): return x != "")
 
 func refresh() -> void:
-	if !is_node_ready():
+	if !is_node_ready() or part == "Reviews":
 		return
 	var here = Library.installed()
 	var names = here.map(func(g): return g.rdns)
@@ -125,12 +140,14 @@ func refresh() -> void:
 		%Cards.remove_child(c)
 		c.queue_free()
 	_covers.clear()
+	var waiting = Thicket.waiting().map(func(b): return str(b.get("rdns", "")))
 	var avoid = PlaceholderArt.avoiding(games)
 	for g in games:
 		var card = GameBig.instantiate()
 		%Cards.add_child(card)
 		card.show_game(g, avoid.get(g.rdns, -1))
-		card.show_state("" if g.rdns in names else "Bought" if owned.has(g.rdns) else "In the store" if part != "Store" else "")
+		card.show_state("In review" if g.rdns in waiting else "" if g.rdns in names else "Bought" if owned.has(g.rdns)
+			else "In the store" if part != "Store" else "Free" if Service.says_free(g.config) else "")
 		card.chosen.connect(_on_card_chosen)
 		_cover(card, g)
 	%error.visible = games.is_empty()
@@ -191,14 +208,22 @@ func launch(rdns:String) -> void:
 	var g = Library.game(rdns)
 	if g.is_empty():
 		return
-	var c = Library.command(g)
-	pid = OS.create_process(c.program, c.args)
-	if pid == -1:
+	if !start(g):
 		%GameInfo.say("The game didn't start.")
 		return
 	Thicket.used("recent_games", rdns)
+
+## Starts g, as Library.game gives it. False if it can't.
+func start(g:Dictionary) -> bool:
+	if pid != -1 and OS.is_process_running(pid):
+		return false
+	var c = Library.command(g)
+	pid = OS.create_process(c.program, c.args)
+	if pid == -1:
+		return false
 	get_node("/root/MainWindow").game_running(true)
 	$Watch.start()
+	return true
 
 func _on_watch_timeout() -> void:
 	if pid != -1 and OS.is_process_running(pid):

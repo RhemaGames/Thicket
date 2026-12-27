@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/godot_md/markdown_label.gd" id="1_label"]
+
+[node name="MarkdownLabel" type="RichTextLabel"]
+size_flags_horizontal = 3
+theme_override_constants/table_h_separation = 0
+theme_override_constants/table_v_separation = 0
+bbcode_enabled = true
+fit_content = true
+selection_enabled = true
+script = ExtResource("1_label")

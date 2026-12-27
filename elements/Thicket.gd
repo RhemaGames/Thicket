@@ -8,7 +8,8 @@ const DASHBOARD = "https://app.rhemagames.com"
 const SETTINGS = "user://settings.dat"
 const DATABASE = "user://database"
 const FOLDERS = ["user://cache", "user://cache/Img", "user://database", "user://games", "user://playlists"]
-const SETTINGS_DEFAULTS = {"creatorMode": false, "privacy_before": {}, "MusicFolder": "", "Apps": false, "look": "system", "welcomed": false}
+const SETTINGS_DEFAULTS = {"creatorMode": false, "privacy_before": {}, "MusicFolder": "", "Apps": false, "look": "system", "welcomed": false,
+	"full_screen": false, "start_page": "", "benchmark": {}}  # benchmark: the last scores, and at
 const RECENT_MAX = 50
 
 signal settings_changed()
@@ -16,6 +17,22 @@ signal settings_changed()
 ## "liked_songs", "recent_songs", "favourite_apps", "plays" or "playlists".
 signal list_changed(list_name:String)
 
+## The account's companies, or whether it reviews builds and which wait, changed.
+signal access_changed()
+## A game was started from here, or ended.
+signal playing_changed()
+
+const NO_REVIEWER = ["Not allowed", "No reviewers on this network", "Login required", "Unknown message review.list"]  # a "no" that stands
+const ASK_AGAIN = 10.0  # s, after a question that failed any other way
+
+var companies:Array = []  # those the account owns or has a role in
+var reviewer := false     # it may review builds (465)
+var reviews:Array = []    # and these are the builds, as Service.request_reviews gives them
+var downloading := ""      # sha256 of the build being downloaded: one at a time
+var playing := false:
+	set(on):
+		playing = on
+		playing_changed.emit()
 var settings:Dictionary = SETTINGS_DEFAULTS.duplicate()
 var _lists := {}
 
@@ -24,6 +41,9 @@ func begin() -> void:
 	for f in FOLDERS:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(f))
 	settings_load()
+	Service.auth.connect(_on_auth)
+	Service.from_peer.connect(_on_from_peer)
+	Service.network_info.connect(_on_network_info)
 	Config.ensure_loaded()
 	Config.data["project"]["type"] = "app"  # an arcade's is "ui"
 	connect_service()
@@ -44,7 +64,64 @@ func user_id() -> String:
 func logged_in() -> bool:
 	return user_id() != ""
 
+## The builds that wait for review.
+func waiting() -> Array:
+	return reviews.filter(func(b): return !(str(b.get("review", "")) in ["approved", "rejected"]))
+
+func ask_reviews() -> void:
+	if logged_in():
+		Service.request_reviews()
+
+func _on_auth(type, _data) -> void:
+	if type == "login":
+		Service.request_companies()
+		ask_reviews()
+	elif type == "logout":
+		companies = []
+		reviewer = false
+		reviews = []
+		access_changed.emit()
+
+func _on_from_peer(_id, type, data) -> void:
+	match type:
+		"companies":
+			companies = data if data is Array else []
+			access_changed.emit()
+		"reviews":
+			reviewer = true
+			reviews = data.get("reviews", [])
+			access_changed.emit()
+		"review_saved":
+			ask_reviews()
+
+func _on_network_info(type, info) -> void:
+	if type != "error" or !(info is Dictionary) or !logged_in():
+		return
+	if str(info.get("kind", "")) == "review.list":
+		if str(info.get("error", "")) in NO_REVIEWER:
+			if reviewer:
+				reviewer = false
+				reviews = []
+				access_changed.emit()
+		else:
+			get_tree().create_timer(ASK_AGAIN).timeout.connect(ask_reviews)
+	elif str(info.get("kind", "")) == "company.list":
+		get_tree().create_timer(ASK_AGAIN).timeout.connect(func(): if logged_in(): Service.request_companies())
+
 #### Settings
+
+## Full screen (464a), now and at the next start.
+func set_full_screen(on:bool) -> void:
+	set_setting("full_screen", on)
+	apply_full_screen()
+
+func apply_full_screen() -> void:
+	var w = get_tree().root
+	if settings.full_screen == (w.mode >= Window.MODE_FULLSCREEN):
+		return
+	w.mode = Window.MODE_FULLSCREEN if settings.full_screen else Window.MODE_WINDOWED
+	if !settings.full_screen:
+		w.size = Vector2i(1280, 720)  # the project's own window is the arcade's square
 
 ## System, Light or Dark, for every window.
 func apply_look() -> void:

@@ -165,11 +165,12 @@ static func command(g:Dictionary) -> Dictionary:
 	return {"program": beside if FileAccess.file_exists(beside) else OS.get_executable_path(),
 		"args": PackedStringArray(["--fullscreen", "--main-pack", real(g.path)])}
 
-## The newest of a game's published builds ([method Service.request_files] rows), or {}.
-static func newest(files:Array) -> Dictionary:
+## The newest of a game's published builds ([method Service.request_files] rows) that passed review, or {}. Its company
+## and reviewers also get those that wait (465): with waiting, the newest of these.
+static func newest(files:Array, waiting := false) -> Dictionary:
 	var best = {}
 	for f in files:
-		if f is Dictionary and str(f.get("status", "")) == "published" and str(f.get("type", "")) == "game" \
+		if f is Dictionary and str(f.get("review", "")) in (["waiting"] if waiting else ["", "approved"]) and str(f.get("status", "")) == "published" and str(f.get("type", "")) == "game" \
 				and (best.is_empty() or int(f.get("signed_at", 0)) > int(best.get("signed_at", 0))):
 			best = f
 	return best

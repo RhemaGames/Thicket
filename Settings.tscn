@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="5"]
 [ext_resource type="Script" uid="uid://clpcngpv4oggc" path="res://elements/tabs/Profile.gd" id="13"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/folder.svg" id="td_folder"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/benchmark.svg" id="i_bench"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/reviews.svg" id="i_reviews"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/tools.svg" id="i_tools"]
 [ext_resource type="PackedScene" path="res://addons/thicket_design/components/theme_choice.tscn" id="td_theme_choice"]
 
 [node name="Settings" type="Control"]
@@ -179,6 +182,143 @@ theme_type_variation = &"MutedLabel"
 text = "Creator mode adds a Creator button here in settings. It opens the Thicket Dashboard in your browser, where you publish your own games and look after your company."
 layout_mode = 2
 
+[node name="ThicketContainer" type="ScrollContainer" parent="Margin/Panel"]
+visible = false
+horizontal_scroll_mode = 0
+layout_mode = 2
+
+[node name="Thicket" type="VBoxContainer" parent="Margin/Panel/ThicketContainer"]
+theme_type_variation = &"PageColumn"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ThicketContainer/Thicket"]
+theme_type_variation = &"PageTitle"
+text = "Thicket"
+layout_mode = 2
+
+[node name="Cards" type="HBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket"]
+theme_type_variation = &"WideRow"
+layout_mode = 2
+
+[node name="Left" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards"]
+theme_type_variation = &"PageColumn"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Folders" type="PanelContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="General4" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box"]
+theme_type_variation = &"CardTitle"
+text = "Music folder"
+layout_mode = 2
+
+[node name="aboutAdditionalFolders" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Thicket plays the music in this folder and the folders in it: OGG, MP3 and WAV files. It never changes them."
+layout_mode = 2
+
+[node name="Music" type="HBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box"]
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="MusicFolder" type="LineEdit" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box/Music"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+max_length = 255
+layout_mode = 2
+
+[node name="Choose" type="Button" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box/Music"]
+icon = ExtResource("td_folder")
+text = "Choose…"
+layout_mode = 2
+
+[node name="FolderNote" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_type_variation = &"DangerLabel"
+layout_mode = 2
+
+[node name="Programs" type="PanelContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="General2" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]
+theme_type_variation = &"CardTitle"
+text = "This computer’s apps"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Thicket can list, launch, and track local applications. However, this feature is currently only for Linux systems. "
+layout_mode = 2
+
+[node name="applications" type="CheckButton" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]
+unique_name_in_owner = true
+text = "Local Applications"
+layout_mode = 2
+
+[node name="Right" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards"]
+theme_type_variation = &"PageColumn"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Look" type="PanelContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Look"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Look/Box"]
+theme_type_variation = &"CardTitle"
+text = "Look"
+layout_mode = 2
+
+[node name="About" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Look/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "System follows the computer."
+layout_mode = 2
+
+[node name="ThemeChoice" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Look/Box" instance=ExtResource("td_theme_choice")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Start" type="PanelContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Start"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Start/Box"]
+theme_type_variation = &"CardTitle"
+text = "Start page"
+layout_mode = 2
+
+[node name="About" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Start/Box"]
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "What Thicket opens with."
+layout_mode = 2
+
+[node name="StartPage" type="OptionButton" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Start/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
 [node name="SystemContainer" type="ScrollContainer" parent="Margin/Panel"]
 visible = false
 horizontal_scroll_mode = 0
@@ -203,66 +343,51 @@ size_flags_horizontal = 3
 theme_type_variation = &"PageColumn"
 layout_mode = 2
 
-[node name="Folders" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
+[node name="Screen" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
 layout_mode = 2
 
-[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders"]
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Screen"]
 theme_type_variation = &"CardColumn"
 layout_mode = 2
 
-[node name="General4" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
+[node name="Title" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Screen/Box"]
 theme_type_variation = &"CardTitle"
-text = "Music folder"
+text = "Screen"
 layout_mode = 2
 
-[node name="aboutAdditionalFolders" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
-autowrap_mode = 3
+[node name="About" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Screen/Box"]
 theme_type_variation = &"MutedLabel"
-text = "Thicket plays the music in this folder and the folders in it: OGG, MP3 and WAV files. It never changes them."
-layout_mode = 2
-
-[node name="Music" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
-theme_type_variation = &"ListRow"
-layout_mode = 2
-
-[node name="MusicFolder" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-max_length = 255
-layout_mode = 2
-
-[node name="Choose" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music"]
-icon = ExtResource("td_folder")
-text = "Choose…"
-layout_mode = 2
-
-[node name="FolderNote" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
-unique_name_in_owner = true
 autowrap_mode = 3
-theme_type_variation = &"DangerLabel"
+text = "F10 and F11 switch it too. Thicket remembers it."
 layout_mode = 2
 
-[node name="Programs" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
+[node name="FullScreen" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Cards/Left/Screen/Box"]
+unique_name_in_owner = true
+text = "Full screen"
 layout_mode = 2
 
-[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs"]
+[node name="Machine" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Machine"]
 theme_type_variation = &"CardColumn"
 layout_mode = 2
 
-[node name="General2" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+[node name="General5" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Machine/Box"]
 theme_type_variation = &"CardTitle"
-text = "This computer’s apps"
+text = "This machine"
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+[node name="ArcadeInfo" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Machine/Box"]
 autowrap_mode = 3
 theme_type_variation = &"MutedLabel"
-text = "Thicket can list, launch, and track local applications. However, this feature is currently only for Linux systems. "
+text = "This is a personal computer. An arcade machine shows Thicket’s arcade screen full screen instead, and is looked after by a company."
 layout_mode = 2
 
-[node name="applications" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+[node name="Arcade" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Left/Machine/Box"]
 unique_name_in_owner = true
-text = "Local Applications"
+size_flags_horizontal = 8
+text = "Use this as an arcade machine"
 layout_mode = 2
 
 [node name="Right" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards"]
@@ -270,50 +395,99 @@ size_flags_horizontal = 3
 theme_type_variation = &"PageColumn"
 layout_mode = 2
 
-[node name="Look" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right"]
+[node name="Benchmark" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right"]
 layout_mode = 2
 
-[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look"]
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark"]
 theme_type_variation = &"CardColumn"
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box"]
+[node name="Title" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box"]
 theme_type_variation = &"CardTitle"
-text = "Look"
+text = "Benchmark"
 layout_mode = 2
 
-[node name="About" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box"]
-autowrap_mode = 3
+[node name="About" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box"]
 theme_type_variation = &"MutedLabel"
-text = "System follows the computer."
+autowrap_mode = 3
+text = "How well this computer runs games: the test arcade machines are graded with, so the numbers compare. Higher is better. It takes about 6 seconds and stays on this computer."
 layout_mode = 2
 
-[node name="ThemeChoice" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box" instance=ExtResource("td_theme_choice")]
+[node name="Scores" type="GridContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box"]
 unique_name_in_owner = true
+theme_type_variation = &"CardGrid"
+visible = false
+columns = 2
 layout_mode = 2
 
-[node name="Machine" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right"]
+[node name="2DName" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+size_flags_horizontal = 3
+text = "2D pictures"
 layout_mode = 2
 
-[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine"]
-theme_type_variation = &"CardColumn"
+[node name="Score2D" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+unique_name_in_owner = true
+text = "–"
+horizontal_alignment = 2
 layout_mode = 2
 
-[node name="General5" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
-theme_type_variation = &"CardTitle"
-text = "This machine"
+[node name="3DName" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+size_flags_horizontal = 3
+text = "3D scenes"
 layout_mode = 2
 
-[node name="ArcadeInfo" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
+[node name="Score3D" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+unique_name_in_owner = true
+text = "–"
+horizontal_alignment = 2
+layout_mode = 2
+
+[node name="SoundName" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+size_flags_horizontal = 3
+text = "Sound"
+layout_mode = 2
+
+[node name="ScoreSound" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+unique_name_in_owner = true
+text = "–"
+horizontal_alignment = 2
+layout_mode = 2
+
+[node name="NetworkName" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+size_flags_horizontal = 3
+text = "Network"
+layout_mode = 2
+
+[node name="ScoreNetwork" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+unique_name_in_owner = true
+text = "–"
+horizontal_alignment = 2
+layout_mode = 2
+
+[node name="TotalName" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+theme_type_variation = &"Strong"
+size_flags_horizontal = 3
+text = "Total"
+layout_mode = 2
+
+[node name="ScoreTotal" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/Scores"]
+unique_name_in_owner = true
+theme_type_variation = &"Strong"
+text = "–"
+horizontal_alignment = 2
+layout_mode = 2
+
+[node name="BenchmarkNote" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"SmallNote"
 autowrap_mode = 3
-theme_type_variation = &"MutedLabel"
-text = "This is a personal computer. An arcade machine shows Thicket’s arcade screen full screen instead, and is looked after by a company."
 layout_mode = 2
 
-[node name="Arcade" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
+[node name="RunBenchmark" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box"]
 unique_name_in_owner = true
 size_flags_horizontal = 8
-text = "Use this as an arcade machine"
+text = "Run benchmark"
+icon = ExtResource("i_bench")
 layout_mode = 2
 
 [node name="Old" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System"]
@@ -493,6 +667,31 @@ theme_type_variation = &"PageTitle"
 text = "Network"
 layout_mode = 2
 
+[node name="Who" type="PanelContainer" parent="Margin/Panel/NetworkContainer/Network"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/NetworkContainer/Network/Who"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/NetworkContainer/Network/Who/Box"]
+theme_type_variation = &"CardTitle"
+text = "Account"
+layout_mode = 2
+
+[node name="WhoAmI" type="Label" parent="Margin/Panel/NetworkContainer/Network/Who/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = ""
+layout_mode = 2
+
+[node name="EditAccount" type="Button" parent="Margin/Panel/NetworkContainer/Network/Who/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 8
+text = "Edit account"
+layout_mode = 2
+
 [node name="Card" type="PanelContainer" parent="Margin/Panel/NetworkContainer/Network"]
 layout_mode = 2
 
@@ -504,6 +703,11 @@ layout_mode = 2
 unique_name_in_owner = true
 autowrap_mode = 3
 theme_type_variation = &"CardTitle"
+layout_mode = 2
+
+[node name="Info" type="Label" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
+unique_name_in_owner = true
+autowrap_mode = 3
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
@@ -528,6 +732,92 @@ layout_mode = 2
 visible = false
 disabled = true
 text = "Store Originals (music / videos) "
+layout_mode = 2
+
+[node name="CompaniesTitle" type="Label" parent="Margin/Panel/NetworkContainer/Network"]
+unique_name_in_owner = true
+theme_type_variation = &"SectionLabel"
+text = "Your companies"
+layout_mode = 2
+
+[node name="Companies" type="VBoxContainer" parent="Margin/Panel/NetworkContainer/Network"]
+unique_name_in_owner = true
+theme_type_variation = &"PageColumn"
+layout_mode = 2
+
+[node name="ToolsContainer" type="ScrollContainer" parent="Margin/Panel"]
+visible = false
+horizontal_scroll_mode = 0
+layout_mode = 2
+
+[node name="Tools" type="VBoxContainer" parent="Margin/Panel/ToolsContainer"]
+theme_type_variation = &"PageColumn"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ToolsContainer/Tools"]
+theme_type_variation = &"PageTitle"
+text = "Tools"
+layout_mode = 2
+
+[node name="ReviewsTool" type="PanelContainer" parent="Margin/Panel/ToolsContainer/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ToolsContainer/Tools/ReviewsTool"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ToolsContainer/Tools/ReviewsTool/Box"]
+theme_type_variation = &"CardTitle"
+text = "Reviews"
+layout_mode = 2
+
+[node name="ReviewsWaiting" type="Label" parent="Margin/Panel/ToolsContainer/Tools/ReviewsTool/Box"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = ""
+layout_mode = 2
+
+[node name="OpenReviews" type="Button" parent="Margin/Panel/ToolsContainer/Tools/ReviewsTool/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 8
+text = "Open Reviews"
+icon = ExtResource("i_reviews")
+layout_mode = 2
+
+[node name="DashboardTool" type="PanelContainer" parent="Margin/Panel/ToolsContainer/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/ToolsContainer/Tools/DashboardTool"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/ToolsContainer/Tools/DashboardTool/Box"]
+theme_type_variation = &"CardTitle"
+text = "Your games and company"
+layout_mode = 2
+
+[node name="About" type="Label" parent="Margin/Panel/ToolsContainer/Tools/DashboardTool/Box"]
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "Publish games, set prices, write news and look after your company, its people and its places. Opens the Thicket Dashboard in your browser."
+layout_mode = 2
+
+[node name="OpenDashboard" type="Button" parent="Margin/Panel/ToolsContainer/Tools/DashboardTool/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 8
+text = "Open the Dashboard"
+icon = ExtResource("i_tools")
+layout_mode = 2
+
+[node name="NoTools" type="Label" parent="Margin/Panel/ToolsContainer/Tools"]
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "Nothing here yet. Tools show once you have a role in a company."
 layout_mode = 2
 
 [node name="mainMenu" type="Panel" parent="Margin/Panel"]
@@ -830,6 +1120,10 @@ offset_right = 1000.0
 offset_bottom = 44.0
 text = "Create"
 
+[node name="AskMembers" type="Timer" parent="."]
+wait_time = 2.5
+one_shot = true
+
 [node name="FolderDialog" type="FileDialog" parent="."]
 unique_name_in_owner = true
 title = "Music Folder"
@@ -843,9 +1137,16 @@ use_native_dialog = true
 [connection signal="pressed" from="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons/LogOut" to="." method="_on_log_out_pressed"]
 [connection signal="toggled" from="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard/Box/creatorMode" to="." method="_on_creatorMode_toggled"]
 [connection signal="toggled" from="Margin/Panel/AccountContainer/Account/Cards/More/PrivateCard/Box/privMode" to="." method="_on_privMode_toggled"]
-[connection signal="text_submitted" from="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music/MusicFolder" to="." method="_on_music_folder_submitted"]
-[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music/Choose" to="." method="_on_choose_pressed"]
-[connection signal="toggled" from="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box/applications" to="." method="_on_applications_toggled"]
-[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box/Arcade" to="." method="_on_arcade_pressed"]
+[connection signal="text_submitted" from="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box/Music/MusicFolder" to="." method="_on_music_folder_submitted"]
+[connection signal="pressed" from="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Folders/Box/Music/Choose" to="." method="_on_choose_pressed"]
+[connection signal="toggled" from="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box/applications" to="." method="_on_applications_toggled"]
+[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Left/Machine/Box/Arcade" to="." method="_on_arcade_pressed"]
 [connection signal="dir_selected" from="FolderDialog" to="." method="_on_music_folder_submitted"]
-[connection signal="chosen" from="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box/ThemeChoice" to="." method="_on_look_chosen"]
+[connection signal="chosen" from="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Look/Box/ThemeChoice" to="." method="_on_look_chosen"]
+[connection signal="item_selected" from="Margin/Panel/ThicketContainer/Thicket/Cards/Right/Start/Box/StartPage" to="." method="_on_start_page_selected"]
+[connection signal="toggled" from="Margin/Panel/SystemContainer/System/Cards/Left/Screen/Box/FullScreen" to="." method="_on_full_screen_toggled"]
+[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Right/Benchmark/Box/RunBenchmark" to="." method="_on_run_benchmark_pressed"]
+[connection signal="pressed" from="Margin/Panel/NetworkContainer/Network/Who/Box/EditAccount" to="." method="_on_edit_account_pressed"]
+[connection signal="pressed" from="Margin/Panel/ToolsContainer/Tools/ReviewsTool/Box/OpenReviews" to="." method="_on_open_reviews_pressed"]
+[connection signal="pressed" from="Margin/Panel/ToolsContainer/Tools/DashboardTool/Box/OpenDashboard" to="." method="_on_open_dashboard_pressed"]
+[connection signal="timeout" from="AskMembers" to="." method="_ask_members"]

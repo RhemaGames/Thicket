@@ -7,10 +7,10 @@ Written completely in Godot, Thicket is a one stop shop for Games,and Music. Thi
 
 Thicket is one app with two faces, and asks which it is at its first start:
 
-- **Your own computer:** the 2020 desktop, working again on Thicket's servers instead of OpenSeed: the games store and your library, your groups, news and history, and a player for the music you already have. Settings > System has the music folder, the switch for the programs on your computer, and "Use this as an arcade machine".
+- **Your own computer:** the 2020 desktop, working again on Thicket's servers instead of OpenSeed: the games store and your library, your groups, news and history, and a player for the music you already have. Settings has Thicket (music folder, this computer's apps, light or dark, start page), System (full screen, the arcades' benchmark, "Use this as an arcade machine"), Network (account, server, your companies with their locations and your rights) and, for company members and reviewers, Tools. Reviewers also get Games > Reviews: play a build that waits for review, write a report with pictures and videos, approve or reject it. Such builds are kept in `user://reviews`, apart from installed games, and go once they are decided.
 - **An arcade machine:** the arcade's menu, linked to Thicket-Service on the same machine. Thicket-OS and arcades from before 0.4.5 are always this, without being asked. On other machines "This machine" has the way back to the desktop.
 
-`Backend/app_mode.gd` decides; `start.tscn` asks. Tests, all with no network: `tests/start.sh` (which face opens), `tests/desktop.sh` (`TEST=desktop`, `desktop_account`, `desktop_games`, `desktop_music` or `desktop_social`: checks and pictures of the desktop's pages), `tests/portrait.sh` and `tests/setup_relink.sh` (the arcade).
+`Backend/app_mode.gd` decides; `start.tscn` asks. Tests, all with no network: `tests/start.sh` (which face opens), `tests/desktop.sh` (`TEST=desktop`, `desktop_account`, `desktop_games`, `desktop_music`, `desktop_pages`, `desktop_sizes` or `desktop_social`: checks and pictures of the desktop's pages), `tests/portrait.sh` and `tests/setup_relink.sh` (the arcade).
 
 # Current version 
 

@@ -17,6 +17,7 @@ var game:Dictionary = {}
 var owned := false
 var build:Dictionary = {}    # its newest published build, once known
 var product:Dictionary = {}  # what it's sold as, {} if it's free
+var in_review:Dictionary = {}  # the newest one that waits for review, for its company and reviewers (465)
 var _known := false          # its builds are in
 var _priced := false         # what it costs is in: until then nothing offers to download or buy it
 var _busy := ""              # sha256 of the download that's going, of this game or another
@@ -33,6 +34,7 @@ func open(g:Dictionary, is_owned:bool) -> void:
 	game = g
 	owned = is_owned
 	build = {}
+	in_review = {}
 	product = {}
 	_order = ""
 	_known = false
@@ -76,6 +78,11 @@ func _on_from_peer(_id, type, data) -> void:
 		"files":
 			if data.app is String and data.app == str(game.get("rdns", "-")) and data.type == "game":
 				build = Library.newest(data.files)
+				in_review = Library.newest(data.files, true)
+				if int(in_review.get("signed_at", 0)) < int(build.get("signed_at", 0)):
+					in_review = {}
+				if build.is_empty():
+					build = in_review
 				_known = true
 				_show()
 		"file_progress":
@@ -88,6 +95,7 @@ func _on_from_peer(_id, type, data) -> void:
 func _on_network_info(type, info) -> void:
 	if type == "error" and info is Dictionary and str(info.get("kind", "")) == "file.fetch" and _busy != "":
 		_busy = ""
+		Thicket.downloading = ""
 		_show()
 		say(str(info.error) if str(info.error) == NOT_BOUGHT else "The download stopped: %s. Press Download to go on." % info.error)
 
@@ -116,6 +124,11 @@ func _show() -> void:
 	%Download.visible = !build.is_empty() and (update or (!installed and _priced and !paid))
 	%Download.text = "Update" if update else "Download  " + String.humanize_size(int(build.get("size", 0)))
 	%Download.disabled = _busy != ""
+	%Free.visible = _priced and product.is_empty() and !installed and Service.says_free(game.get("config", {}))
+	%Review.visible = !in_review.is_empty()
+	if %Review.visible:
+		var version = Library.version_of(in_review)
+		%Review.text = "In review: only its company and reviewers have it." if build == in_review else "Version %s is in review." % version if version != "" else "A newer version is in review."
 	%Remove.disabled = _busy != ""
 	%Favorite.set_pressed_no_signal(Thicket.in_list("favourites", str(game.get("rdns", ""))))
 	%Progress.visible = _busy != "" and str(_busy_game.get("rdns", "")) == str(game.get("rdns", "-"))
@@ -125,10 +138,14 @@ func _show() -> void:
 func _on_download_pressed() -> void:
 	if build.is_empty() or _busy != "":
 		return
+	if Thicket.downloading != "":
+		say("Another download is running. Try again when it's done.")
+		return
 	if OS.get_name() != "Linux":
 		say("Thicket's games run on Linux only for now.")
 		return
 	_busy = str(build.sha256)
+	Thicket.downloading = _busy
 	_busy_game = game
 	_busy_build = build
 	%Progress.value = 0
@@ -143,6 +160,7 @@ func _install(path:String) -> void:
 	var err = Library.install(g.rdns, path, info)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_busy = ""
+	Thicket.downloading = ""
 	if str(game.get("rdns", "")) == g.rdns:
 		say(err if err != "" else "Ready to play.")
 	_show()
