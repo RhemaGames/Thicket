@@ -13,6 +13,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GODOT=${GODOT:-godot}
 command -v "$GODOT" >/dev/null || { echo "Godot not found; set GODOT=/path/to/godot" >&2; exit 1; }
 [ -f "$ROOT/addons/thicket_sdk/plugin.cfg" ] || { echo "thicket_sdk is missing: git submodule update --init" >&2; exit 1; }
+[ -f "$ROOT/addons/thicket_design/themes/light.tres" ] || { echo "thicket_design is missing: git submodule update --init" >&2; exit 1; }
 
 VERSION=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$ROOT/project.godot")
 NAME=thicket-arcade-${VERSION:?no config/version in project.godot}-linux-x86_64

@@ -8,6 +8,7 @@ signal loading_complete()
 const PAGES = ["Games", "Music", "Social", "Settings", "Apps"]
 const PAGE_IN = 3.0   # the animation's speed: the original's
 const PAGE_OUT = 5.0
+const DRAWN = Vector2i(1900, 1060)
 
 ## The page that's up, or "" for the background alone.
 var page := ""
@@ -15,6 +16,8 @@ var _next := ""  # the page to bring in once the last one is out
 var _loaded := false
 
 func _ready() -> void:
+	Thicket.settings_load()
+	Thicket.apply_look()
 	$background/SubViewport.add_child(load("res://BG/dancing.tscn").instantiate())
 	Thicket.begin()
 	$background.resized.connect(_fit_background)
@@ -31,9 +34,9 @@ func _input(event:InputEvent) -> void:
 			w.size = Vector2i(1280, 720)  # the project's own window is the arcade's square
 		get_viewport().set_input_as_handled()
 
-## The background was drawn for start.gd's DESKTOP_SIZE: it covers a window of any other shape, without stretching.
+## The background was drawn for a window of DRAWN: it covers a window of any other shape, without stretching.
 func _fit_background() -> void:
-	var drawn = Vector2(preload("res://start.gd").DESKTOP_SIZE)
+	var drawn = Vector2(DRAWN)
 	var cover = maxf($background.size.x / drawn.x, $background.size.y / drawn.y)
 	if cover > 0:
 		$background/SubViewport.size_2d_override_stretch = true
@@ -125,4 +128,4 @@ func _on_connection_state(state:Dictionary) -> void:
 		$Loading.finish()
 
 func _process(_delta:float) -> void:
-	$TopBar/Time.text = Time.get_time_string_from_system()
+	$TopBar/Time.text = Time.get_time_string_from_system().left(5)

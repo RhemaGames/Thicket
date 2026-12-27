@@ -1,10 +1,7 @@
-[gd_scene load_steps=17 format=3 uid="uid://dv5rqxmrvavkg"]
+[gd_scene format=3 uid="uid://dv5rqxmrvavkg"]
 
 [ext_resource type="PackedScene" path="res://elements/PlayListsEditor.tscn" id="plists"]
-[ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://c71jpvucq8j1w" path="res://Music.gd" id="2"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="3"]
-[ext_resource type="StyleBox" path="res://menu.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://dcmjb56xccwdv" path="res://Img/Music.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://hk3x7d0tmdy5" path="res://Img/view-list-symbolic.svg" id="7"]
 [ext_resource type="Texture2D" uid="uid://c6m7usgh8k0pi" path="res://Img/view-grid-symbolic.svg" id="8"]
@@ -18,17 +15,67 @@
 [ext_resource type="PackedScene" uid="uid://ctkdkqt8sjn7m" path="res://elements/NewPlaylist.tscn" id="16"]
 
 [node name="Music" type="Control"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme = ExtResource("1")
 script = ExtResource("2")
-
-[node name="Panel" type="Panel" parent="."]
-self_modulate = Color(1, 1, 1, 0.917647)
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="title" type="Label" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
+theme_type_variation = &"PageMargin"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Views" type="PanelContainer" parent="Margin"]
+theme_type_variation = &"Sheet"
+layout_mode = 2
+
+[node name="AllMusic" parent="Margin/Views" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ArtistView" parent="Margin/Views" instance=ExtResource("10")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="OptionView" parent="Margin/Views" instance=ExtResource("11")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="AllArtists" parent="Margin/Views" instance=ExtResource("12")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Search" parent="Margin/Views" instance=ExtResource("13")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="libraryView" parent="Margin/Views" instance=ExtResource("14")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PlayLists" parent="Margin/Views" instance=ExtResource("plists")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Old" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+
+[node name="title" type="Label" parent="Old"]
 visible = false
 anchor_left = 0.5
 anchor_right = 0.5
@@ -36,22 +83,19 @@ offset_left = -39.0444
 offset_top = 10.0
 offset_right = 11.9556
 offset_bottom = 25.0
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 22
 text = "Where?"
 horizontal_alignment = 1
 vertical_alignment = 1
 uppercase = true
 
-[node name="mainMenu" type="Panel" parent="."]
+[node name="mainMenu" type="Panel" parent="Old"]
 visible = false
 anchor_bottom = 1.0
 offset_right = 220.0
 custom_minimum_size = Vector2(220, 0)
 clip_contents = true
-theme_override_styles/panel = ExtResource("4")
 
-[node name="TextureRect" type="TextureRect" parent="mainMenu"]
+[node name="TextureRect" type="TextureRect" parent="Old/mainMenu"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -81.108
@@ -62,7 +106,7 @@ texture = ExtResource("5")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="generalOpts" type="VBoxContainer" parent="mainMenu"]
+[node name="generalOpts" type="VBoxContainer" parent="Old/mainMenu"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -99.9503
@@ -70,18 +114,18 @@ offset_top = 116.166
 offset_right = 63.0497
 offset_bottom = 314.166
 
-[node name="Title" type="Label" parent="mainMenu/generalOpts"]
+[node name="Title" type="Label" parent="Old/mainMenu/generalOpts"]
 offset_right = 163.0
 offset_bottom = 24.0
 text = "General"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="mainMenu/generalOpts"]
+[node name="HSeparator" type="HSeparator" parent="Old/mainMenu/generalOpts"]
 offset_top = 28.0
 offset_right = 163.0
 offset_bottom = 36.0
 
-[node name="allMusic" type="Button" parent="mainMenu/generalOpts"]
+[node name="allMusic" type="Button" parent="Old/mainMenu/generalOpts"]
 offset_top = 40.0
 offset_right = 163.0
 offset_bottom = 74.0
@@ -89,13 +133,13 @@ text = "Music Deck"
 flat = true
 alignment = 0
 
-[node name="Control" type="Control" parent="mainMenu/generalOpts"]
+[node name="Control" type="Control" parent="Old/mainMenu/generalOpts"]
 offset_top = 78.0
 offset_right = 163.0
 offset_bottom = 88.0
 custom_minimum_size = Vector2(0, 10)
 
-[node name="all" type="Button" parent="mainMenu/generalOpts"]
+[node name="all" type="Button" parent="Old/mainMenu/generalOpts"]
 offset_top = 92.0
 offset_right = 163.0
 offset_bottom = 126.0
@@ -103,7 +147,7 @@ text = "All Music"
 flat = true
 alignment = 0
 
-[node name="likes" type="Button" parent="mainMenu/generalOpts"]
+[node name="likes" type="Button" parent="Old/mainMenu/generalOpts"]
 offset_top = 130.0
 offset_right = 163.0
 offset_bottom = 164.0
@@ -111,7 +155,7 @@ text = "Liked"
 flat = true
 alignment = 0
 
-[node name="favorites" type="Button" parent="mainMenu/generalOpts"]
+[node name="favorites" type="Button" parent="Old/mainMenu/generalOpts"]
 offset_top = 168.0
 offset_right = 163.0
 offset_bottom = 202.0
@@ -119,7 +163,7 @@ text = "Favorites"
 flat = true
 alignment = 0
 
-[node name="genplaylists" type="VBoxContainer" parent="mainMenu"]
+[node name="genplaylists" type="VBoxContainer" parent="Old/mainMenu"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -102.519
@@ -127,18 +171,18 @@ offset_top = 334.192
 offset_right = 87.4806
 offset_bottom = 518.192
 
-[node name="Title" type="Label" parent="mainMenu/genplaylists"]
+[node name="Title" type="Label" parent="Old/mainMenu/genplaylists"]
 offset_right = 190.0
 offset_bottom = 24.0
 text = "Play Lists"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="mainMenu/genplaylists"]
+[node name="HSeparator" type="HSeparator" parent="Old/mainMenu/genplaylists"]
 offset_top = 28.0
 offset_right = 190.0
 offset_bottom = 36.0
 
-[node name="recent" type="Button" parent="mainMenu/genplaylists"]
+[node name="recent" type="Button" parent="Old/mainMenu/genplaylists"]
 offset_top = 40.0
 offset_right = 190.0
 offset_bottom = 74.0
@@ -146,7 +190,7 @@ text = "Recently Played"
 flat = true
 alignment = 0
 
-[node name="most" type="Button" parent="mainMenu/genplaylists"]
+[node name="most" type="Button" parent="Old/mainMenu/genplaylists"]
 offset_top = 78.0
 offset_right = 190.0
 offset_bottom = 112.0
@@ -154,7 +198,7 @@ text = "Most Played"
 flat = true
 alignment = 0
 
-[node name="random" type="Button" parent="mainMenu/genplaylists"]
+[node name="random" type="Button" parent="Old/mainMenu/genplaylists"]
 offset_top = 116.0
 offset_right = 190.0
 offset_bottom = 150.0
@@ -162,7 +206,7 @@ text = "Random"
 flat = true
 alignment = 0
 
-[node name="playlists" type="MenuButton" parent="mainMenu/genplaylists"]
+[node name="playlists" type="MenuButton" parent="Old/mainMenu/genplaylists"]
 offset_top = 154.0
 offset_right = 190.0
 offset_bottom = 188.0
@@ -170,7 +214,7 @@ text = "Others"
 alignment = 0
 items = ["", null, 0, false, false, -1, 0, null, "", true, "New", null, 0, false, false, -1, 0, null, "", false, "", null, 0, false, false, -1, 0, null, "", true]
 
-[node name="curated" type="VBoxContainer" parent="mainMenu"]
+[node name="curated" type="VBoxContainer" parent="Old/mainMenu"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -102.126
@@ -178,18 +222,18 @@ offset_top = 545.262
 offset_right = 60.8742
 offset_bottom = 653.262
 
-[node name="Title" type="Label" parent="mainMenu/curated"]
+[node name="Title" type="Label" parent="Old/mainMenu/curated"]
 offset_right = 163.0
 offset_bottom = 24.0
 text = "Curated Music"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="mainMenu/curated"]
+[node name="HSeparator" type="HSeparator" parent="Old/mainMenu/curated"]
 offset_top = 28.0
 offset_right = 163.0
 offset_bottom = 36.0
 
-[node name="helpiecake" type="Button" parent="mainMenu/curated"]
+[node name="helpiecake" type="Button" parent="Old/mainMenu/curated"]
 offset_top = 40.0
 offset_right = 163.0
 offset_bottom = 74.0
@@ -198,7 +242,7 @@ text = "Helpie Cake"
 flat = true
 alignment = 0
 
-[node name="curie" type="Button" parent="mainMenu/curated"]
+[node name="curie" type="Button" parent="Old/mainMenu/curated"]
 offset_top = 78.0
 offset_right = 163.0
 offset_bottom = 112.0
@@ -207,7 +251,7 @@ text = "C-Squared"
 flat = true
 alignment = 0
 
-[node name="sources" type="VBoxContainer" parent="mainMenu"]
+[node name="sources" type="VBoxContainer" parent="Old/mainMenu"]
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -217,18 +261,18 @@ offset_top = -110.0
 offset_right = 81.892
 offset_bottom = -40.0
 
-[node name="Title" type="Label" parent="mainMenu/sources"]
+[node name="Title" type="Label" parent="Old/mainMenu/sources"]
 offset_right = 163.0
 offset_bottom = 24.0
 text = "Sources"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="mainMenu/sources"]
+[node name="HSeparator" type="HSeparator" parent="Old/mainMenu/sources"]
 offset_top = 28.0
 offset_right = 163.0
 offset_bottom = 36.0
 
-[node name="dsound" type="Button" parent="mainMenu/sources"]
+[node name="dsound" type="Button" parent="Old/mainMenu/sources"]
 offset_top = 40.0
 offset_right = 163.0
 offset_bottom = 74.0
@@ -236,7 +280,7 @@ text = "dsound.audio"
 flat = true
 alignment = 0
 
-[node name="Genres" type="GridContainer" parent="mainMenu"]
+[node name="Genres" type="GridContainer" parent="Old/mainMenu"]
 visible = false
 anchor_left = 0.5
 anchor_right = 0.5
@@ -246,11 +290,9 @@ offset_right = 84.0
 offset_bottom = 612.272
 grow_vertical = 2
 clip_contents = true
-theme_override_constants/v_separation = 0
-theme_override_constants/h_separation = 0
 columns = 2
 
-[node name="viewOpts" type="HBoxContainer" parent="."]
+[node name="viewOpts" type="HBoxContainer" parent="Old"]
 visible = false
 offset_left = 184.0
 offset_top = 2.3432
@@ -258,44 +300,44 @@ offset_right = 252.0
 offset_bottom = 33.3432
 alignment = 1
 
-[node name="listview" type="Button" parent="viewOpts"]
+[node name="listview" type="Button" parent="Old/viewOpts"]
 offset_right = 26.0
 offset_bottom = 106.0
 icon = ExtResource("7")
 flat = true
 
-[node name="VSeparator" type="VSeparator" parent="viewOpts"]
+[node name="VSeparator" type="VSeparator" parent="Old/viewOpts"]
 offset_left = 30.0
 offset_right = 38.0
 offset_bottom = 106.0
 
-[node name="iconview" type="Button" parent="viewOpts"]
+[node name="iconview" type="Button" parent="Old/viewOpts"]
 offset_left = 42.0
 offset_right = 148.0
 offset_bottom = 106.0
 icon = ExtResource("8")
 flat = true
 
-[node name="ListViewLegend" type="HBoxContainer" parent="."]
+[node name="ListViewLegend" type="HBoxContainer" parent="Old"]
 visible = false
 offset_left = 187.892
 offset_top = 36.6759
 offset_right = 667.892
 offset_bottom = 54.6759
 
-[node name="title" type="Label" parent="ListViewLegend"]
+[node name="title" type="Label" parent="Old/ListViewLegend"]
 offset_top = 2.0
 offset_right = 500.0
 offset_bottom = 16.0
 custom_minimum_size = Vector2(500, 0)
 text = "Song Title"
 
-[node name="VSeparator" type="VSeparator" parent="ListViewLegend"]
+[node name="VSeparator" type="VSeparator" parent="Old/ListViewLegend"]
 offset_left = 504.0
 offset_right = 508.0
 offset_bottom = 18.0
 
-[node name="artist" type="Label" parent="ListViewLegend"]
+[node name="artist" type="Label" parent="Old/ListViewLegend"]
 offset_left = 512.0
 offset_top = 2.0
 offset_right = 692.0
@@ -303,12 +345,12 @@ offset_bottom = 16.0
 custom_minimum_size = Vector2(180, 0)
 text = "Artist"
 
-[node name="VSeparator2" type="VSeparator" parent="ListViewLegend"]
+[node name="VSeparator2" type="VSeparator" parent="Old/ListViewLegend"]
 offset_left = 696.0
 offset_right = 700.0
 offset_bottom = 18.0
 
-[node name="duration" type="Label" parent="ListViewLegend"]
+[node name="duration" type="Label" parent="Old/ListViewLegend"]
 offset_left = 704.0
 offset_top = 2.0
 offset_right = 759.0
@@ -317,12 +359,12 @@ custom_minimum_size = Vector2(55, 0)
 text = "Duration"
 vertical_alignment = 1
 
-[node name="VSeparator3" type="VSeparator" parent="ListViewLegend"]
+[node name="VSeparator3" type="VSeparator" parent="Old/ListViewLegend"]
 offset_left = 763.0
 offset_right = 767.0
 offset_bottom = 18.0
 
-[node name="filename" type="Label" parent="ListViewLegend"]
+[node name="filename" type="Label" parent="Old/ListViewLegend"]
 visible = false
 offset_left = 771.0
 offset_top = 2.0
@@ -331,76 +373,25 @@ offset_bottom = 16.0
 custom_minimum_size = Vector2(180, 0)
 text = "File Name"
 
-[node name="HSeparator" type="HSeparator" parent="."]
-visible = false
-anchor_right = 1.0
-offset_left = 181.0
-offset_top = 54.0
-offset_right = -9.0
-offset_bottom = 62.0
-
-[node name="AllMusic" parent="." instance=ExtResource("9")]
-layout_mode = 1
-anchors_preset = -1
-offset_left = 1.0
-offset_top = 1.0
-offset_bottom = -3.0
-
-[node name="ArtistView" parent="." instance=ExtResource("10")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
-offset_top = -1.0
-
-[node name="OptionView" parent="." instance=ExtResource("11")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
-offset_bottom = -53.0
-
-[node name="AllArtists" parent="." instance=ExtResource("12")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
-offset_left = 2.0
-offset_right = -1.0
-offset_bottom = -1.0
-
-[node name="Search" parent="." instance=ExtResource("13")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
-
-[node name="libraryView" parent="." instance=ExtResource("14")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
-offset_left = 4.0
-offset_top = -1.0
-offset_right = 4.0
-offset_bottom = -83.0
-
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 
-[node name="PlayLists" parent="." instance=ExtResource("plists")]
-layout_mode = 1
-anchors_preset = -1
+[node name="PlaylistAdd" parent="." instance=ExtResource("15")]
 visible = false
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 30.0
-offset_right = 0.0
-offset_bottom = 0.0
-
-[node name="PlaylistAdd" parent="." instance=ExtResource("15")]
-layout_mode = 1
-anchors_preset = -1
-visible = false
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="NewPlaylist" parent="." instance=ExtResource("16")]
-layout_mode = 1
-anchors_preset = -1
+unique_name_in_owner = true
 visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [connection signal="finished" from="AudioStreamPlayer" to="." method="_on_AudioStreamPlayer_finished"]

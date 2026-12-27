@@ -8,28 +8,23 @@ var options := false
 
 func show_app(a:Dictionary, favourite:bool) -> void:
 	app = a
-	$Label.text = ("★ " if favourite else "") + a.name
-	$Options/VBoxContainer/Label.text = a.name
-	$Options/VBoxContainer/add.text = "Not a Favorite" if favourite else "Favorite"
+	%Label.text = ("★ " if favourite else "") + a.name
+	%add.text = "Not a Favorite" if favourite else "Favorite"
 	var img = preload("res://Backend/linux_apps.gd").icon(a.icon)
 	if img != null:
-		$TextureRect.texture = ImageTexture.create_from_image(img)
+		%TextureRect.texture = ImageTexture.create_from_image(img)
+		%TextureRect/None.hide()
 
 func _show_options(on:bool) -> void:
-	if on == options:
-		return
 	options = on
-	if on:
-		$AnimationPlayer.play("OptionView")
-	else:
-		$AnimationPlayer.play_backwards("OptionView")
+	%Options.visible = on
 
 func _on_App_Icon_mouse_entered() -> void:
-	$highlight.show()
+	%highlight.show()
 
 func _on_App_Icon_mouse_exited() -> void:
 	if !get_global_rect().has_point(get_global_mouse_position()):  # not just onto its own buttons
-		$highlight.hide()
+		%highlight.hide()
 		_show_options(false)
 
 func _on_App_Icon_gui_input(event:InputEvent) -> void:

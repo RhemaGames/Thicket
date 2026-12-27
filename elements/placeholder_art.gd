@@ -1,5 +1,5 @@
-extends Control
-## What a game without art of its own shows (405): an icon for its genre on that genre's colour. A game always gets the
+extends PanelContainer
+## What a game without art of its own shows (405): an icon for its genre on that genre's card. A game always gets the
 ## same icon of its genre's, picked by its id; set avoid to keep two neighbours of one genre apart.
 
 const ICONS = {
@@ -15,10 +15,11 @@ const ICONS = {
 	"Board Game": [preload("res://Img/genres/chess-knight.svg"), preload("res://Img/genres/dice.svg"), preload("res://Img/genres/chess-board.svg")],
 	"": [preload("res://Img/genres/gamepad.svg"), preload("res://Img/genres/dice-d20.svg"), preload("res://Img/genres/trophy.svg"), preload("res://Img/genres/robot.svg")],
 }
-const COLOURS = {
-	"Fighting": Color("8c2f39"), "Racing": Color("b5651d"), "Platformer": Color("3a7d44"), "Puzzle": Color("6a4c93"),
-	"Side Scroller": Color("2a7f8e"), "Bullet Hell": Color("a8326e"), "Boomer Shooter": Color("7a3b1d"),
-	"First Person": Color("3b5b92"), "Third Person": Color("4f6d30"), "Board Game": Color("7d6a2c"), "": Color("6c6b8b"),
+## The theme's coloured cards, one for each genre.
+const TILES = {
+	"Fighting": "Settings", "Racing": "Social", "Platformer": "Apps", "Puzzle": "Music", "Side Scroller": "Sky",
+	"Bullet Hell": "Music", "Boomer Shooter": "Social", "First Person": "Games", "Third Person": "Leaf", "Board Game": "Teal",
+	"": "Deep",
 }
 
 ## The first of a game's genres this knows, "" for none.
@@ -53,5 +54,7 @@ static func avoiding(games:Array) -> Dictionary:
 
 func show_game(g:Dictionary, avoid := -1) -> void:
 	var genre = genre_of(g)
-	%Colour.self_modulate = COLOURS[genre]
+	theme_type_variation = TILES[genre] + "Tile"
+	%Mark.theme_type_variation = TILES[genre] + "Art"
+	%Icon.theme_type_variation = TILES[genre] + "Icon"
 	%Icon.texture = ICONS[genre][pick(g, avoid)]

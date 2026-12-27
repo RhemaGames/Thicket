@@ -1,50 +1,45 @@
-[gd_scene load_steps=3 format=3 uid="uid://brc0t4fwvclkg"]
+[gd_scene format=3 uid="uid://brc0t4fwvclkg"]
 
 [ext_resource type="Script" uid="uid://dh4iqvnpsyr75" path="res://elements/Banner.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dy7057gija2p3" path="res://Img/default_banner.svg" id="2"]
 
-[node name="Banner" type="Control"]
-anchor_bottom = 1.0
-offset_right = 1024.0
-offset_bottom = -391.0
-clip_contents = true
+[node name="Banner" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 112)
 mouse_filter = 2
+theme_type_variation = &"MusicTile"
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="TextureRect" type="TextureRect" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Row" type="HBoxContainer" parent="."]
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
+theme_type_variation = &"WideRow"
+layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="TextureRect"]
-show_behind_parent = true
-anchor_right = 1.0
-anchor_bottom = 1.0
-texture = ExtResource("2")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="About" type="RichTextLabel" parent="."]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = -29.0496
-offset_right = -16.0
-offset_bottom = -11.0496
-grow_vertical = 0
-clip_contents = false
+[node name="TextureRect" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 88)
 mouse_filter = 2
-text = "About"
+size_flags_vertical = 4
+stretch_mode = 6
+expand_mode = 1
+layout_mode = 2
 
-[node name="Name" type="Label" parent="About"]
-offset_top = -22.0
-offset_right = 40.0
-offset_bottom = -8.0
-grow_vertical = 0
+[node name="Text" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TextColumn"
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"MusicTitle"
 text = "Name"
+layout_mode = 2
 
+[node name="About" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"MusicText"
+text = "About"
+layout_mode = 2

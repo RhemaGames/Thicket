@@ -13,7 +13,7 @@ func open_part(_which:String) -> void:
 func show_apps(list:Array) -> void:
 	_filling += 1
 	var mine = _filling
-	var grid = $applicationList/ScrollContainer/GridContainer
+	var grid = %Grid
 	for c in grid.get_children():
 		grid.remove_child(c)
 		c.queue_free()

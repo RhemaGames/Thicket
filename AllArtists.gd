@@ -6,7 +6,7 @@ const Artist = preload("res://elements/MusicBoxLarge.tscn")
 @onready var music = get_node("/root/MainWindow/WindowContainer/Music")
 
 func refresh() -> void:
-	var grid = $ScrollContainer/GridContainer
+	var grid = %GridContainer
 	for c in grid.get_children():
 		grid.remove_child(c)
 		c.queue_free()

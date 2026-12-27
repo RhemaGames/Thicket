@@ -1,21 +1,32 @@
-[gd_scene load_steps=5 format=3 uid="uid://7ebs108gkwir"]
+[gd_scene format=3 uid="uid://7ebs108gkwir"]
 
 [ext_resource type="Texture2D" uid="uid://dscwogwtb8vos" path="res://Img/avatar-default-symbolic.svg" id="1"]
 [ext_resource type="Script" uid="uid://cv4mg8mx76aio" path="res://elements/Contact.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://d2f2u5kc018nl" path="res://icon.png" id="3"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/account.svg" id="td_account"]
 
 [sub_resource type="CanvasItemMaterial" id="1"]
 
 [node name="Contact" type="TextureRect"]
-offset_right = 42.0
-offset_bottom = 42.0
+custom_minimum_size = Vector2(42, 42)
+stretch_mode = 6
+script = ExtResource("2")
+expand_mode = 1
+layout_mode = 3
+
+[node name="Head" parent="." instance=ExtResource("td_icon")]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"MutedIcon"
+texture = ExtResource("td_account")
+icon_size = 36
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-custom_minimum_size = Vector2(42, 42)
-texture = ExtResource("1")
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("2")
 
 [node name="cImage" type="TextureRect" parent="."]
 visible = false
@@ -37,4 +48,3 @@ custom_minimum_size = Vector2(10, 10)
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 4
-

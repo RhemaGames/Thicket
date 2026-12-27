@@ -16,7 +16,7 @@ var found:Array = []  # what a search on the server found
 var open_ := {"kind": "me", "id": ""}
 var _typed := ""
 
-@onready var chat = $Main/HBoxContainer/ChatLog
+@onready var chat = %ChatLog
 
 func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
@@ -138,10 +138,10 @@ static func activity_of(playing) -> String:
 	return "Playing %s" % str(now[0].get("name", now[0].get("app", ""))) if now is Array and !now.is_empty() else ""
 
 func _show_me() -> void:
-	var me = $Chat/VBoxContainer/User_info
+	var me = %User_info
 	var shown = str(Service.profile.get("displayname", ""))
 	me.show_info("me", "", shown if shown != "" else Thicket.username() if Thicket.logged_in() else "Nobody", "Account: " + Thicket.username() if Thicket.logged_in() else "Not logged in")
-	me.get_node("Contact").show_user(Thicket.user_id())
+	me.get_node("%Contact").show_user(Thicket.user_id())
 
 ## Whether text has what's typed in the search ("" is in everything, which GDScript's "in" denies).
 func _matches(text:String) -> bool:
@@ -172,7 +172,7 @@ func _row(into:Control, kind:String, id:String, title:String, below:String, is_p
 	into.add_child(row)
 	row.show_info(kind, id, title, below)
 	if is_person:
-		row.get_node("Contact").show_user(id)
+		row.get_node("%Contact").show_user(id)
 	else:
 		row.group_picture()
 	row.view.connect(view)
@@ -213,10 +213,10 @@ func _show_banner() -> void:
 	var line = ""
 	var count = people.size()
 	var what = "Connections"
-	var picture = $Main/Recent/Contact
+	var picture = %Contact
 	match open_.kind:
 		"me":
-			title = $Chat/VBoxContainer/User_info.title
+			title = %User_info.title
 			line = str(Service.profile.get("about", ""))
 			picture.show_user(Thicket.user_id())
 		"person":
@@ -235,10 +235,10 @@ func _show_banner() -> void:
 			title = str(_invite(open_.id).get("groupname", ""))
 			line = "You're invited to this group."
 			picture.show_user("")
-	$Main/Recent/TextInfo/Name.text = title
-	$Main/Recent/TextInfo/TagLine.text = line
-	$Main/Recent/HBoxContainer/total.show_number(count, what)
-	$Main/Recent/HBoxContainer/total.visible = open_.kind != "invite"
+	%Name.text = title
+	%TagLine.text = line
+	%total.show_number(count, what)
+	%total.visible = open_.kind != "invite"
 
 func _invite(id:String) -> Dictionary:
 	for i in invites:
@@ -288,7 +288,7 @@ func _on_answered(yes:bool) -> void:
 		view("me", "")
 
 func _show_history(p:Dictionary) -> void:
-	var history = $Main/HBoxContainer/History
+	var history = %History
 	if open_.kind in ["group", "invite"]:
 		history.show_games([], "")
 		return

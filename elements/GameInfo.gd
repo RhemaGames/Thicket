@@ -1,4 +1,4 @@
-extends Panel
+extends PanelContainer
 ## The game that was chosen on the Games page (411): its page, and Download, Buy, Update, Play, Favorite and Remove.
 ## A download goes to user://cache first; Thicket checks who made it and every byte, then installs it.
 

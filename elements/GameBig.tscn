@@ -1,133 +1,83 @@
-[gd_scene load_steps=8 format=3 uid="uid://cm3d77rwbdaqf"]
+[gd_scene format=3 uid="uid://cm3d77rwbdaqf"]
 
 [ext_resource type="Script" uid="uid://cpuexckl66lhl" path="res://elements/GameBig.gd" id="1"]
-[ext_resource type="StyleBox" path="res://menu.tres" id="2"]
-[ext_resource type="FontVariation" path="res://Fonts/GameBig.tres" id="3"]
-[ext_resource type="Texture2D" uid="uid://bv1j35m1ye3pv" path="res://Samples/gameCover.png" id="4"]
 [ext_resource type="PackedScene" path="res://elements/placeholder_art.tscn" id="5"]
 
-[sub_resource type="Gradient" id="1"]
-offsets = PackedFloat32Array(0, 1.4013e-45, 0.293413, 0.784431)
-colors = PackedColorArray(0.0980392, 0.458824, 0.172549, 1, 0.054902, 0.227451, 0.117647, 1, 0.0431373, 0.262745, 0.0627451, 1, 0.580392, 0.662745, 0.447059, 1)
-
-[sub_resource type="GradientTexture1D" id="2"]
-gradient = SubResource("1")
-width = 40
-
-[sub_resource type="Animation" id="3"]
-length = 0.5
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:scale")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector2(1, 1), Vector2(1.05, 1.05)]
-}
-
-[node name="GameBig" type="Control"]
-offset_left = -100.0
-offset_top = -123.0
-offset_right = 275.0
-offset_bottom = 377.0
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(375, 500)
-pivot_offset = Vector2(179.412, 269.062)
-clip_contents = true
+[node name="GameBig" type="PanelContainer"]
+custom_minimum_size = Vector2(188, 292)
 focus_mode = 2
+clip_children = 2
+theme_type_variation = &"TightCard"
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="shadow" type="Panel" parent="."]
+[node name="Column" type="VBoxContainer" parent="."]
 mouse_filter = 2
-self_modulate = Color(0, 0, 0, 0.152941)
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.05338
-offset_top = 9.56671
-offset_right = 8.05338
-offset_bottom = 9.56671
+theme_type_variation = &"FlushColumn"
+layout_mode = 2
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Art" type="Control" parent="Column"]
 mouse_filter = 2
+size_flags_vertical = 3
+layout_mode = 2
+
+[node name="Placeholder" parent="Column/Art" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_styles/panel = ExtResource("2")
-
-[node name="TextureRect" type="TextureRect" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -111.0
-offset_top = 10.0
-offset_right = 44.0
-offset_bottom = 9.0
-rotation = -89.9999
-pivot_offset = Vector2(263.781, 255.351)
-texture = SubResource("2")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Label" type="Label" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -171.5
-offset_top = 116.0
-offset_right = 171.5
-offset_bottom = 187.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 60
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-uppercase = true
 
-[node name="Company" type="Label" parent="."]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -48.0
-text = "Company"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
-
-[node name="Placeholder" parent="." instance=ExtResource("5")]
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -90.0
-offset_top = -30.0
-offset_right = 90.0
-offset_bottom = 150.0
-
-[node name="Cover" type="TextureRect" parent="."]
+[node name="Cover" type="TextureRect" parent="Column/Art"]
+unique_name_in_owner = true
+visible = false
 mouse_filter = 2
-visible = false
+stretch_mode = 6
+expand_mode = 1
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = ExtResource("4")
-expand_mode = 1
-stretch_mode = 4
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="State" type="Label" parent="."]
+[node name="Margin" type="MarginContainer" parent="Column"]
+mouse_filter = 2
+theme_type_variation = &"SmallMargin"
+layout_mode = 2
+
+[node name="Text" type="VBoxContainer" parent="Column/Margin"]
+mouse_filter = 2
+theme_type_variation = &"TextColumn"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Column/Margin/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"Strong"
+layout_mode = 2
+
+[node name="Company" type="Label" parent="Column/Margin/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"SmallNote"
+layout_mode = 2
+
+[node name="State" type="Label" parent="Column/Margin/Text"]
+unique_name_in_owner = true
 visible = false
-anchor_right = 1.0
-offset_top = 14.0
-offset_right = -16.0
-offset_bottom = 40.0
-horizontal_alignment = 2
-text = "In the store"
+text_overrun_behavior = 3
+theme_type_variation = &"AccentLabel"
+layout_mode = 2
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/mouseover = SubResource("3")
+[node name="Ring" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = &"PickRing"
+layout_mode = 2
 
 [connection signal="focus_entered" from="." to="." method="_on_GameBig_mouse_entered"]
 [connection signal="focus_exited" from="." to="." method="_on_GameBig_mouse_exited"]

@@ -18,6 +18,7 @@ var _playing := false
 var _location_name := ""
 
 func _ready() -> void:
+	preload("res://Backend/look.gd").apply(get_tree().root)
 	_front = %BgA
 	$GameList.kiosk = %Kiosk
 	get_viewport().gui_focus_changed.connect(func(_c): _woke())

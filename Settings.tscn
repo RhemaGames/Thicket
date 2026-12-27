@@ -1,656 +1,560 @@
-[gd_scene load_steps=8 format=3 uid="uid://bowiv3kbel7xb"]
+[gd_scene format=3 uid="uid://bowiv3kbel7xb"]
 
-[ext_resource type="Theme" path="res://default.theme" id="1"]
 [ext_resource type="Script" uid="uid://dknp5i5cbljgu" path="res://Settings.gd" id="2"]
-[ext_resource type="StyleBox" path="res://menu.tres" id="3"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="5"]
-[ext_resource type="StyleBox" path="res://elements/control_backing.tres" id="6"]
 [ext_resource type="Script" uid="uid://clpcngpv4oggc" path="res://elements/tabs/Profile.gd" id="13"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/folder.svg" id="td_folder"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/theme_choice.tscn" id="td_theme_choice"]
 
 [node name="Settings" type="Control"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-custom_minimum_size = Vector2(360, 0)
 clip_contents = true
-theme = ExtResource("1")
 script = ExtResource("2")
-
-[node name="Panel" type="Panel" parent="."]
-self_modulate = Color(1, 1, 1, 0.960784)
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 20.0
-offset_right = -25.0
-offset_bottom = -32.0
-clip_contents = true
-
-[node name="AccountContainer" type="ScrollContainer" parent="Panel"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -792.0
-offset_top = -425.0
-offset_right = 792.0
-offset_bottom = 425.0
 grow_horizontal = 2
 grow_vertical = 2
-custom_minimum_size = Vector2(1584, 850)
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_type_variation = &"PageMargin"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Margin"]
+unique_name_in_owner = true
+theme_type_variation = &"Sheet"
+layout_mode = 2
+
+[node name="AccountContainer" type="ScrollContainer" parent="Margin/Panel"]
 horizontal_scroll_mode = 0
+layout_mode = 2
 
-[node name="Account" type="VBoxContainer" parent="Panel/AccountContainer"]
-offset_right = 1764.0
-offset_bottom = 763.0
-custom_minimum_size = Vector2(1560, 760)
-clip_contents = true
-theme_override_constants/separation = 20
-alignment = 1
+[node name="Account" type="VBoxContainer" parent="Margin/Panel/AccountContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
 
-[node name="Account" type="Label" parent="Panel/AccountContainer/Account"]
-offset_right = 1764.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
+[node name="Title" type="Label" parent="Margin/Panel/AccountContainer/Account"]
+theme_type_variation = &"PageTitle"
 text = "Account"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
+layout_mode = 2
 
-[node name="HSeparator3" type="HSeparator" parent="Panel/AccountContainer/Account"]
-offset_top = 47.0
-offset_right = 1764.0
-offset_bottom = 55.0
+[node name="Cards" type="HBoxContainer" parent="Margin/Panel/AccountContainer/Account"]
+theme_type_variation = &"WideRow"
+layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/AccountContainer/Account"]
-offset_top = 75.0
-offset_right = 1764.0
-offset_bottom = 763.0
-grow_horizontal = 2
-theme_override_constants/separation = 10
+[node name="You" type="PanelContainer" parent="Margin/Panel/AccountContainer/Account/Cards"]
+size_flags_horizontal = 3
+layout_mode = 2
 
-[node name="AccountInfo" type="VBoxContainer" parent="Panel/AccountContainer/Account/HBoxContainer"]
-offset_right = 954.0
-offset_bottom = 688.0
-theme_override_constants/separation = 10
+[node name="AccountInfo" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/You"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-offset_right = 954.0
-offset_bottom = 200.0
+[node name="Row" type="HBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo"]
+theme_type_variation = &"WideRow"
+layout_mode = 2
 
-[node name="Contact" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer" instance=ExtResource("5")]
+[node name="Contact" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row" instance=ExtResource("5")]
 unique_name_in_owner = true
-offset_right = 200.0
-offset_bottom = 200.0
-custom_minimum_size = Vector2(200, 200)
+custom_minimum_size = Vector2(112, 112)
+size_flags_vertical = 8
+expand_mode = 1
+stretch_mode = 5
+layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer"]
-offset_left = 204.0
-offset_right = 954.0
-offset_bottom = 200.0
-theme_override_constants/separation = 8
+[node name="Fields" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row"]
+size_flags_horizontal = 3
+theme_type_variation = &"FormColumn"
+layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
-offset_right = 750.0
-offset_bottom = 24.0
-text = "Name:"
+[node name="Label" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
+theme_type_variation = &"Strong"
+text = "Name"
+layout_mode = 2
 
-[node name="Name" type="LineEdit" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
+[node name="Name" type="LineEdit" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
 unique_name_in_owner = true
-offset_top = 32.0
-offset_right = 750.0
-offset_bottom = 58.0
-custom_minimum_size = Vector2(750, 0)
+layout_mode = 2
 
-[node name="Label2" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
-offset_top = 66.0
-offset_right = 750.0
-offset_bottom = 90.0
-text = "Email:"
+[node name="Label2" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
+theme_type_variation = &"Strong"
+text = "Email"
+layout_mode = 2
 
-[node name="Email" type="LineEdit" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
+[node name="Email" type="LineEdit" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
 unique_name_in_owner = true
-offset_top = 98.0
-offset_right = 750.0
-offset_bottom = 124.0
+layout_mode = 2
 
-[node name="Label3" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
+[node name="Label3" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
 visible = false
-offset_top = 132.0
-offset_right = 750.0
-offset_bottom = 156.0
-text = "Phone:"
+theme_type_variation = &"Strong"
+text = "Phone"
+layout_mode = 2
 
-[node name="Phone" type="LineEdit" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/HBoxContainer/VBoxContainer"]
+[node name="Phone" type="LineEdit" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Row/Fields"]
 visible = false
-offset_top = 164.0
-offset_right = 750.0
-offset_bottom = 190.0
+layout_mode = 2
 
-[node name="HSeparator4" type="HSeparator" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-offset_top = 210.0
-offset_right = 954.0
-offset_bottom = 218.0
+[node name="AboutLabel" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo"]
+theme_type_variation = &"Strong"
+text = "About"
+layout_mode = 2
 
-[node name="createInfo" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-offset_top = 228.0
-offset_right = 954.0
-offset_bottom = 333.0
-text = "Creator mode adds a Creator button here in settings. It opens the Thicket Dashboard in your browser, where you publish your own games and look after your company."
-autowrap_mode = 3
-
-[node name="creatorMode" type="CheckButton" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
+[node name="About" type="TextEdit" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo"]
 unique_name_in_owner = true
-offset_top = 343.0
-offset_right = 954.0
-offset_bottom = 400.0
-theme_override_constants/h_separation = 0
-text = "Creator Mode"
-flat = true
-
-[node name="privInfo" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-offset_top = 410.0
-offset_right = 954.0
-offset_bottom = 461.0
-text = "Private mode hides what you own, what you play and your groups from others, and keeps you out of searches."
-autowrap_mode = 3
-
-[node name="privMode" type="CheckButton" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-unique_name_in_owner = true
-offset_top = 471.0
-offset_right = 954.0
-offset_bottom = 528.0
-theme_override_constants/h_separation = 0
-text = "Private Mode"
-flat = true
-
-[node name="Buttons" type="HBoxContainer" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-theme_override_constants/separation = 20
-
-[node name="Save" type="Button" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 38)
-text = "Save"
-
-[node name="Unlock" type="Button" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 38)
-text = "Show my email and about"
-
-[node name="LogOut" type="Button" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 38)
-text = "Log out"
-
-[node name="Saved" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/AccountInfo"]
-unique_name_in_owner = true
-autowrap_mode = 3
-
-[node name="About" type="VBoxContainer" parent="Panel/AccountContainer/Account/HBoxContainer"]
-offset_left = 964.0
-offset_right = 1764.0
-offset_bottom = 688.0
-
-[node name="Label" type="Label" parent="Panel/AccountContainer/Account/HBoxContainer/About"]
-offset_right = 800.0
-offset_bottom = 24.0
-text = "About:"
-
-[node name="About" type="TextEdit" parent="Panel/AccountContainer/Account/HBoxContainer/About"]
-unique_name_in_owner = true
-offset_top = 28.0
-offset_right = 800.0
-offset_bottom = 688.0
-custom_minimum_size = Vector2(800, 660)
+custom_minimum_size = Vector2(0, 150)
 wrap_mode = 1
+layout_mode = 2
 
-[node name="SystemContainer" type="ScrollContainer" parent="Panel"]
-visible = false
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -905.5
-offset_top = -425.0
-offset_right = 918.5
-offset_bottom = 415.0
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(1580, 800)
-horizontal_scroll_mode = 0
+[node name="Buttons" type="HFlowContainer" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo"]
+theme_type_variation = &"CardFlow"
+layout_mode = 2
 
-[node name="System" type="VBoxContainer" parent="Panel/SystemContainer"]
-offset_right = 1800.0
-offset_bottom = 1203.0
-custom_minimum_size = Vector2(1800, 800)
-theme_override_constants/separation = 15
+[node name="Save" type="Button" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+text = "Save"
+layout_mode = 2
 
-[node name="General" type="Label" parent="Panel/SystemContainer/System"]
-offset_right = 1800.0
-offset_bottom = 27.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
-text = "System"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
+[node name="Unlock" type="Button" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons"]
+unique_name_in_owner = true
+text = "Show my email and about"
+layout_mode = 2
 
-[node name="HSeparator" type="HSeparator" parent="Panel/SystemContainer/System"]
-offset_top = 42.0
-offset_right = 1800.0
-offset_bottom = 50.0
+[node name="LogOut" type="Button" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons"]
+unique_name_in_owner = true
+text = "Log out"
+layout_mode = 2
 
-[node name="spacing" type="Control" parent="Panel/SystemContainer/System"]
-offset_top = 65.0
-offset_right = 1800.0
-offset_bottom = 95.0
-custom_minimum_size = Vector2(0, 30)
-
-[node name="General4" type="Label" parent="Panel/SystemContainer/System"]
-offset_top = 110.0
-offset_right = 1800.0
-offset_bottom = 137.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
-text = "Folders"
-vertical_alignment = 1
-uppercase = true
-
-[node name="HSeparator4" type="HSeparator" parent="Panel/SystemContainer/System"]
-offset_top = 152.0
-offset_right = 1800.0
-offset_bottom = 160.0
-
-[node name="aboutAdditionalFolders" type="Label" parent="Panel/SystemContainer/System"]
-offset_top = 175.0
-offset_right = 1800.0
-offset_bottom = 307.0
-text = "Thicket plays the music in this folder and the folders in it: OGG, MP3 and WAV files. It never changes them."
+[node name="Saved" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo"]
+unique_name_in_owner = true
 autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+layout_mode = 2
 
-[node name="Music" type="HBoxContainer" parent="Panel/SystemContainer/System"]
-offset_top = 322.0
-offset_right = 1800.0
-offset_bottom = 354.0
-custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 20
+[node name="More" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Music"]
-offset_top = 4.0
-offset_right = 164.0
-offset_bottom = 28.0
-text = "Music Folder:"
+[node name="PrivateCard" type="PanelContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More"]
+layout_mode = 2
 
-[node name="MusicFolder" type="LineEdit" parent="Panel/SystemContainer/System/Music"]
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More/PrivateCard"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="privMode" type="CheckButton" parent="Margin/Panel/AccountContainer/Account/Cards/More/PrivateCard/Box"]
 unique_name_in_owner = true
-offset_left = 184.0
-offset_right = 1584.0
-offset_bottom = 32.0
-custom_minimum_size = Vector2(1400, 0)
-max_length = 255
+text = "Private Mode"
+layout_mode = 2
 
-[node name="Choose" type="Button" parent="Panel/SystemContainer/System/Music"]
-text = "Choose…"
+[node name="privInfo" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/More/PrivateCard/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Private mode hides what you own, what you play and your groups from others, and keeps you out of searches."
+layout_mode = 2
 
-[node name="FolderNote" type="Label" parent="Panel/SystemContainer/System"]
+[node name="CreatorCard" type="PanelContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="creatorMode" type="CheckButton" parent="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard/Box"]
 unique_name_in_owner = true
+text = "Creator Mode"
+layout_mode = 2
 
-[node name="Video" type="HBoxContainer" parent="Panel/SystemContainer/System"]
+[node name="createInfo" type="Label" parent="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Creator mode adds a Creator button here in settings. It opens the Thicket Dashboard in your browser, where you publish your own games and look after your company."
+layout_mode = 2
+
+[node name="SystemContainer" type="ScrollContainer" parent="Margin/Panel"]
 visible = false
-offset_top = 292.0
-offset_right = 1800.0
-offset_bottom = 324.0
-custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 10
+horizontal_scroll_mode = 0
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Video"]
+[node name="System" type="VBoxContainer" parent="Margin/Panel/SystemContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
+
+[node name="General" type="Label" parent="Margin/Panel/SystemContainer/System"]
+theme_type_variation = &"PageTitle"
+text = "System"
+layout_mode = 2
+
+[node name="Cards" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System"]
+theme_type_variation = &"WideRow"
+layout_mode = 2
+
+[node name="Left" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
+
+[node name="Folders" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="General4" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
+theme_type_variation = &"CardTitle"
+text = "Music folder"
+layout_mode = 2
+
+[node name="aboutAdditionalFolders" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Thicket plays the music in this folder and the folders in it: OGG, MP3 and WAV files. It never changes them."
+layout_mode = 2
+
+[node name="Music" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="MusicFolder" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+max_length = 255
+layout_mode = 2
+
+[node name="Choose" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music"]
+icon = ExtResource("td_folder")
+text = "Choose…"
+layout_mode = 2
+
+[node name="FolderNote" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_type_variation = &"DangerLabel"
+layout_mode = 2
+
+[node name="Programs" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="General2" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+theme_type_variation = &"CardTitle"
+text = "This computer’s apps"
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Thicket can list, launch, and track local applications. However, this feature is currently only for Linux systems. "
+layout_mode = 2
+
+[node name="applications" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box"]
+unique_name_in_owner = true
+text = "Local Applications"
+layout_mode = 2
+
+[node name="Right" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
+
+[node name="Look" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box"]
+theme_type_variation = &"CardTitle"
+text = "Look"
+layout_mode = 2
+
+[node name="About" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "System follows the computer."
+layout_mode = 2
+
+[node name="ThemeChoice" parent="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box" instance=ExtResource("td_theme_choice")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Machine" type="PanelContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="General5" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
+theme_type_variation = &"CardTitle"
+text = "This machine"
+layout_mode = 2
+
+[node name="ArcadeInfo" type="Label" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "This is a personal computer. An arcade machine shows Thicket’s arcade screen full screen instead, and is looked after by a company."
+layout_mode = 2
+
+[node name="Arcade" type="Button" parent="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box"]
+unique_name_in_owner = true
+size_flags_horizontal = 8
+text = "Use this as an arcade machine"
+layout_mode = 2
+
+[node name="Old" type="VBoxContainer" parent="Margin/Panel/SystemContainer/System"]
+visible = false
+layout_mode = 2
+
+[node name="Video" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Old"]
+visible = false
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="title" type="Label" parent="Margin/Panel/SystemContainer/System/Old/Video"]
 offset_top = 4.0
 offset_right = 144.0
 offset_bottom = 28.0
 text = "Video Folder"
 
-[node name="entry" type="LineEdit" parent="Panel/SystemContainer/System/Video"]
+[node name="entry" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Old/Video"]
 offset_left = 154.0
 offset_right = 1054.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(900, 0)
 max_length = 255
 
-[node name="HSeparator5" type="HSeparator" parent="Panel/SystemContainer/System/Video"]
+[node name="HSeparator5" type="HSeparator" parent="Margin/Panel/SystemContainer/System/Old/Video"]
 offset_left = 1064.0
 offset_right = 1067.0
 offset_bottom = 32.0
 
-[node name="customFolders" type="CheckButton" parent="Panel/SystemContainer/System"]
+[node name="customFolders" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 369.0
-offset_right = 1800.0
-offset_bottom = 416.0
 text = "Convert Library"
 flat = true
+layout_mode = 2
 
-[node name="removeDups" type="CheckButton" parent="Panel/SystemContainer/System"]
+[node name="removeDups" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 431.0
-offset_right = 1800.0
-offset_bottom = 478.0
 text = "Remove Duplicates"
 flat = true
+layout_mode = 2
 
-[node name="spacing2" type="Control" parent="Panel/SystemContainer/System"]
-offset_top = 493.0
-offset_right = 1800.0
-offset_bottom = 533.0
-custom_minimum_size = Vector2(0, 40)
-
-[node name="General2" type="Label" parent="Panel/SystemContainer/System"]
-offset_top = 548.0
-offset_right = 1800.0
-offset_bottom = 575.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
-text = "Application"
-vertical_alignment = 1
-uppercase = true
-
-[node name="HSeparator2" type="HSeparator" parent="Panel/SystemContainer/System"]
-offset_top = 590.0
-offset_right = 1800.0
-offset_bottom = 598.0
-
-[node name="Label" type="Label" parent="Panel/SystemContainer/System"]
-offset_top = 613.0
-offset_right = 1800.0
-offset_bottom = 637.0
-text = "Thicket can list, launch, and track local applications. However, this feature is currently only for Linux systems. "
-autowrap_mode = 3
-
-[node name="applications" type="CheckButton" parent="Panel/SystemContainer/System"]
-unique_name_in_owner = true
-offset_top = 652.0
-offset_right = 1800.0
-offset_bottom = 699.0
-text = "Local Applications"
-flat = true
-
-[node name="spacing3" type="Control" parent="Panel/SystemContainer/System"]
+[node name="General3" type="Label" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 714.0
-offset_right = 1800.0
-offset_bottom = 754.0
-custom_minimum_size = Vector2(0, 40)
-
-[node name="General3" type="Label" parent="Panel/SystemContainer/System"]
-visible = false
-offset_top = 769.0
-offset_right = 1800.0
-offset_bottom = 796.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
 text = "Emulators"
 vertical_alignment = 1
 uppercase = true
+layout_mode = 2
 
-[node name="HSeparator3" type="HSeparator" parent="Panel/SystemContainer/System"]
+[node name="Label2" type="Label" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 811.0
-offset_right = 1800.0
-offset_bottom = 819.0
-
-[node name="Label2" type="Label" parent="Panel/SystemContainer/System"]
-visible = false
-offset_top = 834.0
-offset_right = 1800.0
-offset_bottom = 858.0
 text = "Thicket can also be used to launch various emulators. "
 autowrap_mode = 3
+layout_mode = 2
 
-[node name="romFolders" type="CheckButton" parent="Panel/SystemContainer/System"]
+[node name="romFolders" type="CheckButton" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 873.0
-offset_right = 1800.0
-offset_bottom = 920.0
 text = "Emulator Folders"
 flat = true
+layout_mode = 2
 
-[node name="Mame" type="HBoxContainer" parent="Panel/SystemContainer/System"]
+[node name="Mame" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 935.0
-offset_right = 1800.0
-offset_bottom = 967.0
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 10
 alignment = 2
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Mame"]
+[node name="title" type="Label" parent="Margin/Panel/SystemContainer/System/Old/Mame"]
 offset_left = 732.0
 offset_top = 4.0
 offset_right = 860.0
 offset_bottom = 28.0
 text = "MAME Path3D:"
 
-[node name="entry" type="LineEdit" parent="Panel/SystemContainer/System/Mame"]
+[node name="entry" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Old/Mame"]
 offset_left = 870.0
 offset_right = 1770.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(900, 0)
 max_length = 255
 
-[node name="hspacing" type="Control" parent="Panel/SystemContainer/System/Mame"]
+[node name="hspacing" type="Control" parent="Margin/Panel/SystemContainer/System/Old/Mame"]
 offset_left = 1780.0
 offset_right = 1800.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(20, 0)
 
-[node name="Roms" type="HBoxContainer" parent="Panel/SystemContainer/System"]
+[node name="Roms" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 982.0
-offset_right = 1800.0
-offset_bottom = 1014.0
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 10
 alignment = 2
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Roms"]
+[node name="title" type="Label" parent="Margin/Panel/SystemContainer/System/Old/Roms"]
 offset_left = 624.0
 offset_top = 4.0
 offset_right = 860.0
 offset_bottom = 28.0
 text = "Rom Folder (MAME) :"
 
-[node name="entry" type="LineEdit" parent="Panel/SystemContainer/System/Roms"]
+[node name="entry" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Old/Roms"]
 offset_left = 870.0
 offset_right = 1770.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(900, 0)
 max_length = 255
 
-[node name="hspacing2" type="Control" parent="Panel/SystemContainer/System/Roms"]
+[node name="hspacing2" type="Control" parent="Margin/Panel/SystemContainer/System/Old/Roms"]
 offset_left = 1780.0
 offset_right = 1800.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(20, 0)
 
-[node name="Mednafen" type="HBoxContainer" parent="Panel/SystemContainer/System"]
+[node name="Mednafen" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 1029.0
-offset_right = 1800.0
-offset_bottom = 1061.0
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 10
 alignment = 2
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Mednafen"]
+[node name="title" type="Label" parent="Margin/Panel/SystemContainer/System/Old/Mednafen"]
 offset_left = 684.0
 offset_top = 4.0
 offset_right = 860.0
 offset_bottom = 28.0
 text = "Mednafen Path3D:"
 
-[node name="entry" type="LineEdit" parent="Panel/SystemContainer/System/Mednafen"]
+[node name="entry" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Old/Mednafen"]
 offset_left = 870.0
 offset_right = 1770.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(900, 0)
 max_length = 255
 
-[node name="hspacing3" type="Control" parent="Panel/SystemContainer/System/Mednafen"]
+[node name="hspacing3" type="Control" parent="Margin/Panel/SystemContainer/System/Old/Mednafen"]
 offset_left = 1780.0
 offset_right = 1800.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(20, 0)
 
-[node name="Roms2" type="HBoxContainer" parent="Panel/SystemContainer/System"]
+[node name="Roms2" type="HBoxContainer" parent="Margin/Panel/SystemContainer/System/Old"]
 visible = false
-offset_top = 1076.0
-offset_right = 1800.0
-offset_bottom = 1108.0
 custom_minimum_size = Vector2(0, 32)
-theme_override_constants/separation = 10
 alignment = 2
+layout_mode = 2
 
-[node name="title" type="Label" parent="Panel/SystemContainer/System/Roms2"]
+[node name="title" type="Label" parent="Margin/Panel/SystemContainer/System/Old/Roms2"]
 offset_left = 576.0
 offset_top = 4.0
 offset_right = 860.0
 offset_bottom = 28.0
 text = "Rom Folder (mednafen) :"
 
-[node name="entry" type="LineEdit" parent="Panel/SystemContainer/System/Roms2"]
+[node name="entry" type="LineEdit" parent="Margin/Panel/SystemContainer/System/Old/Roms2"]
 offset_left = 870.0
 offset_right = 1770.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(900, 0)
 max_length = 255
 
-[node name="hspacing4" type="Control" parent="Panel/SystemContainer/System/Roms2"]
+[node name="hspacing4" type="Control" parent="Margin/Panel/SystemContainer/System/Old/Roms2"]
 offset_left = 1780.0
 offset_right = 1800.0
 offset_bottom = 32.0
 custom_minimum_size = Vector2(20, 0)
 
-[node name="spacing4" type="Control" parent="Panel/SystemContainer/System"]
-offset_top = 1123.0
-offset_right = 1800.0
-offset_bottom = 1163.0
-custom_minimum_size = Vector2(0, 40)
-
-[node name="General5" type="Label" parent="Panel/SystemContainer/System"]
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
-text = "This machine"
-uppercase = true
-
-[node name="HSeparator5" type="HSeparator" parent="Panel/SystemContainer/System"]
-
-[node name="ArcadeInfo" type="Label" parent="Panel/SystemContainer/System"]
-text = "This is a personal computer. An arcade machine shows Thicket's arcade screen full screen instead, and is looked after by a company."
-autowrap_mode = 3
-
-[node name="Arcade" type="Button" parent="Panel/SystemContainer/System"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 38)
-size_flags_horizontal = 0
-text = "Use this as an arcade machine"
-
-[node name="NetworkContainer" type="ScrollContainer" parent="Panel"]
+[node name="NetworkContainer" type="ScrollContainer" parent="Margin/Panel"]
 visible = false
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -907.5
-offset_top = -425.0
-offset_right = 908.5
-offset_bottom = 425.0
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(1580, 850)
 horizontal_scroll_mode = 0
+layout_mode = 2
 
-[node name="Network" type="VBoxContainer" parent="Panel/NetworkContainer"]
-offset_right = 1800.0
-offset_bottom = 760.0
-custom_minimum_size = Vector2(1800, 760)
+[node name="Network" type="VBoxContainer" parent="Margin/Panel/NetworkContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"PageColumn"
+layout_mode = 2
 
-[node name="Network" type="Label" parent="Panel/NetworkContainer/Network"]
-offset_right = 1800.0
-offset_bottom = 29.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
+[node name="Title" type="Label" parent="Margin/Panel/NetworkContainer/Network"]
+theme_type_variation = &"PageTitle"
 text = "Network"
-horizontal_alignment = 1
-vertical_alignment = 1
-uppercase = true
+layout_mode = 2
 
-[node name="HSeparator2" type="HSeparator" parent="Panel/NetworkContainer/Network"]
-offset_top = 33.0
-offset_right = 1800.0
-offset_bottom = 41.0
+[node name="Card" type="PanelContainer" parent="Margin/Panel/NetworkContainer/Network"]
+layout_mode = 2
 
-[node name="Label" type="Label" parent="Panel/NetworkContainer/Network"]
-offset_top = 45.0
-offset_right = 1800.0
-offset_bottom = 150.0
-text = "Thicket finds its network by itself. Games come from the closest places that have them, and every part is checked."
+[node name="Box" type="VBoxContainer" parent="Margin/Panel/NetworkContainer/Network/Card"]
+theme_type_variation = &"CardColumn"
+layout_mode = 2
+
+[node name="Connection" type="Label" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
+unique_name_in_owner = true
 autowrap_mode = 3
+theme_type_variation = &"CardTitle"
+layout_mode = 2
 
-[node name="p2p" type="CheckButton" parent="Panel/NetworkContainer/Network"]
+[node name="Label" type="Label" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
+autowrap_mode = 3
+theme_type_variation = &"MutedLabel"
+text = "Thicket finds its network by itself. Games come from the closest places that have them, and every part is checked."
+layout_mode = 2
+
+[node name="p2p" type="CheckButton" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
 visible = false
-offset_top = 154.0
-offset_right = 1800.0
-offset_bottom = 228.0
 text = "P2P Mode"
 flat = true
+layout_mode = 2
 
-[node name="ipfs" type="CheckButton" parent="Panel/NetworkContainer/Network"]
+[node name="ipfs" type="CheckButton" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
 visible = false
-offset_top = 232.0
-offset_right = 1800.0
-offset_bottom = 306.0
 text = "Use IPFS"
 flat = true
+layout_mode = 2
 
-[node name="originals" type="CheckButton" parent="Panel/NetworkContainer/Network"]
+[node name="originals" type="CheckButton" parent="Margin/Panel/NetworkContainer/Network/Card/Box"]
 visible = false
-offset_top = 310.0
-offset_right = 1800.0
-offset_bottom = 384.0
 disabled = true
 text = "Store Originals (music / videos) "
+layout_mode = 2
 
-[node name="Connection" type="Label" parent="Panel/NetworkContainer/Network"]
-unique_name_in_owner = true
-
-[node name="mainMenu" type="Panel" parent="Panel"]
+[node name="mainMenu" type="Panel" parent="Margin/Panel"]
 visible = false
-anchor_bottom = 1.0
-offset_right = 312.0
 custom_minimum_size = Vector2(312, 0)
 clip_contents = true
-theme_override_styles/panel = ExtResource("3")
+layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/mainMenu"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Panel/mainMenu"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
 offset_right = -2.0
-theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="Panel/mainMenu/VBoxContainer"]
+[node name="Label" type="Label" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_right = 306.0
 offset_bottom = 24.0
 text = "Settings"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="Panel/mainMenu/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_top = 34.0
 offset_right = 306.0
 offset_bottom = 42.0
 
-[node name="Account" type="Button" parent="Panel/mainMenu/VBoxContainer"]
+[node name="Account" type="Button" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_top = 52.0
 offset_right = 306.0
 offset_bottom = 86.0
@@ -658,7 +562,7 @@ text = "Account"
 flat = true
 alignment = 0
 
-[node name="Files" type="Button" parent="Panel/mainMenu/VBoxContainer"]
+[node name="Files" type="Button" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_top = 96.0
 offset_right = 306.0
 offset_bottom = 130.0
@@ -666,7 +570,7 @@ text = "Files"
 flat = true
 alignment = 0
 
-[node name="Network" type="Button" parent="Panel/mainMenu/VBoxContainer"]
+[node name="Network" type="Button" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_top = 140.0
 offset_right = 306.0
 offset_bottom = 174.0
@@ -674,7 +578,7 @@ text = "Network"
 flat = true
 alignment = 0
 
-[node name="Developer" type="Button" parent="Panel/mainMenu/VBoxContainer"]
+[node name="Developer" type="Button" parent="Margin/Panel/mainMenu/VBoxContainer"]
 offset_top = 184.0
 offset_right = 306.0
 offset_bottom = 218.0
@@ -682,18 +586,13 @@ text = "Creator Account"
 flat = true
 alignment = 0
 
-[node name="CreatorContainer" type="TabContainer" parent="Panel"]
+[node name="CreatorContainer" type="TabContainer" parent="Margin/Panel"]
 visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 9.0
-offset_right = -10.9999
-offset_bottom = -8.99994
 custom_minimum_size = Vector2(1836, 990)
 clip_contents = true
+layout_mode = 2
 
-[node name="Profile" type="TabBar" parent="Panel/CreatorContainer"]
+[node name="Profile" type="TabBar" parent="Margin/Panel/CreatorContainer"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 5.0
@@ -706,33 +605,31 @@ clip_contents = true
 tab_alignment = 0
 script = ExtResource("13")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/CreatorContainer/Profile"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Panel/CreatorContainer/Profile"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_right = -16.0001
 offset_bottom = -5.00006
 custom_minimum_size = Vector2(0, 800)
 clip_contents = true
-theme_override_constants/separation = 10
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer"]
 offset_right = 800.0
 offset_bottom = 941.0
 custom_minimum_size = Vector2(800, 0)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer"]
 offset_right = 804.0
 offset_bottom = 819.0
-theme_override_constants/separation = 10
 
-[node name="banner" type="TextureRect" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="banner" type="TextureRect" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_right = 804.0
 offset_bottom = 100.0
 custom_minimum_size = Vector2(764, 100)
 expand_mode = 1
 stretch_mode = 4
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/banner"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/banner"]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -745,27 +642,24 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Banner"
 
-[node name="Panel" type="Panel" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/banner"]
-self_modulate = Color(1, 1, 1, 0.423529)
+[node name="Panel" type="Panel" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/banner"]
 show_behind_parent = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_styles/panel = ExtResource("6")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 110.0
 offset_right = 804.0
 offset_bottom = 204.0
-theme_override_constants/separation = 20
 
-[node name="Icon" type="TextureRect" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer"]
+[node name="Icon" type="TextureRect" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer"]
 offset_right = 94.0
 offset_bottom = 94.0
 custom_minimum_size = Vector2(94, 94)
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/Icon"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/Icon"]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -779,165 +673,158 @@ grow_vertical = 2
 text = "Icon"
 horizontal_alignment = 1
 
-[node name="Panel" type="Panel" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/Icon"]
-self_modulate = Color(1, 1, 1, 0.423529)
+[node name="Panel" type="Panel" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/Icon"]
 show_behind_parent = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_styles/panel = ExtResource("6")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer"]
 offset_left = 114.0
 offset_right = 764.0
 offset_bottom = 94.0
-theme_override_constants/separation = 8
 
-[node name="Name" type="LineEdit" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="Name" type="LineEdit" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
 offset_right = 650.0
 offset_bottom = 26.0
 custom_minimum_size = Vector2(650, 0)
 placeholder_text = "Name"
 
-[node name="email" type="LineEdit" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="email" type="LineEdit" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
 offset_top = 34.0
 offset_right = 650.0
 offset_bottom = 60.0
 placeholder_text = "Contact Email"
 
-[node name="account" type="LineEdit" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="account" type="LineEdit" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer/VBoxContainer"]
 offset_top = 68.0
 offset_right = 650.0
 offset_bottom = 94.0
 editable = false
 placeholder_text = "OpenSeed Account"
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 214.0
 offset_right = 804.0
 offset_bottom = 238.0
 text = "Content Types"
 
-[node name="HSeparator" type="HSeparator" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 248.0
 offset_right = 804.0
 offset_bottom = 256.0
 
-[node name="Label2" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="Label2" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 266.0
 offset_right = 804.0
 offset_bottom = 398.0
 text = "Select the types of content you create. That either uses or will be shared on the OpenSeed Network  - Note - Not all media types will be directly accessable through Thicket (i.e. if you make a game or application for mobile) but you can still access information about said apt directly from this interface."
 autowrap_mode = 3
 
-[node name="AppCheck" type="CheckButton" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="AppCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 408.0
 offset_right = 804.0
 offset_bottom = 465.0
 text = "Applications"
 flat = true
 
-[node name="GameCheck" type="CheckButton" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="GameCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 475.0
 offset_right = 804.0
 offset_bottom = 532.0
 text = "Games"
 flat = true
 
-[node name="MusicCheck" type="CheckButton" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="MusicCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 542.0
 offset_right = 804.0
 offset_bottom = 599.0
 text = "Music"
 flat = true
 
-[node name="VideosCheck" type="CheckButton" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="VideosCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 609.0
 offset_right = 804.0
 offset_bottom = 666.0
 text = "Videos"
 flat = true
 
-[node name="DGCheck" type="CheckButton" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="DGCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 676.0
 offset_right = 804.0
 offset_bottom = 733.0
 text = "Digital Goods"
 flat = true
 
-[node name="HSeparator2" type="HSeparator" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 743.0
 offset_right = 804.0
 offset_bottom = 751.0
 
-[node name="creatorPubID" type="HBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="creatorPubID" type="HBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 761.0
 offset_right = 804.0
 offset_bottom = 785.0
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPubID"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPubID"]
 offset_right = 128.0
 offset_bottom = 24.0
 text = "Public ID:"
 horizontal_alignment = 2
 
-[node name="ID" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPubID"]
-self_modulate = Color(0.0509804, 0.745098, 0.709804, 1)
+[node name="ID" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPubID"]
 offset_left = 132.0
 offset_right = 140.0
 offset_bottom = 24.0
 
-[node name="creatorPrivID" type="HBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
+[node name="creatorPrivID" type="HBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]
 offset_top = 795.0
 offset_right = 804.0
 offset_bottom = 819.0
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPrivID"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPrivID"]
 offset_right = 140.0
 offset_bottom = 24.0
 text = "Private ID:"
 horizontal_alignment = 2
 
-[node name="ID" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPrivID"]
-self_modulate = Color(0.0509804, 0.745098, 0.709804, 1)
+[node name="ID" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer/creatorPrivID"]
 offset_left = 144.0
 offset_right = 804.0
 offset_bottom = 24.0
 custom_minimum_size = Vector2(660, 0)
 autowrap_mode = 3
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer"]
+[node name="VBoxContainer2" type="VBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer"]
 offset_left = 810.0
 offset_right = 1810.0
 offset_bottom = 941.0
 custom_minimum_size = Vector2(0, 800)
-theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
+[node name="Label" type="Label" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
 offset_right = 1000.0
 offset_bottom = 24.0
 text = "Creator Description:"
 
-[node name="creatorAbout" type="TextEdit" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
+[node name="creatorAbout" type="TextEdit" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
 offset_top = 34.0
 offset_right = 1000.0
 offset_bottom = 734.0
 custom_minimum_size = Vector2(1000, 700)
 wrap_mode = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2"]
 offset_top = 744.0
 offset_right = 1000.0
 offset_bottom = 788.0
-theme_override_constants/separation = 20
 alignment = 2
 
-[node name="save" type="Button" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="save" type="Button" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2/HBoxContainer"]
 offset_left = 712.0
 offset_right = 888.0
 offset_bottom = 44.0
 text = "Save as draft"
 
-[node name="submit" type="Button" parent="Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="submit" type="Button" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/VBoxContainer2/HBoxContainer"]
 offset_left = 908.0
 offset_right = 1000.0
 offset_bottom = 44.0
@@ -951,13 +838,14 @@ file_mode = 2
 access = 2
 use_native_dialog = true
 
-[connection signal="pressed" from="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons/Save" to="." method="_on_save_pressed"]
-[connection signal="pressed" from="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons/Unlock" to="." method="_on_unlock_pressed"]
-[connection signal="pressed" from="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/Buttons/LogOut" to="." method="_on_log_out_pressed"]
-[connection signal="toggled" from="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/creatorMode" to="." method="_on_creatorMode_toggled"]
-[connection signal="toggled" from="Panel/AccountContainer/Account/HBoxContainer/AccountInfo/privMode" to="." method="_on_privMode_toggled"]
-[connection signal="text_submitted" from="Panel/SystemContainer/System/Music/MusicFolder" to="." method="_on_music_folder_submitted"]
-[connection signal="pressed" from="Panel/SystemContainer/System/Music/Choose" to="." method="_on_choose_pressed"]
-[connection signal="toggled" from="Panel/SystemContainer/System/applications" to="." method="_on_applications_toggled"]
-[connection signal="pressed" from="Panel/SystemContainer/System/Arcade" to="." method="_on_arcade_pressed"]
+[connection signal="pressed" from="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons/Save" to="." method="_on_save_pressed"]
+[connection signal="pressed" from="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons/Unlock" to="." method="_on_unlock_pressed"]
+[connection signal="pressed" from="Margin/Panel/AccountContainer/Account/Cards/You/AccountInfo/Buttons/LogOut" to="." method="_on_log_out_pressed"]
+[connection signal="toggled" from="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard/Box/creatorMode" to="." method="_on_creatorMode_toggled"]
+[connection signal="toggled" from="Margin/Panel/AccountContainer/Account/Cards/More/PrivateCard/Box/privMode" to="." method="_on_privMode_toggled"]
+[connection signal="text_submitted" from="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music/MusicFolder" to="." method="_on_music_folder_submitted"]
+[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Left/Folders/Box/Music/Choose" to="." method="_on_choose_pressed"]
+[connection signal="toggled" from="Margin/Panel/SystemContainer/System/Cards/Left/Programs/Box/applications" to="." method="_on_applications_toggled"]
+[connection signal="pressed" from="Margin/Panel/SystemContainer/System/Cards/Right/Machine/Box/Arcade" to="." method="_on_arcade_pressed"]
 [connection signal="dir_selected" from="FolderDialog" to="." method="_on_music_folder_submitted"]
+[connection signal="chosen" from="Margin/Panel/SystemContainer/System/Cards/Right/Look/Box/ThemeChoice" to="." method="_on_look_chosen"]

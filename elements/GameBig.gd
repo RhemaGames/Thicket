@@ -1,5 +1,5 @@
 extends Control
-## A game's card: its box art, or its name on the green sleeve with its genre's icon until there is any.
+## A game's card: its box art, or its genre's icon until there is any.
 
 signal chosen(game:Dictionary)
 
@@ -7,20 +7,18 @@ var game:Dictionary = {}
 
 func show_game(g:Dictionary, avoid := -1) -> void:
 	game = g
-	$Label.text = preload("res://elements/game_tile.gd").title_of(g)
-	if has_node("Company"):
-		$Company.text = company_of(g)
-	if has_node("Placeholder"):
-		$Placeholder.show_game(g, avoid)
-	tooltip_text = $Label.text
+	%Label.text = preload("res://elements/game_tile.gd").title_of(g)
+	%Company.text = company_of(g)
+	%Placeholder.show_game(g, avoid)
+	tooltip_text = %Label.text
 
 func set_cover(art:Texture2D) -> void:
-	$Cover.texture = art
-	$Cover.visible = art != null
+	%Cover.texture = art
+	%Cover.visible = art != null
 
 func show_state(text:String) -> void:
-	$State.text = text
-	$State.visible = text != ""
+	%State.text = text
+	%State.visible = text != ""
 
 static func company_of(g:Dictionary) -> String:
 	var cfg = g.get("config") if g.get("config") is Dictionary else {}
@@ -33,7 +31,7 @@ func _gui_input(event:InputEvent) -> void:
 		chosen.emit(game)
 
 func _on_GameBig_mouse_entered() -> void:
-	$AnimationPlayer.play("mouseover", -1, 4)
+	%Ring.show()
 
 func _on_GameBig_mouse_exited() -> void:
-	$AnimationPlayer.play("mouseover", -1, -4, true)
+	%Ring.visible = has_focus()

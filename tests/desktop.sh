@@ -2,6 +2,7 @@
 # The desktop's pages as PNGs for review (0.4.5, 409), with made-up data. It runs with no network, in a display of
 # its own: nothing here can reach a real Thicket service.
 #   GODOT=/path/to/godot-4.6 tests/desktop.sh [OUT]
+# MODE=dark takes them in dark. TEST=desktop_games (or another tests/desktop_*.gd) runs that one.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 : "${GODOT:?Set GODOT to a Godot 4.6 binary}"

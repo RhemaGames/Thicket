@@ -7,7 +7,7 @@ resource_name = "pulse"
 length = 2.0
 loop_mode = 1
 tracks/0/type = "value"
-tracks/0/path = NodePath("Center/Column/Press:modulate")
+tracks/0/path = NodePath("Center/Card/Column/Press:modulate")
 tracks/0/interp = 1
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 1, 2),
@@ -34,29 +34,34 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Column" type="VBoxContainer" parent="Center"]
+[node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 16
+mouse_filter = 2
+theme_type_variation = &"Float"
 
-[node name="Logo" type="TextureRect" parent="Center/Column"]
+[node name="Column" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_type_variation = &"PageColumn"
+
+[node name="Logo" type="TextureRect" parent="Center/Card/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Center/Column"]
+[node name="Name" type="Label" parent="Center/Card/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 42
 text = "Thicket"
 horizontal_alignment = 1
+theme_type_variation = &"FarHero"
 
-[node name="Press" type="Label" parent="Center/Column"]
+[node name="Press" type="Label" parent="Center/Card/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
 text = "Press Start to play"
 horizontal_alignment = 1
+theme_type_variation = &"FarText"
 
 [node name="Pulse" type="AnimationPlayer" parent="."]
 unique_name_in_owner = true

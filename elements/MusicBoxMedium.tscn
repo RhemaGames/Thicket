@@ -1,57 +1,61 @@
-[gd_scene load_steps=5 format=3 uid="uid://dvqm6a76s0ge3"]
+[gd_scene format=3 uid="uid://dvqm6a76s0ge3"]
 
-[ext_resource type="StyleBox" path="res://item.tres" id="1"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/music.svg" id="td_music"]
 [ext_resource type="Script" uid="uid://q754bh7hvyuh" path="res://elements/MusicBoxMedium.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://bhwprl3ou23oo" path="res://Img/folder-music-symbolic.svg" id="3"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="4"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/placeholder.tscn" id="td_placeholder"]
 
-[node name="MusicBoxMedium" type="Panel"]
+[node name="MusicBoxMedium" type="PanelContainer"]
+custom_minimum_size = Vector2(290, 0)
 focus_mode = 2
-self_modulate = Color(1, 1, 1, 0.352941)
-offset_right = 375.0
-offset_bottom = 100.0
-custom_minimum_size = Vector2(375, 100)
-clip_contents = true
-theme_override_styles/panel = ExtResource("1")
+clip_children = 2
+theme_type_variation = &"TightCard"
 script = ExtResource("2")
+layout_mode = 3
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="Row" type="HBoxContainer" parent="."]
 mouse_filter = 2
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 6.80188
-offset_top = -37.154
-offset_right = 81.8019
-offset_bottom = 37.846
-custom_minimum_size = Vector2(75, 75)
-texture = ExtResource("3")
-expand_mode = 1
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+mouse_filter = 2
 stretch_mode = 6
+expand_mode = 1
+layout_mode = 2
 
-[node name="title" type="Label" parent="."]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 110.0
-offset_top = -30.0
-offset_right = 363.0
-offset_bottom = -1.0
-grow_vertical = 0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 22
+[node name="Placeholder" parent="Row/TextureRect" instance=ExtResource("td_placeholder")]
+mouse_filter = 2
+kind = "Music"
+icon_size = 28
+icon = ExtResource("td_music")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TextColumn"
+layout_mode = 2
+
+[node name="title" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"Strong"
 text = "Song Title"
-vertical_alignment = 1
-clip_text = true
-max_lines_visible = 1
+layout_mode = 2
 
-[node name="artist" type="Label" parent="."]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 110.0
-offset_top = 7.0
-offset_right = 366.0
-offset_bottom = 21.0
+[node name="artist" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"SmallNote"
 text = "Artist"
-vertical_alignment = 1
-clip_text = true
+layout_mode = 2
 
 [connection signal="gui_input" from="." to="." method="_on_MusicBoxMedium_gui_input"]

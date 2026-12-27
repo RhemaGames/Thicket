@@ -1,35 +1,37 @@
-[gd_scene load_steps=3 format=3 uid="uid://8nxri882d5li"]
+[gd_scene format=3 uid="uid://8nxri882d5li"]
 
 [ext_resource type="Script" uid="uid://bs5b5yuclxh0v" path="res://Navi.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://bhfqsu0c1c2ds" path="res://elements/MusicBar.tscn" id="2"]
 
 [node name="Navi" type="Control"]
-anchor_top = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -82.0
-offset_bottom = 7.0
-script = ExtResource("1")
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="MusicBar" parent="." instance=ExtResource("2")]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.0
-offset_top = -6.48608
-offset_right = 0.0
-offset_bottom = -6.48608
-
-[node name="Main" type="HBoxContainer" parent="."]
-anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -64.0
-offset_top = -143.162
-offset_right = 64.0
-offset_bottom = -15.1625
+offset_top = -64.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="Main" type="HBoxContainer" parent="."]
 mouse_filter = 2
-theme_override_constants/separation = 5
 alignment = 1
+theme_type_variation = &"ListRow"
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+grow_horizontal = 2
+grow_vertical = 0

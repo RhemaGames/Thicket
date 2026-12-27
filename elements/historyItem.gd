@@ -1,10 +1,9 @@
-extends Panel
+extends PanelContainer
 ## A game in someone's history, and when it was last played.
 
 func show_item(title:String, at:int) -> void:
-	$HBoxContainer/TextureRect.texture = preload("res://Img/applications-games-symbolic.svg")
-	$HBoxContainer/VBoxContainer/title.text = title
-	$HBoxContainer/VBoxContainer/date.text = when(at)
+	%title.text = title
+	%date.text = when(at)
 
 ## A unix time as this computer's date and time, as the original wrote them.
 static func when(at:int) -> String:

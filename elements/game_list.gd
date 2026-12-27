@@ -18,7 +18,7 @@ const RUNNER = "user://runners/godot_runner_linux"
 const LISTS = "user://kiosk_lists.cfg"
 const RECENT_MAX = 12
 ## A tile's width and the gap between tiles, to fit the columns to the screen.
-const TILE_W = 190
+const TILE_W = 196
 
 const GameTile = preload("res://elements/game_tile.tscn")
 const PlaceholderArt = preload("res://elements/placeholder_art.gd")
@@ -82,7 +82,7 @@ func _build() -> void:
 		t.focused.connect(_show_details)
 		_art(g, "box_art", func(tex): t.set_art(tex))
 	%Empty.visible = shown.is_empty()
-	%Empty.text = {"favourites": "No favourites yet: choose a game, then ☆ Favourite.",
+	%Says.text = {"favourites": "No favourites yet: choose a game, then Favourite.",
 		"recent": "Nothing played here yet."}.get(filter, "No games here yet.")
 	if !shown.is_empty():
 		_show_details(shown[0])
@@ -184,7 +184,7 @@ func _on_body_resized() -> void:
 	var size = %Body.size
 	%Body.vertical = size.y > size.x
 	%Side.vertical = !%Body.vertical  # the corner code keeps to the lower right either way
-	%Details.custom_minimum_size = Vector2(0, 260) if %Body.vertical else Vector2(300, 0)
+	%Details.custom_minimum_size = Vector2(0, 420) if %Body.vertical else Vector2(320, 0)
 	var w = %Scroll.size.x if %Scroll.size.x > 0 else size.x
 	%Grid.columns = maxi(1, int(w / TILE_W))
 

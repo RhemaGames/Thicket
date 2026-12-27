@@ -35,7 +35,7 @@ func _show() -> void:
 	%UsernameLabel.visible = %Username.visible
 	%Password.visible = mode != "saved"
 	%PasswordLabel.visible = mode != "saved"
-	%PasswordLabel.text = "New password:" if mode == "recover" else "Password:"
+	%PasswordLabel.text = "New password" if mode == "recover" else "Password"
 	%Code.visible = mode == "recover"
 	%CodeLabel.visible = mode == "recover"
 	%NewCode.visible = mode == "saved"

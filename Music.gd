@@ -112,38 +112,38 @@ func open_part(which:String) -> void:
 	match which:
 		"Recent":
 			_show("OptionView")
-			$OptionView.show_songs(songs_of(Thicket.list("recent_songs")), "Songs you play show here.")
+			%OptionView.show_songs(songs_of(Thicket.list("recent_songs")), "Songs you play show here.")
 		"Favorites":
 			_show("OptionView")
-			$OptionView.show_songs(songs_of(Thicket.list("favourite_songs")), "No favorites yet: choose a song and press Favorite.")
+			%OptionView.show_songs(songs_of(Thicket.list("favourite_songs")), "No favorites yet: choose a song and press Favorite.")
 		"Play Lists":
 			_show("PlayLists")
-			$PlayLists.refresh()
+			%PlayLists.refresh()
 		"Library":
 			_show("libraryView")
-			$libraryView.refresh()
+			%libraryView.refresh()
 		"Search":
 			_show("Search")
-			$Search.open()
+			%Search.open()
 		_:
 			_show("AllMusic")
-			$AllMusic.refresh()
+			%AllMusic.refresh()
 
 func _show(view:String) -> void:
 	for v in VIEWS:
-		get_node(v).visible = v == view
+		get_node("%" + v).visible = v == view
 
 func show_artists() -> void:
 	_show("AllArtists")
-	$AllArtists.refresh()
+	%AllArtists.refresh()
 
 func show_artist(artist:String) -> void:
 	_show("ArtistView")
 	var theirs = songs.filter(func(s): return s.artist == artist)
-	$ArtistView/Banner.show_artist(artist, theirs.size())
+	%ArtistView/Banner.show_artist(artist, theirs.size())
 	if !theirs.is_empty():
-		art_of(theirs[0].path, $ArtistView/Banner.set_picture)
-	$ArtistView/doublePaneView.show_songs(theirs)
+		art_of(theirs[0].path, %ArtistView/Banner.set_picture)
+	%ArtistView/doublePaneView.show_songs(theirs)
 
 func _on_list_changed(list_name:String) -> void:
 	if (list_name == "favourite_songs" and _part == "Favorites") or (list_name == "recent_songs" and _part == "Recent"):

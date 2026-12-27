@@ -4,8 +4,10 @@ extends Control
 
 const AppMode = preload("res://Backend/app_mode.gd")
 const SCENES = {AppMode.ARCADE: "res://BG/loading.tscn", AppMode.DESKTOP: "res://MainWindow.tscn"}
-## The size the desktop is laid out for; it scales to the window.
-const DESKTOP_SIZE = Vector2i(1900, 1060)
+## The desktop grows with windows larger than DESKTOP_SIZE. Smaller ones get less room, not smaller text, down to
+## DESKTOP_LEAST; from there it shrinks.
+const DESKTOP_SIZE = Vector2i(1600, 900)
+const DESKTOP_LEAST = Vector2i(1024, 640)
 
 func _ready() -> void:
 	var mode = AppMode.decide(OS.get_cmdline_user_args(), AppMode.thicket_os(), AppMode.saved(), AppMode.ran_before())
@@ -49,8 +51,13 @@ func open(mode:String) -> void:
 		desktop_window(get_window())
 	get_tree().change_scene_to_file(SCENES[mode])
 
-## The desktop's window: its layout scales, as it did in the original.
+## The desktop's window, now and at every size it gets.
 static func desktop_window(w:Window) -> void:
-	w.content_scale_size = DESKTOP_SIZE
+	_fit(w)
+	if !w.size_changed.is_connected(_fit.bind(w)):
+		w.size_changed.connect(_fit.bind(w))
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+
+static func _fit(w:Window) -> void:
+	w.content_scale_size = w.size.clamp(DESKTOP_LEAST, DESKTOP_SIZE)

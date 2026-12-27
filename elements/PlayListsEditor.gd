@@ -44,4 +44,4 @@ func _open(which:String) -> void:
 	refresh()
 
 func _on_new_list_pressed() -> void:
-	get_parent().get_node("NewPlaylist").open()
+	owner.get_node("%NewPlaylist").open()

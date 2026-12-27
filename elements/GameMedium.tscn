@@ -1,58 +1,76 @@
-[gd_scene load_steps=4 format=3 uid="uid://msshpaxtc7ge"]
+[gd_scene format=3 uid="uid://msshpaxtc7ge"]
 
 [ext_resource type="Script" uid="uid://cpuexckl66lhl" path="res://elements/GameBig.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://bv1j35m1ye3pv" path="res://Samples/gameCover.png" id="2"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="3"]
+[ext_resource type="PackedScene" path="res://elements/placeholder_art.tscn" id="td_placeholder_art"]
 
-[node name="GameMedium" type="Control"]
-offset_right = 200.0
-offset_bottom = 100.0
+[node name="GameMedium" type="PanelContainer"]
 custom_minimum_size = Vector2(300, 100)
+focus_mode = 2
+clip_children = 2
+theme_type_variation = &"TightCard"
 script = ExtResource("1")
+layout_mode = 3
 
-[node name="shadow" type="Panel" parent="."]
-self_modulate = Color(0, 0, 0, 0.152941)
+[node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_type_variation = &"ListRow"
+layout_mode = 2
+
+[node name="Art" type="Control" parent="Row"]
+custom_minimum_size = Vector2(100, 100)
+mouse_filter = 2
+layout_mode = 2
+
+[node name="Placeholder" parent="Row/Art" instance=ExtResource("td_placeholder_art")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.05338
-offset_top = 9.56671
-offset_right = 8.05338
-offset_bottom = 9.56671
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Panel" type="Panel" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Cover" type="TextureRect" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = -227.0
-offset_bottom = -8.0
-texture = ExtResource("2")
+[node name="Cover" type="TextureRect" parent="Row/Art"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+stretch_mode = 6
 expand_mode = 1
-stretch_mode = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="title" type="Label" parent="."]
-offset_left = 80.0
-offset_top = 10.0
-offset_right = 292.0
-offset_bottom = 36.0
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 22
-text = "Game Title"
-vertical_alignment = 1
-autowrap_mode = 3
-clip_text = true
-max_lines_visible = 2
+[node name="Text" type="VBoxContainer" parent="Row"]
+mouse_filter = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TextColumn"
+layout_mode = 2
 
-[node name="Label" type="Label" parent="."]
-offset_left = 78.0
-offset_top = 65.0
-offset_right = 288.0
-offset_bottom = 79.0
-text = "Developer"
-clip_text = true
+[node name="Label" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"Strong"
+layout_mode = 2
 
+[node name="Company" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+theme_type_variation = &"SmallNote"
+layout_mode = 2
 
+[node name="State" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"AccentLabel"
+layout_mode = 2
+
+[node name="Ring" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = &"PickRing"
+layout_mode = 2

@@ -1,136 +1,102 @@
-[gd_scene load_steps=8 format=3 uid="uid://bjbk5ectlhcgd"]
+[gd_scene format=3 uid="uid://bjbk5ectlhcgd"]
 
 [ext_resource type="Script" uid="uid://clq4gb2jfsvpu" path="res://NavButton.gd" id="1"]
-[ext_resource type="FontVariation" path="res://Fonts/NaviFont.tres" id="2"]
 [ext_resource type="PackedScene" uid="uid://c6auit6auohdp" path="res://elements/navListButton.tscn" id="3"]
-[ext_resource type="AudioStream" uid="uid://baudrdrmppybl" path="res://sound/piano01.ogg" id="4"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/games.svg" id="td_games"]
 
-[sub_resource type="StyleBoxFlat" id="1"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_color = Color(1, 1, 1, 1)
-border_blend = true
-corner_detail = 4
-
-[sub_resource type="StyleBoxFlat" id="2"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 5
-border_width_right = 5
-border_blend = true
-
-[sub_resource type="Animation" id="3"]
+[sub_resource type="Animation" id="rise"]
 length = 0.5
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("background:size")
-tracks/0/interp = 1
+tracks/0/path = NodePath("background:position")
+tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.5),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(128, 13), Vector2(128, 446)]
+"values": [Vector2(0, -8), Vector2(0, -34)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("background:position")
+tracks/1/path = NodePath("background/Column/area:modulate")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.5),
+"times": PackedFloat32Array(0.2, 0.5),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(0, -3), Vector2(0, -445)]
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
 
 [node name="NavButton" type="Control"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -1772.0
-offset_bottom = -932.0
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(128, 128)
+custom_minimum_size = Vector2(88, 64)
 focus_mode = 2
 script = ExtResource("1")
+layout_mode = 3
 
 [node name="background" type="Panel" parent="."]
-offset_top = -3.0
-offset_right = 128.0
-offset_bottom = 10.0
-grow_horizontal = 2
-clip_contents = true
-theme_override_styles/panel = SubResource("1")
-
-[node name="area" type="Label" parent="background"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-custom_minimum_size = Vector2(54, 180)
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 28
-text = "A
-r
-e
-a"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-uppercase = true
-
-[node name="underlay" type="Panel" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(96, 96)
-theme_override_styles/panel = SubResource("2")
-
-[node name="Icon" type="TextureRect" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -22.5051
-offset_top = -21.9637
-offset_right = 25.4949
-offset_bottom = 26.0363
-grow_horizontal = 2
-grow_vertical = 2
-custom_minimum_size = Vector2(48, 48)
-pivot_offset = Vector2(23.2248, 24.4598)
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_type_variation = &"GamesTab"
+layout_mode = 1
+anchors_preset = 0
+offset_top = -8.0
+offset_right = 88.0
+offset_bottom = 110.0
+
+[node name="Column" type="VBoxContainer" parent="background"]
+mouse_filter = 2
+theme_type_variation = &"TextColumn"
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_top = 14.0
+offset_bottom = 66.0
+grow_horizontal = 2
+
+[node name="Icon" parent="background/Column" instance=ExtResource("td_icon")]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_horizontal = 4
+texture = ExtResource("td_games")
+icon_size = 24
+layout_mode = 2
+
+[node name="area" type="Label" parent="background/Column"]
+mouse_filter = 2
+text = "Area"
+horizontal_alignment = 1
+theme_type_variation = &"GamesSmall"
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 speed_scale = 2.0
-anims/focus = SubResource("3")
+anims/focus = SubResource("rise")
+
+[node name="underlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -8.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="NavList" type="VBoxContainer" parent="."]
 visible = false
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -313.0
-offset_top = 1.0
-offset_right = -124.0
-offset_bottom = 66.0
-grow_horizontal = 0
+layout_mode = 1
+anchors_preset = 0
 
 [node name="navListButton" parent="NavList" instance=ExtResource("3")]
+layout_mode = 2
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("4")
-bus = "Interface"
+layout_mode = 1
+anchors_preset = 0
 
 [connection signal="gui_input" from="underlay" to="." method="_on_underlay_gui_input"]
 [connection signal="mouse_entered" from="underlay" to="." method="_on_underlay_mouse_entered"]

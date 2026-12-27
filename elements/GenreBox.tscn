@@ -1,49 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://cfcvfuvnwet2o"]
+[gd_scene format=3 uid="uid://cfcvfuvnwet2o"]
 
 [ext_resource type="PackedScene" path="res://elements/Genres.tscn" id="1"]
-[ext_resource type="FontVariation" path="res://Fonts/titleFont.tres" id="2"]
 
 [node name="GenreBox" type="VBoxContainer"]
-offset_right = 105.0
-offset_bottom = 862.0
-grow_horizontal = 2
-theme_override_constants/separation = 30
+theme_type_variation = &"CardColumn"
+layout_mode = 3
 
-[node name="Control" type="Control" parent="."]
-offset_right = 105.0
-offset_bottom = 32.0
-custom_minimum_size = Vector2(80, 32)
-
-[node name="Label" type="Label" parent="Control"]
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 10.0
-offset_top = -7.0
-offset_right = 49.0
-offset_bottom = 7.0
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 22
+[node name="Label" type="Label" parent="."]
+theme_type_variation = &"SectionLabel"
 text = "Genres"
-uppercase = true
-
-[node name="HSeparator" type="HSeparator" parent="Control"]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -0.513367
-offset_top = 3.18678
-offset_right = -0.513367
-offset_bottom = 11.1868
+layout_mode = 2
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
-offset_top = 62.0
-offset_right = 105.0
-offset_bottom = 862.0
-grow_horizontal = 2
-custom_minimum_size = Vector2(0, 800)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+layout_mode = 2
 
 [node name="Genres" parent="ScrollContainer" instance=ExtResource("1")]
-offset_right = 0.0
-offset_bottom = 0.0
-clip_contents = true
+size_flags_horizontal = 3
 columns = 1
+layout_mode = 2

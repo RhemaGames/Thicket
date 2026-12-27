@@ -5,7 +5,7 @@ const Item = preload("res://elements/historyItem.tscn")
 
 ## list: [{app, name, last}]. empty: what it says when there are none.
 func show_games(list:Array, empty:String) -> void:
-	var into = $VBoxContainer/ScrollContainer/VBoxContainer
+	var into = $VBoxContainer/ScrollContainer/Games
 	for c in into.get_children():
 		into.remove_child(c)
 		c.queue_free()

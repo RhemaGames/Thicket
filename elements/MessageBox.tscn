@@ -1,41 +1,53 @@
-[gd_scene load_steps=3 format=3 uid="uid://ckj6kq4ud8b6h"]
+[gd_scene format=3 uid="uid://ckj6kq4ud8b6h"]
 
 [ext_resource type="Script" uid="uid://wvwef6lti3ff" path="res://elements/MessageBox.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="2"]
 
 [node name="MessageBox" type="PanelContainer"]
 size_flags_horizontal = 3
+theme_type_variation = &"Clear"
 script = ExtResource("1")
+layout_mode = 3
 
 [node name="Row" type="HBoxContainer" parent="."]
-theme_override_constants/separation = 14
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
 [node name="Contact" parent="Row" instance=ExtResource("2")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 60)
-layout_mode = 2
 size_flags_vertical = 0
+expand_mode = 1
+stretch_mode = 5
+layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Row"]
+[node name="Text1" type="VBoxContainer" parent="Row"]
 size_flags_horizontal = 3
+theme_type_variation = &"TextColumn"
+layout_mode = 2
 
-[node name="Head" type="HBoxContainer" parent="Row/VBoxContainer"]
-theme_override_constants/separation = 40
+[node name="Head" type="HBoxContainer" parent="Row/Text1"]
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
-[node name="Name" type="Label" parent="Row/VBoxContainer/Head"]
+[node name="Name" type="Label" parent="Row/Text1/Head"]
 unique_name_in_owner = true
-self_modulate = Color(0.917647, 0.94902, 0.235294, 1)
+theme_type_variation = &"AccentLabel"
 text = "User name"
+layout_mode = 2
 
-[node name="Date" type="Label" parent="Row/VBoxContainer/Head"]
+[node name="Date" type="Label" parent="Row/Text1/Head"]
 unique_name_in_owner = true
-self_modulate = Color(0.662745, 0.662745, 0.662745, 1)
+theme_type_variation = &"SmallNote"
 text = "date"
+layout_mode = 2
 
-[node name="Title" type="Label" parent="Row/VBoxContainer"]
+[node name="Title" type="Label" parent="Row/Text1"]
 unique_name_in_owner = true
 autowrap_mode = 3
+theme_type_variation = &"Strong"
+layout_mode = 2
 
-[node name="Text" type="Label" parent="Row/VBoxContainer"]
+[node name="Text" type="Label" parent="Row/Text1"]
 unique_name_in_owner = true
 autowrap_mode = 3
+layout_mode = 2

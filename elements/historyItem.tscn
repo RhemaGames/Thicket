@@ -1,56 +1,40 @@
-[gd_scene load_steps=4 format=3 uid="uid://ubotxkoj76vi"]
+[gd_scene format=3 uid="uid://ubotxkoj76vi"]
 
-[ext_resource type="Texture2D" uid="uid://dox5c6m48d3q3" path="res://Img/folder-recent-symbolic.svg" id="1"]
 [ext_resource type="Script" uid="uid://d32rxf46gih17" path="res://elements/historyItem.gd" id="2"]
-[ext_resource type="FontVariation" path="res://Fonts/subtitle.tres" id="3"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/games.svg" id="td_games"]
 
-[node name="historyItem" type="Panel"]
-offset_right = 500.0
-offset_bottom = 100.0
-custom_minimum_size = Vector2(500, 100)
+[node name="historyItem" type="PanelContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"Clear"
 script = ExtResource("2")
+layout_mode = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -249.0
-offset_top = -40.0
-offset_right = 249.0
-offset_bottom = 40.0
-theme_override_constants/separation = 20
+theme_type_variation = &"ListRow"
+layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer"]
-offset_right = 64.0
-offset_bottom = 80.0
-custom_minimum_size = Vector2(64, 64)
-texture = ExtResource("1")
-expand_mode = 1
-stretch_mode = 5
+[node name="TextureRect" parent="HBoxContainer" instance=ExtResource("td_icon")]
+size_flags_vertical = 4
+theme_type_variation = &"MutedIcon"
+texture = ExtResource("td_games")
+icon_size = 28
+layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
-offset_left = 84.0
-offset_right = 474.0
-offset_bottom = 80.0
-custom_minimum_size = Vector2(390, 80)
-theme_override_constants/separation = 20
-alignment = 1
+[node name="Text" type="VBoxContainer" parent="HBoxContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"TextColumn"
+layout_mode = 2
 
-[node name="title" type="Label" parent="HBoxContainer/VBoxContainer"]
-offset_top = 8.0
-offset_right = 390.0
-offset_bottom = 33.0
-text = "History Item"
+[node name="title" type="Label" parent="HBoxContainer/Text"]
+unique_name_in_owner = true
 autowrap_mode = 3
-max_lines_visible = 2
+theme_type_variation = &"Strong"
+text = "History Item"
+layout_mode = 2
 
-[node name="date" type="Label" parent="HBoxContainer/VBoxContainer"]
-offset_top = 53.0
-offset_right = 390.0
-offset_bottom = 72.0
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0, 0.996078, 0.890196, 1)
+[node name="date" type="Label" parent="HBoxContainer/Text"]
+unique_name_in_owner = true
+theme_type_variation = &"SmallNote"
 text = "Date"
-horizontal_alignment = 2
+layout_mode = 2
