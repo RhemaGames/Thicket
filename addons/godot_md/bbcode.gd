@@ -70,7 +70,7 @@ func _list(n) -> String:
 		var mark = "%d%s" % [n.data.start + i, n.data.delimiter] if n.data.ordered else "•"
 		if item.data.has("task"):
 			mark = "☑" if item.data.task else "☐"
-		out += "[cell border=#00000000 padding=0,0,0,%d]%s[/cell][cell expand=1 border=#00000000]%s[/cell]" % [2 if n.data.tight else 10, NBSP.repeat(2) + mark + NBSP.repeat(2), _blocks(item.children, "\n" if n.data.tight else "\n\n")]
+		out += "[cell border=#00000001 padding=0,0,0,%d]%s[/cell][cell expand=1 border=#00000001]%s[/cell]" % [2 if n.data.tight else 10, NBSP.repeat(2) + mark + NBSP.repeat(2), _blocks(item.children, "\n" if n.data.tight else "\n\n")]
 	return out + "[/table]"
 
 func _table(n) -> String:
