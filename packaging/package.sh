@@ -32,7 +32,12 @@ fi
 
 echo "==> Exporting $NAME"
 # A fresh clone has no imported resources until this has run.
-"$GODOT" --headless --path "$ROOT" --import
+# Godot 4.6.3 sometimes crashes on the first import of a fresh clone; the next one finishes it (478).
+for try in 1 2 3; do
+	"$GODOT" --headless --path "$ROOT" --import && break
+	[ "$try" -lt 3 ] || { echo "Import failed three times" >&2; exit 1; }
+	echo "==> The import failed, trying again" >&2
+done
 # The build's server (server.cfg), only while it's exported: the repo's config has none
 KEEP=$(mktemp -d)
 cp -p "$ROOT/thicket_config.dat" "$KEEP/config.dat"
