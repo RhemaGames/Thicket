@@ -1,5 +1,7 @@
 extends Node2D
 
+const FileSize = preload("res://addons/thicket_design/components/file_size.gd")
+
 @export var pivotpoint:Node2D
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -33,14 +35,14 @@ func _on_from_peer(id,type,data):
 			var used_mem = data["physical"] - data["free"]
 			var percent = float(used_mem) / float(data["physical"])
 			$System.fill_by_type("memory",percent*100)
-			$CanvasLayer/PanelContainer/VBoxContainer/M/Memory.text = str(used_mem/1024)
+			$CanvasLayer/PanelContainer/VBoxContainer/M/Memory.text = FileSize.text(int(used_mem))
 		"storage":
 			for s in data:
 				if s["Type"] == "ext4" and s["Mounted"] == "/":
 					var fulldisk = int(s["Used"]) + int(s["Available"])
 					var percent = float(s["Used"]) / float(fulldisk)
 					$System.fill_by_type("storage",percent * 100)
-					$CanvasLayer/PanelContainer/VBoxContainer/S/Storage.text = str(int(s["Used"])/1024)
+					$CanvasLayer/PanelContainer/VBoxContainer/S/Storage.text = FileSize.text(int(s["Used"]) * 1024)  # df counts in KB
 					break
 					
 func _on_config_loaded():

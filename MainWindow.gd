@@ -8,11 +8,13 @@ signal loading_complete()
 const PAGES = ["Games", "Music", "Social", "Settings", "Apps"]
 const PAGE_IN = 3.0   # the animation's speed: the original's
 const PAGE_OUT = 5.0
+const Confirm = preload("res://addons/thicket_design/components/confirm.gd")
 const DRAWN = Vector2i(1900, 1060)
 
 ## The page that's up, or "" for the background alone.
 var page := ""
 var _next := ""  # the page to bring in once the last one is out
+var _wanted := ""  # the page someone pressed before logging in: it opens once they have
 var _loaded := false
 
 func _ready() -> void:
@@ -22,6 +24,7 @@ func _ready() -> void:
 		Thicket.apply_full_screen()
 	$background/SubViewport.add_child(load("res://BG/dancing.tscn").instantiate())
 	Thicket.begin()
+	Service.ask_before_quit()
 	$background.resized.connect(_fit_background)
 	_fit_background()
 	Service.auth.connect(_on_auth)
@@ -55,7 +58,7 @@ func show_page(which:String) -> void:
 		player.play(was, -1, -PAGE_OUT, true)
 	elif !player.is_playing():
 		_bring_in()
-	$TopBar/HBoxContainer2/Nav.text = "Applications" if which == "Apps" else which
+	show_where(which)
 
 func _bring_in() -> void:
 	if _next == "":
@@ -67,7 +70,16 @@ func _bring_in() -> void:
 func _on_AnimationPlayer_animation_finished(_anim_name) -> void:
 	_bring_in()
 
+## The word beside the icon says what's open (487): "Games", or "Games · Store". On Home it's "Thicket".
+func show_where(which:String, part := "") -> void:
+	$TopBar/Controls/Home.text = "Thicket" if which == "" else which if part == "" else "%s · %s" % [which, part]
+
+func _on_icon_gui_input(event:InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_on_Home_pressed()
+
 func _on_Home_pressed() -> void:
+	_wanted = ""
 	show_page("")
 	$Navi.nav_buttons("main")
 
@@ -92,8 +104,26 @@ func _on_Account_pressed() -> void:
 	$Navi.open("Account")
 
 func _on_Power_pressed() -> void:
-	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
-	get_tree().quit()
+	ask_close()
+
+func _notification(what:int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		ask_close.call_deferred()  # the tree is busy while it tells everyone
+
+## The power button and the window's own close both ask first (485).
+func ask_close() -> void:
+	if Confirm.open_in(self) and Confirm.open_in(self).has_meta("close"):
+		return
+	Confirm.ask(self, "Close Thicket?", close_text(), "Close Thicket", Service.quit, false, "Stay").set_meta("close", true)
+
+## What closing now means for a game or a download.
+func close_text() -> String:
+	var out = []
+	if Thicket.playing:
+		out.append("A game is still running. It stays open.")
+	if Thicket.downloading != "":
+		out.append("A download isn't finished. Press Download again next time, and it goes on from where it was.")
+	return " ".join(out)
 
 ## A game was started from here, or has ended: while one runs, nothing here moves or plays.
 func game_running(on:bool) -> void:
@@ -117,7 +147,7 @@ func _on_Loading_alldone() -> void:
 	$Loading.hide()
 	loading_complete.emit()
 	var first = Thicket.settings.start_page
-	if first in PAGES and page == "" and (first != "Apps" or Thicket.settings.Apps):
+	if first in PAGES and page == "" and (first == "Settings" or Thicket.has_account()) and (first != "Apps" or Thicket.settings.Apps):
 		$Navi.open(first)
 	if !Thicket.logged_in() and Service.session_token == "":
 		$Wizards/Welcome.open()
@@ -126,9 +156,24 @@ func _on_auth(type, _data) -> void:
 	match type:
 		"login":
 			$Wizards/Welcome.hide()
-		"logout", "resume_failed":
+			if _wanted != "":
+				var to = _wanted
+				_wanted = ""
+				$Navi.open(to)
+		"logout", "resume_failed", "deleted":
+			if !Thicket.has_account():
+				_on_Home_pressed()  # nothing of the account stays on screen (484)
 			if _loaded:
 				$Wizards/Welcome.open()
+
+## A page that needs an account was pressed with nobody logged in (486): the login opens, and after it the page.
+func log_in_for(which:String) -> void:
+	$Wizards/Login.open()
+	_wanted = which
+
+func _on_login_visibility_changed() -> void:
+	if !$Wizards/Login.visible and !Thicket.logged_in():
+		_wanted = ""  # "Not now"
 
 func _on_connection_state(state:Dictionary) -> void:
 	if state.state in ["connected", "failed"]:

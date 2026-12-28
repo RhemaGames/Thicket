@@ -144,6 +144,7 @@ func _init() -> void:
 	list_tests()
 	await open_main()
 	main.get_node("Wizards/Welcome").hide()
+	log_in()
 	var games = main.get_node("WindowContainer/Games")
 	Library.install("com.sample.run", zip("user://run.zip", {"run.sh": "#!/bin/sh\nsleep 2\n"}), {"sha256": "old", "version": "1.0", "config": cfg("Night Runner", "Platformer")})
 	games.take_catalog({"com.sample.run": cfg("Night Runner", "Platformer", "Run through the night."), "com.sample.kart": cfg("Kart Cup", "Racing", "Four karts, one cup."),

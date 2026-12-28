@@ -10,7 +10,15 @@ const LEFT_OUT = ["Office", "Utility", "Settings", "System", "AudioVideo", "Scre
 
 ## Whether programs can be started from here: a Flatpak can't reach the ones outside it.
 static func possible() -> bool:
-	return OS.get_name() == "Linux" and !FileAccess.file_exists("/.flatpak-info")
+	return why_not() == ""
+
+## Why programs can't be started from here, in words for Settings (489), or "".
+static func why_not(system := OS.get_name(), in_flatpak := FileAccess.file_exists("/.flatpak-info")) -> String:
+	if system != "Linux":
+		return "This works on Linux only for now."
+	if in_flatpak:
+		return "This copy of Thicket came from Flatpak, which keeps it apart from your other programs, so it can't show them."
+	return ""
 
 static func _home(path:String) -> String:
 	return OS.get_environment("HOME").path_join(".local/share").path_join(path)

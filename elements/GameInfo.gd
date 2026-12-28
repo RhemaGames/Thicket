@@ -6,6 +6,7 @@ signal play(rdns:String)
 ## A game was installed or removed.
 signal changed()
 
+const FileSize = preload("res://addons/thicket_design/components/file_size.gd")
 const Library = preload("res://Backend/game_library.gd")
 const Tile = preload("res://elements/game_tile.gd")
 const Card = preload("res://elements/GameBig.gd")
@@ -122,7 +123,7 @@ func _show() -> void:
 	%Buy.visible = paid and !installed
 	%Buy.text = "Buy  " + PriceButton.money(int(product.get("amount", 0)), str(product.get("currency", "usd")))
 	%Download.visible = !build.is_empty() and (update or (!installed and _priced and !paid))
-	%Download.text = "Update" if update else "Download  " + String.humanize_size(int(build.get("size", 0)))
+	%Download.text = "Update" if update else "Download  " + FileSize.text(int(build.get("size", 0)))
 	%Download.disabled = _busy != ""
 	%Free.visible = _priced and product.is_empty() and !installed and Service.says_free(game.get("config", {}))
 	%Review.visible = !in_review.is_empty()

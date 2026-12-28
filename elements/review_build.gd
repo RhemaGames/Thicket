@@ -7,6 +7,7 @@ extends VBoxContainer
 signal play(game:Dictionary)
 signal decide(build:Dictionary, approve:bool, note:String, checks:Array)
 
+const FileSize = preload("res://addons/thicket_design/components/file_size.gd")
 const ReviewRow = preload("res://elements/review_row.gd")
 const Report = preload("res://elements/review_report.tscn")
 const ReportScript = preload("res://elements/review_report.gd")
@@ -39,7 +40,7 @@ func load_build(b:Dictionary) -> void:
 	build = b
 	var review = str(b.get("review", ""))
 	%Title.text = ReviewRow.title_of(b)
-	%About.text = "%s · %s · %s · %s" % [str(b.get("company_name", "")), str(b.get("type", "")).capitalize(), size_text(int(b.get("size", 0))), str(b.get("name", ""))]
+	%About.text = "%s · %s · %s · %s" % [str(b.get("company_name", "")), str(b.get("type", "")).capitalize(), FileSize.text(int(b.get("size", 0))), str(b.get("name", ""))]
 	%Status.text = ReviewRow.state_of(b)
 	%Note.text = str(b.get("note", "")) if b.get("note") != null else ""
 	%Approve.disabled = review == "approved"
@@ -55,11 +56,6 @@ func load_build(b:Dictionary) -> void:
 
 func uuid() -> String:
 	return str(build.get("file_uuid", ""))
-
-static func size_text(bytes:int) -> String:
-	if bytes >= 1048576:
-		return "%.1f MB" % (bytes / 1048576.0)
-	return "%d KB" % ceili(bytes / 1024.0)
 
 #### Playing it
 
@@ -245,7 +241,9 @@ func _on_network_info(type, info) -> void:
 		_wanted = false
 		Thicket.downloading = ""
 		show_play("It can't be downloaded: %s" % info.error)
-	elif !_adding.is_empty() and (kind.begins_with("file.") or kind.begins_with("media.")):
+	elif !_adding.is_empty() and kind == "file.chunk":  # the SDK sends that piece again
+		_note("The connection is slow. Trying again…")
+	elif !_adding.is_empty() and (kind in ["file.begin", "file.commit", "file.upload"] or kind.begins_with("media.")):
 		_adding = {}
 		_note("It wasn't added: %s" % info.error)
 	elif kind == "review.report_set" and _sending:
