@@ -68,6 +68,7 @@ func _init() -> void:
 	service().auth.emit("logout", {})
 	check("logging out clears it", social.people.is_empty() and social.groups.is_empty() and social.chat.get_node("%Title").text == "News")
 	main.get_node("Wizards/Login").hide()
+	log_in()
 
 	root.get_node("Thicket").set_setting("Apps", true)
 	main.get_node("Navi").open("Apps")

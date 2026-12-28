@@ -439,10 +439,12 @@ layout_mode = 1
 anchors_preset = -1
 anchor_bottom = 1.0
 offset_left = 18.0
-offset_right = 300.0
+offset_right = 420.0
 grow_vertical = 2
 
 [node name="icon" type="TextureRect" parent="TopBar/Controls"]
+tooltip_text = "Home"
+mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(36, 36)
 size_flags_vertical = 4
 texture = ExtResource("23")
@@ -454,6 +456,7 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"BrandButton"
 text = "Thicket"
+tooltip_text = "Home"
 layout_mode = 2
 
 [node name="Time" type="Label" parent="TopBar"]
@@ -618,3 +621,5 @@ grow_vertical = 2
 [connection signal="pressed" from="TopBar/HBoxContainer2/Account" to="." method="_on_Account_pressed"]
 [connection signal="pressed" from="TopBar/Controls/Home" to="." method="_on_Home_pressed"]
 [connection signal="alldone" from="Loading" to="." method="_on_Loading_alldone"]
+[connection signal="gui_input" from="TopBar/Controls/icon" to="." method="_on_icon_gui_input"]
+[connection signal="visibility_changed" from="Wizards/Login" to="." method="_on_login_visibility_changed"]

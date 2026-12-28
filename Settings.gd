@@ -4,6 +4,8 @@ extends Control
 ## locations and its rights); and the tools those rights allow. Creator mode opens the Dashboard, which does what the old
 ## creator pages were for (G12).
 
+const Confirm = preload("res://addons/thicket_design/components/confirm.gd")
+const LinuxApps = preload("res://Backend/linux_apps.gd")
 const AppMode = preload("res://Backend/app_mode.gd")
 const Benchmark = preload("res://Backend/benchmark.tscn")
 const CompanyCard = preload("res://elements/company_card.tscn")
@@ -153,12 +155,14 @@ func _on_privMode_toggled(on:bool) -> void:
 
 func _show_settings() -> void:
 	%creatorMode.set_pressed_no_signal(Thicket.settings.creatorMode)
-	%applications.set_pressed_no_signal(Thicket.settings.Apps)
-	%applications.disabled = !preload("res://Backend/linux_apps.gd").possible()
+	%applications.set_pressed_no_signal(Thicket.settings.Apps and LinuxApps.possible())
+	%NoApps.text = LinuxApps.why_not()
+	%NoApps.visible = %NoApps.text != ""
+	%applications.disabled = %NoApps.visible
 	%MusicFolder.text = Thicket.music_folder()
 	%ThemeChoice.mode = Thicket.settings.look
 	%StartPage.select(maxi(START_PAGES.find(Thicket.settings.start_page), 0))
-	%StartPage.set_item_disabled(START_PAGES.find("Apps"), !Thicket.settings.Apps)
+	%StartPage.set_item_disabled(START_PAGES.find("Apps"), !%applications.button_pressed)
 	%FullScreen.set_pressed_no_signal(Thicket.settings.full_screen)
 	_show_benchmark()
 
@@ -216,11 +220,11 @@ func _on_look_chosen(mode:String) -> void:
 func _on_applications_toggled(on:bool) -> void:
 	Thicket.set_setting("Apps", on)
 
-## Asks once: the button says so, and a second press does it.
 func _on_arcade_pressed() -> void:
-	if %Arcade.text != "Really make it an arcade?":
-		%Arcade.text = "Really make it an arcade?"
-		return
+	Confirm.ask(self, "Make this computer an arcade?", "Thicket restarts as an arcade's screen, and everything here is put away. The arcade's own settings have the way back.",
+		"Make it an arcade", _make_arcade)
+
+func _make_arcade() -> void:
 	AppMode.save(AppMode.ARCADE)
 	OS.set_restart_on_exit(true)
 	get_tree().quit()

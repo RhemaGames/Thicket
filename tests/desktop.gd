@@ -1,6 +1,14 @@
 extends "res://tests/desktop_base.gd"
 ## The desktop's shell and its pages, empty, as pictures (0.4.5, 409).
 
+const Confirm = preload("res://addons/thicket_design/components/confirm.gd")
+
+func _click() -> InputEventMouseButton:
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	return click
+
 func _init() -> void:
 	await process_frame
 	await open_main()
@@ -9,6 +17,55 @@ func _init() -> void:
 	await wait(3.0)
 	await shot("02-main")
 	var navi = main.get_node("Navi")
+	var login = main.get_node("Wizards/Login")
+	var home = main.get_node("TopBar/Controls/Home")
+	# 486: with nobody logged in, the pages ask for a login; Settings doesn't
+	navi.open("Games")
+	check("486: Games with nobody logged in opens the login, not the page", login.visible and main.page == "", main.page)
+	log_in()
+	await wait(1.2)
+	check("...and the page once they're in", !login.visible and main.page == "Games", main.page)
+	check("487: the word by the icon names the open page", home.text.begins_with("Games"), home.text)
+	main.get_node("TopBar/Controls/icon").gui_input.emit(_click())
+	await wait(0.6)
+	check("487: the icon goes Home", main.page == "" and home.text == "Thicket", [main.page, home.text])
+	service().network_data.id = ""
+	navi.open("Music")
+	login.hide()
+	log_in()
+	await wait(0.6)
+	check("486: a login put away forgets the page", main.page == "", main.page)
+	service().network_data.id = ""
+	navi.open("Settings")
+	await wait(0.6)
+	check("486: Settings opens with nobody logged in", main.page == "Settings" and !login.visible, main.page)
+	main._on_Home_pressed()
+	log_in()
+	# 485: both ways to close ask first
+	var asked = func(): return Confirm.open_in(main)
+	main._on_Power_pressed()
+	check("485: the power button asks", asked.call() != null)
+	await shot("03-close")
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	await process_frame
+	check("...once", root.find_children("ThicketConfirm*", "", true, false).size() == 1, root.find_children("ThicketConfirm*", "", true, false))
+	var esc = InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	root.push_input(esc)
+	await wait(0.2)
+	check("...and Escape stays", asked.call() == null)
+	root.get_node("Thicket").downloading = "x"
+	check("...it warns of a download", main.close_text().contains("download"), main.close_text())
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	await process_frame
+	check("485: the window's own close asks too", asked.call() != null)
+	await shot("04-close-download")
+	root.push_input(esc)
+	root.get_node("Thicket").downloading = ""
+	await wait(0.2)
+	check("485: nothing closed by itself", !auto_accept_quit and asked.call() == null)
+	check("488: no Creator button", !navi.buttons_for("settings", false, navi.CREATOR and true).any(func(b): return b.title == "Creator"))
 	for p in ["Games", "Music", "Social", "Settings"]:
 		navi.open(p)
 		await wait(1.2)

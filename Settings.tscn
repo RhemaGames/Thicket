@@ -165,6 +165,7 @@ text = "Private mode hides what you own, what you play and your groups from othe
 layout_mode = 2
 
 [node name="CreatorCard" type="PanelContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More"]
+visible = false
 layout_mode = 2
 
 [node name="Box" type="VBoxContainer" parent="Margin/Panel/AccountContainer/Account/Cards/More/CreatorCard"]
@@ -260,7 +261,14 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]
 autowrap_mode = 3
 theme_type_variation = &"MutedLabel"
-text = "Thicket can list, launch, and track local applications. However, this feature is currently only for Linux systems. "
+text = "Shows the programs on this computer in Thicket, under Apps, and starts them from there."
+layout_mode = 2
+
+[node name="NoApps" type="Label" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]
+unique_name_in_owner = true
+visible = false
+autowrap_mode = 3
+theme_type_variation = &"WarningLabel"
 layout_mode = 2
 
 [node name="applications" type="CheckButton" parent="Margin/Panel/ThicketContainer/Thicket/Cards/Left/Programs/Box"]

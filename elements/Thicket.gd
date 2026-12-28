@@ -64,6 +64,10 @@ func user_id() -> String:
 func logged_in() -> bool:
 	return user_id() != ""
 
+## Someone is logged in, or was and is remembered: without a connection their installed games still open (486).
+func has_account() -> bool:
+	return logged_in() or Service.session_token != ""
+
 ## The builds that wait for review.
 func waiting() -> Array:
 	return reviews.filter(func(b): return !(str(b.get("review", "")) in ["approved", "rejected"]))

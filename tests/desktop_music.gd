@@ -27,6 +27,7 @@ func _init() -> void:
 	var thicket = root.get_node("Thicket")
 	await open_main()
 	main.get_node("Wizards/Welcome").hide()
+	log_in()
 	var music = main.get_node("WindowContainer/Music")
 	var navi = main.get_node("Navi")
 	thicket.set_setting("MusicFolder", folder)

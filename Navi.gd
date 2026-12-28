@@ -4,11 +4,16 @@ extends Control
 signal activeRelease(which)
 
 const NavButton = preload("res://NavButton.tscn")
+const LinuxApps = preload("res://Backend/linux_apps.gd")
 
 ## Which buttons are up: "main", or a page in lower case.
 var active_area := ""
 ## The part of the page that's open: its button has the bar.
 var active_part := ""
+## The Creator button, once creator mode is on. Hidden for now (488): the Dashboard has all of it.
+const CREATOR := false
+## The pages that need an account: the rest of Thicket works without one.
+const NEED_LOGIN = ["Games", "Music", "Social", "Apps"]
 ## The part each page opens with.
 const FIRST = {"music": "Deck", "games": "Library", "settings": "Account"}
 
@@ -49,7 +54,7 @@ func nav_buttons(area:String, part := "") -> void:
 	for c in $Main.get_children():
 		$Main.remove_child(c)
 		c.queue_free()
-	for b in buttons_for(area, Thicket.settings.Apps, Thicket.settings.creatorMode, Thicket.reviewer, !Thicket.companies.is_empty()):
+	for b in buttons_for(area, Thicket.settings.Apps and LinuxApps.possible(), CREATOR and Thicket.settings.creatorMode, Thicket.reviewer, !Thicket.companies.is_empty()):
 		var note = NavButton.instantiate()
 		note.title = b.title
 		note.section = b.section
@@ -62,6 +67,9 @@ func nav_buttons(area:String, part := "") -> void:
 ## Opens a page (Games, Music, Social, Apps, Settings) or a part of the one that's open.
 func open(title:String) -> void:
 	var main = get_parent()
+	if title in NEED_LOGIN and !Thicket.has_account():
+		main.log_in_for(title)
+		return
 	if title in main.PAGES:
 		main.show_page(title)
 		nav_buttons(title.to_lower())
@@ -74,4 +82,5 @@ func open(title:String) -> void:
 	if node == "":
 		return
 	main.get_node("WindowContainer/" + node).open_part(title)
-	main.get_node("TopBar/HBoxContainer2/Nav").text = title if node == "Settings" else "%s - %s" % [node, title]
+	if title != "Creator":
+		main.show_where(node, title)
