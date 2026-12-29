@@ -523,6 +523,9 @@ func _placeholders(list, vp:SubViewport, tag:String) -> void:
 func _player_login(scene, list, vp:SubViewport, tag:String, size:Vector2i) -> void:
 	var svc = root.get_node("Service")
 	var was = svc.connection.duplicate()
+	var link = svc.link
+	if link != null:
+		svc._unwire(link)  # it keeps trying to connect, and each try takes the code away
 	svc.connection.features = ["phone_login"]
 	svc.device_proved = true
 	var code = func(): svc.from_peer.emit(1, "login_code", {"text": "https://app.rhemagames.com/#login=0123456789abcdef0123456789abcdef.0123456789abcdef.0123456789abcdef",
@@ -569,6 +572,8 @@ func _player_login(scene, list, vp:SubViewport, tag:String, size:Vector2i) -> vo
 	await create_timer(0.1).timeout
 	ok("%s: 403: logged out: the name goes" % tag, !main.get_node("%Who").visible)
 	svc.connection = was
+	if link != null:
+		svc._wire(link)
 	svc.connection_state.emit(was)
 	ok("%s: 403: offline: no code" % tag, !main.get_node("%LoginQr").visible)
 	svc.device_proved = false
