@@ -17,6 +17,54 @@ func app_tests() -> void:
 	for no in ["NoDisplay=true", "Terminal=true", "Categories=Office;", "Hidden=true"]:
 		check("left out: " + no, Apps.read("[Desktop Entry]\nName=A\nExec=a\n" + no).is_empty())
 
+## 518: the bell, and what waits under it.
+func notice_tests(social) -> void:
+	var bell = main.get_node("%Bell")
+	var notes = main.get_node("%Notifications")
+	var agree = main.get_node("%Agreements")
+	var now = int(Time.get_unix_time_from_system())
+	arrives("group_invites", [])
+	check("518: logged in, the bell is there with nothing to count", bell.visible and bell.count == 0)
+	bell.pressed.emit()
+	await wait(0.3)
+	check("518: it opens the notifications", notes.visible and notes.get_node("%NoAsks").visible)
+	await shot("55-notifications-none")
+	arrives("company_invites", [{"uuid": "c1", "company_uuid": "co1", "company_name": "Pixel Palace", "role": "dev", "signed_at": now}])
+	arrives("group_invites", [{"uuid": "i1", "group_uuid": "g3", "groupname": "Friday Night", "members": 5, "signed_at": now - 90000}])
+	service().notices._on_reviews([{"file_uuid": "f1", "app_name": "Disciples", "version": "1.2.0", "review": "approved", "note": "", "at": now - 7200, "rdns": "a"}])
+	check("518: two invites and an update", bell.count == 3 and notes.get_node("%Asks").get_child_count() == 3)
+	await wait(0.3)
+	await shot("56-notifications")
+	service().connection.features = ["agreements"]
+	arrives("agreements", {"required": true, "docs": [{"doc": "staff", "title": "Staff agreement", "about": "", "version": 1, "draft": true, "text": "# Staff agreement\n\n" + "## What you agree to\n\nYou keep what you learn at work to yourself, and you follow the rules of the company you join.\n\n".repeat(12), "sha256": "", "agreed": false, "current": false, "agreed_version": 0, "agreed_at": 0, "needed": false, "can_leave": false}]})
+	notes.get_node("%Asks").get_child(0).get_node("%Join").pressed.emit()
+	await wait(0.3)
+	check("518: a company takes the staff agreement first", agree.visible and agree.get_node("%Heading").text == "Staff agreement" and agree.get_node("%Why").text == "To join Pixel Palace:")
+	var button = agree.get_node("%Agree").get_global_rect()
+	check("518: nothing covers its buttons", !main.get_node("Navi").visible and button.end.y < main.size.y, button)
+	await shot("57-staff-agreement")
+	service().auth.emit("key_needed", {})
+	await wait(0.2)
+	var login = main.get_node("Wizards/Login")
+	check("518: the password question is above it", login.visible and login.get_index() > agree.get_index() and login.get_index() > notes.get_index())
+	login.hide()
+	agree.close()
+	check("518: the bar is back after it", main.get_node("Navi").visible)
+	service().connection.features = []
+	var invite = service().notices.asks.filter(func(a): return a.kind == "group")[0]
+	service().notices._answering["g3"] = invite.merged({"join": true})
+	arrives("group_joined", {"group_uuid": "g3"})
+	arrives("groups", [{"uuid": "g3", "groupname": "Friday Night", "owner_id": "x", "my_rights": ["read"]}])
+	check("518: joined, it says so", notes.get_node("%Done").visible and notes.get_node("%DoneText").text == "You joined Friday Night" and bell.count == 2, notes.get_node("%DoneText").text)
+	notes.get_node("%Open").pressed.emit()
+	await wait(1.0)
+	check("518: Open group opens it under Social", main.page == "Social" and social.open_ == {"kind": "group", "id": "g3"} and !notes.visible, [main.page, social.open_])
+	service().network_data.id = ""
+	service().auth.emit("logout", {})
+	check("518: no bell once logged out", !bell.visible and service().notices.asks.is_empty())
+	main.get_node("Wizards/Welcome").hide()
+	log_in()
+
 func _init() -> void:
 	await process_frame
 	app_tests()
@@ -69,6 +117,8 @@ func _init() -> void:
 	check("logging out clears it", social.people.is_empty() and social.groups.is_empty() and social.chat.get_node("%Title").text == "News")
 	main.get_node("Wizards/Login").hide()
 	log_in()
+
+	await notice_tests(social)
 
 	root.get_node("Thicket").set_setting("Apps", true)
 	main.get_node("Navi").open("Apps")

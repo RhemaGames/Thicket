@@ -87,6 +87,12 @@ func review_tests(games, info) -> void:
 	check("454: then its page says Free, with Download", info.get_node("%Free").visible and info.get_node("%Download").visible and !info.get_node("%Buy").visible)
 	check("465: the approved build is the one offered, and the waiting one is named", info.build.uuid == "aa" and info.get_node("%Review").text == "Version 1.1 is in review.", info.get_node("%Review").text)
 	await shot("24-game-free")
+	service().connection.features = ["app_gets"]
+	service().network_data.id = ""
+	info._on_download_pressed()
+	check("504: a free game takes a login", info.get_node("%Note").text == "Log in to get free games." and info._busy == "", info.get_node("%Note").text)
+	log_in()
+	service().connection.features = []
 	info._on_products(true, [{"uuid": "p", "ref": "com.sample.kite", "amount": 100, "currency": "usd"}], "com.sample.kite")
 	check("454: a price counts more", !info.get_node("%Free").visible and info.get_node("%Buy").visible)
 	info._on_from_peer(1, "files", {"app": "com.sample.kite", "type": "game", "files": [file("cc", "rejected", 3, "2"), file("bb", "waiting", 2, "1.1")]})

@@ -29,6 +29,11 @@ func _ready() -> void:
 	_fit_background()
 	Service.auth.connect(_on_auth)
 	Service.connection_state.connect(_on_connection_state)
+	%Notifications.agreements = %Agreements
+	%Notifications.company_joined.connect(Service.request_companies)
+	Service.notices.changed.connect(func(): %Bell.count = Service.notices.count())
+	Service.notices.watch()
+	%Bell.visible = Thicket.logged_in()
 	$Loading.start()
 
 func _input(event:InputEvent) -> void:
@@ -95,6 +100,19 @@ func _on_Games_pressed() -> void:
 func _on_Audio_pressed() -> void:
 	$Navi.open("Music")
 
+## Invites and updates (518), under the bell.
+func _on_bell_pressed() -> void:
+	%Notifications.open($TopBar.size.y + 8)
+
+## The bar at the bottom would cover the agreement's buttons.
+func _on_agreements_visibility_changed() -> void:
+	$Navi.visible = !%Agreements.visible
+
+## A group just joined: its page.
+func _on_open_group(uuid:String) -> void:
+	$Navi.open("Social")
+	$WindowContainer/Social.view("group", uuid)
+
 func _on_Search_pressed() -> void:
 	$Navi.open("Games")
 	$Navi.open("Search")
@@ -153,6 +171,9 @@ func _on_Loading_alldone() -> void:
 		$Wizards/Welcome.open()
 
 func _on_auth(type, _data) -> void:
+	%Bell.visible = Thicket.logged_in()
+	if !Thicket.logged_in():
+		%Notifications.hide()
 	match type:
 		"login":
 			$Wizards/Welcome.hide()

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/account.svg" id="td_account"]
 
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/avatar.tscn" id="face"]
+
 [sub_resource type="CanvasItemMaterial" id="1"]
 
 [node name="Contact" type="TextureRect"]
@@ -21,6 +23,17 @@ mouse_filter = 2
 theme_type_variation = &"MutedIcon"
 texture = ExtResource("td_account")
 icon_size = 36
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Face" parent="." instance=ExtResource("face")]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

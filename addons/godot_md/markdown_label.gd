@@ -18,6 +18,7 @@ const THEME_TYPE := &"MarkdownLabel"
 @export_multiline var markdown := "":
 	set(value):
 		markdown = value
+		_tree = null
 		_refresh()
 
 ## Shows each line end inside a paragraph as a new line, as GitHub's comments do.
@@ -34,9 +35,15 @@ var image_loader := Callable():
 		_pictures = {}
 		_refresh()
 
+var _tree:RefCounted  # what show_tree was given
 var _pictures := {}  # url -> Texture2D, or null while it's asked for
 var _queued := false
 var _shown_width := 0  # the width pictures were last fitted to
+
+## Shows a tree from parser.gd, or a part of one put in a document node, instead of [member markdown].
+func show_tree(document:RefCounted) -> void:
+	_tree = document
+	_refresh()
 
 func _init() -> void:
 	bbcode_enabled = true
@@ -74,7 +81,9 @@ func _show() -> void:
 	r.image_path = _picture
 	r.line_breaks = line_breaks
 	r.image_width = int(size.x) if size.x >= 32 else 0  # a wider picture is made to fit; before layout there is no width
-	text = r.render(Parser.new().parse(markdown))
+	var shown = r.render(_tree if _tree else Parser.new().parse(markdown))
+	if shown != text:
+		text = shown
 
 func _picture(url:String) -> String:
 	if !image_loader.is_valid():

@@ -145,6 +145,11 @@ func _on_download_pressed() -> void:
 	if OS.get_name() != "Linux":
 		say("Thicket's games run on Linux only for now.")
 		return
+	if %Free.visible and !owned and Service.can_get_free_apps():  # 504: it goes in the account's library, so its company knows how many have it
+		if !Thicket.logged_in():
+			say("Log in to get free games.")
+			return
+		Service.get_free_app(str(game.rdns))
 	_busy = str(build.sha256)
 	Thicket.downloading = _busy
 	_busy_game = game

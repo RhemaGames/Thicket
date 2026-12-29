@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/notifications.gd" id="r1"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/close.svg" id="r2"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="r3"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/ok.svg" id="r4"]
+
+[node name="Notifications" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("r1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+theme_type_variation = &"Float"
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+custom_minimum_size = Vector2(440, 0)
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Top" type="HBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"FieldRow"
+
+[node name="Title" type="Label" parent="Panel/Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"CardTitle"
+text = "Notifications"
+
+[node name="MarkRead" type="Button" parent="Panel/Box/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Mark all read"
+
+[node name="Close" type="Button" parent="Panel/Box/Top"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"IconButton"
+tooltip_text = "Close"
+icon = ExtResource("r2")
+
+[node name="Done" type="PanelContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"LeafTile"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Box/Done"]
+layout_mode = 2
+theme_type_variation = &"FieldRow"
+
+[node name="Icon" parent="Panel/Box/Done/Row" instance=ExtResource("r3")]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"LeafIcon"
+texture = ExtResource("r4")
+icon_size = 22
+
+[node name="DoneText" type="Label" parent="Panel/Box/Done/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"LeafText"
+text = ""
+autowrap_mode = 3
+
+[node name="Open" type="Button" parent="Panel/Box/Done/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Open"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/Box/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardColumn"
+
+[node name="AsksTitle" type="Label" parent="Panel/Box/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Waiting for your answer"
+
+[node name="Asks" type="VBoxContainer" parent="Panel/Box/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PageColumn"
+
+[node name="NoAsks" type="Label" parent="Panel/Box/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Nothing is waiting for you."
+
+[node name="UpdatesTitle" type="Label" parent="Panel/Box/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Updates"
+
+[node name="Updates" type="VBoxContainer" parent="Panel/Box/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Message" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+text = ""
+autowrap_mode = 3
+
+[connection signal="gui_input" from="." to="." method="_on_gui_input"]
+[connection signal="resized" from="." to="." method="_fit"]
+[connection signal="minimum_size_changed" from="Panel/Box/Scroll/List" to="." method="_fit"]
+[connection signal="pressed" from="Panel/Box/Top/MarkRead" to="." method="_on_mark_read_pressed"]
+[connection signal="pressed" from="Panel/Box/Top/Close" to="." method="hide"]
+[connection signal="pressed" from="Panel/Box/Done/Row/Open" to="." method="_on_open_pressed"]

@@ -59,8 +59,8 @@ func _block(n) -> String:
 
 ## Text on a background. Godot leaves a cell's side padding out when it wraps the cell's text, so the sides are cells.
 func _panel(color:String, body:String) -> String:
-	var side = "[cell bg=%s padding=0,8,0,8]%s[/cell]" % [_hex(color), NBSP.repeat(3)]
-	return "[table=3]%s[cell expand=1 bg=%s padding=0,8,0,8]%s[/cell]%s[/table]" % [side, _hex(color), body, side]
+	var side = "[cell border=#00000001 bg=%s padding=0,8,0,8]%s[/cell]" % [_hex(color), NBSP.repeat(3)]
+	return "[table=3]%s[cell expand=1 border=#00000001 bg=%s padding=0,8,0,8]%s[/cell]%s[/table]" % [side, _hex(color), body, side]
 
 ## A two-column table, mark and content, so any block can be in an item and long lines stay clear of the mark.
 func _list(n) -> String:
@@ -84,7 +84,7 @@ func _table(n) -> String:
 			if c.data.align in ["center", "right"]:
 				body = "[%s]%s[/%s]" % [c.data.align, body, c.data.align]
 			out += "[cell border=%s padding=10,5,10,5%s]%s[/cell]" % [_hex("line"), " bg=" + _hex("quote") if row.data.head else "", body]
-		out += "[cell]%s[/cell]" % NBSP.repeat(columns * 5)  # room for the padding, which Godot leaves out
+		out += "[cell border=#00000001]%s[/cell]" % NBSP.repeat(columns * 5)  # room for the padding, which Godot leaves out
 	return out + "[/table]"
 
 func _inline(n) -> String:
