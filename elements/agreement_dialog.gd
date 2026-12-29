@@ -19,7 +19,7 @@ var _pending := []     # [names, then, why] waiting for the list
 func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
 	Service.network_info.connect(_on_network_info)
-	Service.auth.connect(func(type, _data): if type == "logout": forget())
+	Service.auth.connect(func(type, data): if type == "logout" and !Service.is_drop(type, data): forget())
 	resized.connect(_fit)
 	%VBox.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 

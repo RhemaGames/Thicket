@@ -103,6 +103,16 @@ func review_tests(games, info) -> void:
 	service().connection.features = ["review_reports"]
 	arrives("reviews", {"reviews": [build]})
 	check("465: a waiting build's card says In review", games.get_node("%Cards").get_children().any(func(c): return c.game.rdns == "com.sample.sky" and c.get_node("%State").text == "In review"))
+	# 527: the server says which of those it sends wait, to someone of the game's company who doesn't review
+	var says = func(rdns): return games.get_node("%Cards").get_children().any(func(c): return c.game.rdns == rdns and c.get_node("%State").text == "In review")
+	games.take_catalog({"com.sample.kite": free.merged({"in_review": true}), "com.sample.sky": cfg("Sky Hell", "Bullet Hell")})
+	check("527: a game the server says is in review says so on its card", says.call("com.sample.kite"))
+	service().auth.emit("logout", {"dropped": true, "uuid": "u1"})
+	check("525: a short drop keeps it, and what's open", says.call("com.sample.kite") and !main.get_node("Wizards/Welcome").visible)
+	service().auth.emit("logout", {})
+	check("527: logged out it's gone from the store", !games.catalog.has("com.sample.kite") and games.catalog.has("com.sample.sky"))
+	log_in()
+	arrives("reviews", {"reviews": [build]})
 	main.get_node("Navi").open("Reviews")
 	arrives("reviews", {"reviews": [build, build.merged({"file_uuid": "f2", "app_name": "A game with quite a long name that goes on", "type": "update"}, true)]})
 	var page = games.get_node("%Reviews")

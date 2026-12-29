@@ -48,7 +48,12 @@ func _on_status_update_timeout() -> void:
 	if is_visible_in_tree() and get_parent().get_parent().page == "Social":
 		refresh()
 
-func _on_auth(type, _data) -> void:
+func _on_auth(type, data) -> void:
+	if Service.is_drop(type, data):
+		return
+	if type == "login" and data is Dictionary and data.get("back") == true:  # the same person after a short drop: what's open stays
+		refresh()
+		return
 	if type in ["login", "logout"]:
 		groups = {}
 		invites = []

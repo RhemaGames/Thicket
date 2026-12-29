@@ -52,10 +52,12 @@ func open_part(which:String) -> void:
 
 #### Account
 
-func _on_auth(type, _data) -> void:
+func _on_auth(type, data) -> void:
+	if Service.is_drop(type, data):
+		return
 	match type:
 		"login":
-			if get_node("/root/MainWindow").page == "Settings":
+			if get_node("/root/MainWindow").page == "Settings" and !(data is Dictionary and data.get("back") == true):
 				get_node("/root/MainWindow/Navi").open("Account")
 			%Contact.show_user(Thicket.user_id(), Thicket.username())
 		"logout":

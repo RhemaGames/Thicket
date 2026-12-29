@@ -76,7 +76,9 @@ func ask_reviews() -> void:
 	if logged_in():
 		Service.request_reviews()
 
-func _on_auth(type, _data) -> void:
+func _on_auth(type, data) -> void:
+	if Service.is_drop(type, data):
+		return  # 525: a short drop, and the login comes back by itself
 	if type == "login":
 		Service.request_companies()
 		ask_reviews()

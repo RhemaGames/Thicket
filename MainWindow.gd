@@ -188,7 +188,9 @@ func _on_Loading_alldone() -> void:
 	if !Thicket.logged_in() and Service.session_token == "":
 		$Wizards/Welcome.open()
 
-func _on_auth(type, _data) -> void:
+func _on_auth(type, data) -> void:
+	if Service.is_drop(type, data):
+		return  # 525: a short drop, and the login comes back by itself
 	%Bell.visible = Thicket.logged_in()
 	if !Thicket.logged_in():
 		%Notifications.hide()
