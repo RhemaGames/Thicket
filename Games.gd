@@ -5,6 +5,8 @@ extends Control
 const Library = preload("res://Backend/game_library.gd")
 const GameBig = preload("res://elements/GameBig.tscn")
 const GenreButton = preload("res://elements/GenreButton.tscn")
+const FamilyRules = preload("res://addons/thicket_sdk/network/family_rules.gd")
+const FamilyWords = preload("res://addons/thicket_design/components/family/family_words.gd")
 const PlaceholderArt = preload("res://elements/placeholder_art.gd")
 const Tile = preload("res://elements/game_tile.gd")
 const EMPTY = {"Recent": "Games you play show here.", "Favorites": "No favorites yet: open a game and press Favorite.",
@@ -19,6 +21,8 @@ var catalog := {}    # rdns -> {rdns, config}, from the server
 var owned := {}      # rdns -> true: bought by this account
 var _covers := {}    # sha256 -> the cards waiting for it
 var pid := -1
+var running := ""    # the name of the game that runs
+var limits           # MainWindow's family_time.gd (510)
 
 func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
@@ -30,6 +34,17 @@ func _ready() -> void:
 	%GameInfo.changed.connect(refresh)
 	%Reviews.play.connect(start)
 	Thicket.access_changed.connect(_on_access_changed)
+	limits = get_node("/root/MainWindow").get_node("%FamilyTime")
+	%GameInfo.limits = limits
+	%ChildCard.left_here = limits.left
+	%ChildCard.use(Service.family)
+	limits.changed.connect(func():
+		%ChildCard.show_left()
+		refresh()
+		if %GameInfo.visible:
+			%GameInfo._show())
+	Service.family.changed.connect(func(): if limits.is_child(): refresh())  # what was asked
+	Thicket.playing_changed.connect(%ChildCard.show_left)
 	open_part("")
 
 func open_part(which:String) -> void:
@@ -148,6 +163,9 @@ func refresh() -> void:
 		card.show_game(g, avoid.get(g.rdns, -1))
 		card.show_state("In review" if g.rdns in waiting else "" if g.rdns in names else "Bought" if owned.has(g.rdns)
 			else "In the store" if part != "Store" else "Free" if Service.says_free(g.config) else "")
+		if !limits.may_open(g.rdns, g.config):  # a child asks first (510)
+			card.show_locked(FamilyWords.rated(FamilyRules.rating_of(g.config)), Service.family.is_asked("app", g.rdns))
+			card.ask_parent.connect(func(game): ask_parent(str(game.rdns)))
 		card.chosen.connect(_on_card_chosen)
 		_cover(card, g)
 	%error.visible = games.is_empty()
@@ -208,6 +226,13 @@ func launch(rdns:String) -> void:
 	var g = Library.game(rdns)
 	if g.is_empty():
 		return
+	match limits.refuses(rdns, catalog.get(rdns, g).config):
+		"rating":
+			ask_parent(rdns)
+			return
+		"time":
+			get_node("/root/MainWindow").get_node("%TimesUp").open(limits.reason())
+			return
 	if !start(g):
 		%GameInfo.say("The game didn't start.")
 		return
@@ -221,9 +246,30 @@ func start(g:Dictionary) -> bool:
 	pid = OS.create_process(c.program, c.args)
 	if pid == -1:
 		return false
+	running = Tile.title_of(g)
 	get_node("/root/MainWindow").game_running(true)
 	$Watch.start()
 	return true
+
+## A child's time is over: closes the game that runs, and gives its name. Thicket can't save it for them.
+func close_game() -> String:
+	if pid == -1 or !OS.is_process_running(pid):
+		return ""
+	limits.close(pid, get_tree())
+	return running
+
+## Asks a parent whether this game is all right.
+func ask_parent(rdns:String) -> void:
+	if !Service.family.is_known():
+		%GameInfo.say("Ask a parent. Thicket can send them the question once you're connected.")
+	elif !Service.family.is_asked("app", rdns):
+		Service.family.ask("app", rdns)
+
+func _on_child_card_more_pressed() -> void:
+	get_node("/root/MainWindow").get_node("%TimesUp").open()
+
+func _on_child_card_settings_pressed() -> void:
+	get_node("/root/MainWindow").open_family()
 
 func _on_watch_timeout() -> void:
 	if pid != -1 and OS.is_process_running(pid):

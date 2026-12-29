@@ -146,9 +146,27 @@ func close_text() -> String:
 ## A game was started from here, or has ended: while one runs, nothing here moves or plays.
 func game_running(on:bool) -> void:
 	Thicket.playing = on
+	%FamilyTime.playing(on)
 	still(on)
 	if on:
 		$WindowContainer/Music.pause()
+
+## A child's game stops soon (510). It covers this window, so the computer's own notification and a note say it.
+func _on_family_time_warned(minutes:int) -> void:
+	var text = "%d minute%s left to play today. Save your game." % [minutes, "" if minutes == 1 else "s"]
+	OS.create_process("notify-send", ["--app-name=Thicket", "Thicket", text])
+	get_window().request_attention()
+	$FamilyTime/Note.play()
+
+func _on_family_time_over() -> void:
+	var closed = $WindowContainer/Games.close_game()
+	%TimesUp.open(%FamilyTime.reason(), closed)
+	get_window().grab_focus()
+
+## The family's page, under Social (510).
+func open_family() -> void:
+	$Navi.open("Social")
+	$WindowContainer/Social.view("family", "")
 
 ## Stops the moving background, for a game or the benchmark.
 func still(on:bool) -> void:

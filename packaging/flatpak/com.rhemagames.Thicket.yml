@@ -18,6 +18,7 @@ finish-args:
   - --filesystem=/srv/thicket/games:ro
   - --filesystem=/var/snap/thicket/common/games:ro
   - --filesystem=xdg-music:ro          # the desktop's Music page plays what's there
+  - --talk-name=org.freedesktop.Notifications  # a child's last 10 and 5 minutes, over their game (510)
 modules:
   - name: thicket
     buildsystem: simple

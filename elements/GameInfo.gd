@@ -6,6 +6,9 @@ signal play(rdns:String)
 ## A game was installed or removed.
 signal changed()
 
+const AskParent = preload("res://addons/thicket_design/components/family/ask_parent.gd")
+const FamilyRules = preload("res://addons/thicket_sdk/network/family_rules.gd")
+const FamilyWords = preload("res://addons/thicket_design/components/family/family_words.gd")
 const FileSize = preload("res://addons/thicket_design/components/file_size.gd")
 const Library = preload("res://Backend/game_library.gd")
 const Tile = preload("res://elements/game_tile.gd")
@@ -14,6 +17,7 @@ const Details = preload("res://elements/game_details.gd")
 const PriceButton = preload("res://elements/price_button.gd")
 const NOT_BOUGHT = "This game has to be bought first"
 
+var limits                   # family_time.gd, from Games
 var game:Dictionary = {}
 var owned := false
 var build:Dictionary = {}    # its newest published build, once known
@@ -24,12 +28,14 @@ var _priced := false         # what it costs is in: until then nothing offers to
 var _busy := ""              # sha256 of the download that's going, of this game or another
 var _busy_game:Dictionary = {}
 var _busy_build:Dictionary = {}
+var _getting := false        # a child waits for the server's yes to a free game (510)
 var _order := ""             # the sale that was started here
 
 func _ready() -> void:
 	Service.from_peer.connect(_on_from_peer)
 	Service.network_info.connect(_on_network_info)
 	Service.payment_updated.connect(_on_payment)
+	Service.family.changed.connect(func(): if visible: _show())
 
 func open(g:Dictionary, is_owned:bool) -> void:
 	game = g
@@ -38,6 +44,7 @@ func open(g:Dictionary, is_owned:bool) -> void:
 	in_review = {}
 	product = {}
 	_order = ""
+	_getting = false
 	_known = false
 	_priced = false
 	_reset_remove()
@@ -86,6 +93,10 @@ func _on_from_peer(_id, type, data) -> void:
 					build = in_review
 				_known = true
 				_show()
+		"app_got":
+			if _getting and str(data.rdns) == str(game.get("rdns", "")):
+				_getting = false
+				_download()
 		"file_progress":
 			if _busy != "" and str(data.sha256) == _busy:
 				%Progress.value = 100.0 * float(data.done) / maxf(float(data.total), 1.0)
@@ -99,6 +110,21 @@ func _on_network_info(type, info) -> void:
 		Thicket.downloading = ""
 		_show()
 		say(str(info.error) if str(info.error) == NOT_BOUGHT else "The download stopped: %s. Press Download to go on." % info.error)
+	elif type == "error" and info is Dictionary and str(info.get("kind", "")) == "app.got" and _getting:
+		_getting = false
+		_show()
+		_refused(str(info.error), "get", str(game.rdns))
+
+## A child was refused something: says so, and offers to ask a parent.
+func _refused(error:String, kind:String, ref:String) -> void:
+	say(error)
+	AskParent.offer(self, Service.family, error, kind, ref, say)
+
+func _on_ask_pressed() -> void:
+	if !Service.family.is_known():
+		say("Thicket can send the question once you're connected.")
+	else:
+		Service.family.ask("app", str(game.rdns))
 
 func _on_payment(info:Dictionary) -> void:
 	if _order == "" or str(info.get("order_id", "")) != _order:
@@ -118,13 +144,20 @@ func _show() -> void:
 	var installed = !here.is_empty()
 	var paid = !product.is_empty() and !owned
 	var update = installed and !build.is_empty() and str(build.sha256) != str(here.sha256)
-	%Play.visible = installed
+	var locked = limits != null and !limits.may_open(str(game.get("rdns", "")), game.get("config"))  # a child asks first (510)
+	var asked = Service.family.is_asked("app", str(game.get("rdns", "")))
+	%Ask.visible = locked and installed
+	%Ask.disabled = asked
+	%Ask.text = "Asked a parent" if asked else "Ask a parent"
+	if locked and installed:
+		say("%s. A parent has to say yes." % FamilyWords.rated(FamilyRules.rating_of(game.get("config"))))
+	%Play.visible = installed and !locked
 	%Remove.visible = installed
 	%Buy.visible = paid and !installed
 	%Buy.text = "Buy  " + PriceButton.money(int(product.get("amount", 0)), str(product.get("currency", "usd")))
 	%Download.visible = !build.is_empty() and (update or (!installed and _priced and !paid))
 	%Download.text = "Update" if update else "Download  " + FileSize.text(int(build.get("size", 0)))
-	%Download.disabled = _busy != ""
+	%Download.disabled = _busy != "" or _getting
 	%Free.visible = _priced and product.is_empty() and !installed and Service.says_free(game.get("config", {}))
 	%Review.visible = !in_review.is_empty()
 	if %Review.visible:
@@ -150,6 +183,13 @@ func _on_download_pressed() -> void:
 			say("Log in to get free games.")
 			return
 		Service.get_free_app(str(game.rdns))
+		if limits.is_child():  # "app_got" comes first
+			_getting = true
+			_show()
+			return
+	_download()
+
+func _download() -> void:
 	_busy = str(build.sha256)
 	Thicket.downloading = _busy
 	_busy_game = game
@@ -175,7 +215,7 @@ func _install(path:String) -> void:
 ## The parts of a game's config the library shows, without pictures' bytes (they don't fit JSON).
 static func _kept(config:Dictionary) -> Dictionary:
 	var out = {}
-	for k in ["project", "store", "input"]:
+	for k in ["project", "store", "input", "rating"]:
 		if config.get(k) is Dictionary:
 			out[k] = config[k]
 	return out
@@ -189,7 +229,10 @@ func _on_buy_pressed() -> void:
 		if ok:
 			_order = str(r.order_id)
 		else:
-			say("Can't start the sale: %s" % r))
+			if Service.family.is_limit(str(r)):
+				_refused(str(r), "buy", str(product.uuid))
+			else:
+				say("Can't start the sale: %s" % r))
 
 func _on_play_pressed() -> void:
 	say("")

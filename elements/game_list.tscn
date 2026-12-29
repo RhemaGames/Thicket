@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Backend/family_time.gd" id="p510_time"]
+[ext_resource type="AudioStream" path="res://sound/piano01.ogg" id="p510_note"]
 [ext_resource type="Script" path="res://elements/game_list.gd" id="1_glst"]
 [ext_resource type="PackedScene" path="res://elements/game_details.tscn" id="2_gdet"]
 [ext_resource type="PackedScene" path="res://elements/login_corner.tscn" id="3_lc"]
@@ -58,6 +60,13 @@ unique_name_in_owner = true
 visible = false
 size_flags_vertical = 4
 theme_type_variation = &"OkLabel"
+layout_mode = 2
+
+[node name="FamilyNote" type="Label" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"Strong"
+autowrap_mode = 3
 layout_mode = 2
 
 [node name="Top" type="HFlowContainer" parent="Panel/Margin/Column"]
@@ -168,6 +177,15 @@ unique_name_in_owner = true
 size_flags_vertical = 8
 layout_mode = 2
 
+[node name="FamilyTime" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("p510_time")
+
+[node name="Note" type="AudioStreamPlayer" parent="FamilyTime"]
+stream = ExtResource("p510_note")
+
+[connection signal="warned" from="FamilyTime" to="." method="_on_family_time_warned"]
+[connection signal="over" from="FamilyTime" to="." method="_on_family_time_over"]
 [connection signal="pressed" from="Panel/Margin/Column/Top/BuyPlayTime" to="." method="show_prices"]
 [connection signal="pressed" from="Panel/Margin/Column/Top/ThisMachine" to="." method="_on_this_machine_pressed"]
 [connection signal="pressed" from="Panel/Margin/Column/Top/ShowAll" to="." method="_on_filter_pressed" binds= ["all"]]
