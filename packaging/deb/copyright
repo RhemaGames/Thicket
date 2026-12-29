@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Thicket
+Source: https://github.com/RhemaGames/Thicket
+
+Files: *
+Copyright: 2024-2026 Rhema Games
+License: GPL-3.0
+ On Debian systems, the full text of the GNU General Public License version 3
+ can be found in /usr/share/common-licenses/GPL-3.
+
+Files: usr/lib/thicket-desktop/godot-runner
+Copyright: 2014-2026 Godot Engine contributors, 2007-2014 Juan Linietsky, Ariel Manzur
+License: Expat
+ See https://godotengine.org/license
