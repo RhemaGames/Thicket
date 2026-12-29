@@ -2,6 +2,8 @@ extends Control
 ## A game's card: its box art, or its genre's icon until there is any.
 
 signal chosen(game:Dictionary)
+## A child wants a game above their limit (510).
+signal ask_parent(game:Dictionary)
 
 var game:Dictionary = {}
 
@@ -19,6 +21,15 @@ func set_cover(art:Texture2D) -> void:
 func show_state(text:String) -> void:
 	%State.text = text
 	%State.visible = text != ""
+
+func show_locked(rated:String, asked:bool) -> void:
+	show_state(rated)
+	%Ask.show()
+	%Ask.disabled = asked
+	%Ask.text = "Asked a parent" if asked else "Ask a parent"
+
+func _on_ask_pressed() -> void:
+	ask_parent.emit(game)
 
 static func company_of(g:Dictionary) -> String:
 	var cfg = g.get("config") if g.get("config") is Dictionary else {}

@@ -78,11 +78,16 @@ func _on_ask_answered(ask:Dictionary, join:bool, row) -> void:
 		Service.notices.answer(ask, join)
 	if join and ask.kind == "company":
 		agreements.need(["staff"], send, "To join %s:" % ask.name)
+	elif join and ask.kind == "family":
+		agreements.need(["family"], send, "To join %s:" % ask.name)
+	elif join and ask.kind == "child" and ask.invite.kind == "buy":
+		say("Pay in your browser. The question goes once it's paid.")
+		Service.family.pay(ask.invite, "game", true, func(ok, r): if !ok: say(str(r)))
 	else:
 		send.call()
 
 func _on_answered(ask:Dictionary, joined:bool) -> void:
-	%DoneText.text = ("You joined %s" if joined else "You declined %s") % ask.name
+	%DoneText.text = ("%s hears that you said yes" if joined else "%s hears that you said no") % ask.name if ask.kind == "child" else ("You joined %s" if joined else "You declined %s") % ask.name
 	_joined = str(ask.invite.get("group_uuid", "")) if joined and ask.kind == "group" else ""
 	%Open.text = "Open group"
 	%Open.visible = _joined != ""

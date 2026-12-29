@@ -111,6 +111,14 @@ icon = ExtResource("td_play")
 text = "Play"
 layout_mode = 2
 
+[node name="Ask" type="Button" parent="Column/Buttons"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 48)
+text = "Ask a parent"
+layout_mode = 2
+
 [node name="Download" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true
 theme_type_variation = &"PrimaryButton"
@@ -142,6 +150,7 @@ icon = ExtResource("td_remove")
 text = "Remove"
 layout_mode = 2
 
+[connection signal="pressed" from="Column/Buttons/Ask" to="." method="_on_ask_pressed"]
 [connection signal="pressed" from="Column/Art/Close" to="." method="_on_close_pressed"]
 [connection signal="pressed" from="Column/Buttons/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Column/Buttons/Download" to="." method="_on_download_pressed"]

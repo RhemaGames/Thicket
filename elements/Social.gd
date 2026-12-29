@@ -12,7 +12,7 @@ var members := {}     # group uuid -> [member]
 var posts := {}       # group uuid -> [post]
 var news:Array = []
 var found:Array = []  # what a search on the server found
-## Who or what is open: {kind: "me"|"person"|"group"|"invite", id}.
+## Who or what is open: {kind: "me"|"person"|"group"|"invite"|"family", id}.
 var open_ := {"kind": "me", "id": ""}
 var _typed := ""
 
@@ -24,6 +24,8 @@ func _ready() -> void:
 	Service.network_info.connect(_on_network_info)
 	chat.send.connect(_on_send)
 	chat.answered.connect(_on_answered)
+	%FamilyPage.use(Service.family, Service.avatars)
+	Service.family.changed.connect(_on_family)
 	$status_update.wait_time = REFRESH
 	$status_update.start()
 	_show_lists()
@@ -37,6 +39,7 @@ func refresh() -> void:
 		return
 	Service.request_news({"limit": 20})
 	if Thicket.logged_in():
+		Service.family.refresh()
 		Service.request_groups()
 		Service.request_group_invites()
 		Service.request_profile_view(open_.id if open_.kind == "person" else "")
@@ -127,6 +130,31 @@ func _new_posts(group:String, list:Array) -> void:
 					c.new_message()
 	_show_chat()
 
+#### The family (510)
+
+func _on_family() -> void:
+	if open_.kind == "family" and !Service.family.available():
+		view("me", "")
+	_show_lists()
+
+## What the family's line says below its name.
+static func family_line(f) -> String:
+	if f.role == "":
+		return "Accounts for your children" if f.invites.is_empty() else "You're invited"
+	if f.role == "child":
+		return "Time and settings"
+	return "%d question%s" % [f.asks.size(), "" if f.asks.size() == 1 else "s"] if !f.asks.is_empty() else "1 child" if f.children.size() == 1 else "%d children" % f.children.size()
+
+func _on_family_agreement_wanted(then:Callable) -> void:
+	get_node("/root/MainWindow").get_node("%Agreements").need(["family"], then)
+
+func _on_family_pay_wanted(ask:Dictionary) -> void:
+	%FamilyPage.say("Pay in your browser. The question goes once it's paid.")
+	Service.family.pay(ask, "game", true, func(ok, r): if !ok: %FamilyPage.say(str(r)))
+
+func _on_family_turned() -> void:
+	%Family.scroll_vertical = 0
+
 #### The lists at the left
 
 static func name_of(p:Dictionary) -> String:
@@ -149,10 +177,14 @@ func _matches(text:String) -> bool:
 
 func _show_lists() -> void:
 	_show_me()
-	for rows in [%PeopleRows, %GroupRows]:
+	for rows in [%FamilyRows, %PeopleRows, %GroupRows]:
 		for c in rows.get_children():
 			rows.remove_child(c)
 			c.queue_free()
+	var f = Service.family
+	%FamilyTitle.visible = f.available() and Thicket.logged_in()
+	if %FamilyTitle.visible:
+		_row(%FamilyRows, "family", "", str(f.family.get("name", "")) if f.role != "" else str(f.invites[0].name) if !f.invites.is_empty() else "Set up a family", family_line(f), false)
 	var list = people.values().filter(func(p): return _matches(name_of(p)) or _matches(p.username))
 	list.sort_custom(func(a, b): return name_of(a).naturalnocasecmp_to(name_of(b)) < 0)
 	for p in list:
@@ -192,6 +224,12 @@ func _on_search_text_submitted(_text:String) -> void:
 func view(kind:String, id:String) -> void:
 	var same = open_ == {"kind": kind, "id": id}
 	open_ = {"kind": kind, "id": id}
+	%FamilySheet.visible = kind == "family"
+	%Main.visible = kind != "family"
+	if kind == "family":
+		%FamilyPage.back()
+		%Family.scroll_vertical = 0
+		return
 	if !same:
 		$AnimationPlayer.play("Load")
 	_show_banner()

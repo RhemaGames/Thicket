@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/times_up.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/family/ask_time.tscn" id="r2"]
+
+[node name="TimesUp" type="PanelContainer"]
+theme_type_variation = &"Shade"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("r1")
+
+[node name="Middle" type="CenterContainer" parent="."]
+layout_mode = 2
+
+[node name="Card" type="PanelContainer" parent="Middle"]
+layout_mode = 2
+theme_type_variation = &"Float"
+custom_minimum_size = Vector2(440, 0)
+
+[node name="Box" type="VBoxContainer" parent="Middle/Card"]
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Title" type="Label" parent="Middle/Card/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardTitle"
+text = ""
+autowrap_mode = 3
+
+[node name="About" type="Label" parent="Middle/Card/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="AskTime" parent="Middle/Card/Box" instance=ExtResource("r2")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Middle/Card/Box"]
+layout_mode = 2
+theme_type_variation = &"TightRow"
+
+[node name="LogOut" type="Button" parent="Middle/Card/Box/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "Log out"
+size_flags_horizontal = 3
+
+[node name="Close" type="Button" parent="Middle/Card/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "Close"
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="Middle/Card/Box/Buttons/LogOut" to="." method="_on_log_out_pressed"]
+[connection signal="pressed" from="Middle/Card/Box/Buttons/Close" to="." method="hide"]

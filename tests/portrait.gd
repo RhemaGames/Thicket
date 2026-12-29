@@ -107,6 +107,7 @@ func _screens(size:Vector2i) -> void:
 		ok("284b: ...and it goes when unlocked", !lock.visible)
 		kiosk.take("location", {"name": "Main Street Arcade"})
 		ok("283: the location's name is on top", list.get_node("%LocationName").text == "Main Street Arcade")
+		await _family(list, vp)
 		kiosk.take("settings", {"kiosk_attract_secs": 1, "kiosk_transition": "slide", "kiosk_backgrounds": [], "kiosk_lock": "x"})
 		ok("296: the look is taken, not the lock", scene.look.get("kiosk_attract_secs") == 1 and !scene.look.has("kiosk_lock") and !lock.visible)
 		list.visible = false
@@ -419,6 +420,40 @@ func _rm(path:String) -> void:
 	for f in DirAccess.get_files_at(path):
 		DirAccess.remove_absolute(path.path_join(f))
 	DirAccess.remove_absolute(path)
+
+## 510: a child logged in on an arcade.
+func _family(list, vp) -> void:
+	var svc = root.get_node("Service")
+	var was = [svc.network_data.id, svc.network_data.username, svc.connection.features]
+	svc.network_data.id = "mia"
+	svc.network_data.username = "mia_f"
+	svc.connection.features = ["family_relay"]
+	svc.auth.emit("login", {"uuid": "mia", "type": "user"})
+	var kid = load("res://addons/thicket_design/tests/family_fake.gd").new().children[0].merged({"uuid": "mia", "left": 1200}, true)
+	kid.settings.bed = ""
+	kid.settings.utc = int(Time.get_time_zone_from_system().bias)
+	svc.family._user = "mia"
+	svc.family._relayed = true
+	svc.family._take({"role": "child", "family": {}, "parents": [], "children": [kid], "asks": [], "allowed": []})
+	list.visible = true
+	await create_timer(0.2).timeout
+	ok("510: a child sees the time left by their name", list.get_node("%LoginCorner/%Time").text == "20 min left today", list.get_node("%LoginCorner/%Time").text)
+	list.launch({"rdns": "com.ex.duel", "name": "Space Duel", "path": "/bin/true", "kind": "exe", "config": {"rating": {"age": "T"}}})
+	ok("510: a game above the limit doesn't start, and it says why", list.pid == -1 and list.get_node("%FamilyNote").visible and "allow Space Duel" in list.get_node("%FamilyNote").text)
+	await _shot(vp, "portrait-family")
+	list.launch({"rdns": "com.ex.kart", "name": "Kart", "path": ProjectSettings.globalize_path("res://tests/wait.sh"), "kind": "exe", "config": {"rating": {"age": "E"}}})
+	var pid = list.pid
+	ok("510: one within it does", pid > 0 and !list.get_node("%FamilyNote").visible)
+	list.get_node("%FamilyTime")._last -= 1300000
+	list.get_node("%FamilyTime").tick()
+	await create_timer(1.0).timeout
+	ok("510: ...until the time is over", list.pid == -1 and !OS.is_process_running(pid) and list.visible and "Time's up for today" in list.get_node("%FamilyNote").text, list.get_node("%FamilyNote").text)
+	svc.family._clear()
+	svc.network_data.id = was[0]
+	svc.network_data.username = was[1]
+	svc.connection.features = was[2]
+	svc.auth.emit("logout", {})
+	list.get_node("%FamilyTime")._forget()
 
 func _shot(vp:SubViewport, name:String) -> void:
 	await RenderingServer.frame_post_draw

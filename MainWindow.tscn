@@ -19,6 +19,9 @@
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/close.svg" id="td_close"]
 
 [ext_resource type="PackedScene" path="res://elements/notifications.tscn" id="p518_notes"]
+[ext_resource type="PackedScene" path="res://elements/times_up.tscn" id="p510_up"]
+[ext_resource type="Script" path="res://Backend/family_time.gd" id="p510_time"]
+[ext_resource type="AudioStream" path="res://sound/piano01.ogg" id="p510_note"]
 [ext_resource type="PackedScene" path="res://elements/agreement_dialog.tscn" id="p518_agree"]
 [ext_resource type="PackedScene" path="res://addons/thicket_design/components/bell.tscn" id="p518_bell"]
 
@@ -598,6 +601,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="TimesUp" parent="Wizards" instance=ExtResource("p510_up")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="Agreements" parent="Wizards" instance=ExtResource("p518_agree")]
 unique_name_in_owner = true
 visible = false
@@ -611,6 +619,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="FamilyTime" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("p510_time")
+
+[node name="Note" type="AudioStreamPlayer" parent="FamilyTime"]
+stream = ExtResource("p510_note")
+bus = &"Interface"
 
 [node name="Navi" parent="." instance=ExtResource("32")]
 mouse_filter = 2
@@ -638,6 +654,8 @@ grow_vertical = 2
 [connection signal="pressed" from="TopBar/HBoxContainer2/Search" to="." method="_on_Search_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Bell" to="." method="_on_bell_pressed"]
 [connection signal="visibility_changed" from="Wizards/Agreements" to="." method="_on_agreements_visibility_changed"]
+[connection signal="warned" from="FamilyTime" to="." method="_on_family_time_warned"]
+[connection signal="over" from="FamilyTime" to="." method="_on_family_time_over"]
 [connection signal="open_group" from="Wizards/Notifications" to="." method="_on_open_group"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Settings" to="." method="_on_Settings_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Power" to="." method="_on_Power_pressed"]

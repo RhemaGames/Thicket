@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://crxkgf7ad2n6g" path="res://Games.gd" id="1"]
 [ext_resource type="PackedScene" path="res://elements/GameInfo.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://elements/reviews.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/family/child_card.tscn" id="p510_card"]
 [ext_resource type="PackedScene" uid="uid://msshpaxtc7ge" path="res://elements/GameMedium.tscn" id="6"]
 [ext_resource type="Texture2D" uid="uid://dox5c6m48d3q3" path="res://Img/folder-recent-symbolic.svg" id="7"]
 [ext_resource type="Texture2D" uid="uid://bmuafa3o6bvwr" path="res://Img/user-bookmarks-symbolic.svg" id="8"]
@@ -108,6 +109,11 @@ layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"PageTitle"
 text = "Your games"
+layout_mode = 2
+
+[node name="ChildCard" parent="Margin/Row/Middle" instance=ExtResource("p510_card")]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="error" type="PanelContainer" parent="Margin/Row/Middle"]
@@ -364,6 +370,8 @@ stretch_mode = 5
 [node name="Watch" type="Timer" parent="."]
 wait_time = 1.0
 
+[connection signal="more_pressed" from="Margin/Row/Middle/ChildCard" to="." method="_on_child_card_more_pressed"]
+[connection signal="settings_pressed" from="Margin/Row/Middle/ChildCard" to="." method="_on_child_card_settings_pressed"]
 [connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Store" to="." method="_on_store_pressed"]
 [connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Library" to="." method="_on_library_pressed"]
 [connection signal="text_changed" from="Margin/Row/mainMenu/Column/Find" to="." method="_on_find_text_changed"]

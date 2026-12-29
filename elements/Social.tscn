@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://b81tunemecff2" path="res://elements/History.gd" id="8"]
 [ext_resource type="PackedScene" uid="uid://crrwjvskxiclc" path="res://elements/Contact_info.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://elements/StatCircle.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/family/family_page.tscn" id="p510_family"]
 
 [sub_resource type="Animation" id="Load"]
 resource_name = "Load"
@@ -72,6 +73,18 @@ size_flags_horizontal = 3
 theme_type_variation = &"CardColumn"
 layout_mode = 2
 
+[node name="FamilyTitle" type="Label" parent="Margin/Row/Chat/VBoxContainer/UserLists/VBox"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"SectionLabel"
+text = "Family"
+layout_mode = 2
+
+[node name="FamilyRows" type="VBoxContainer" parent="Margin/Row/Chat/VBoxContainer/UserLists/VBox"]
+unique_name_in_owner = true
+theme_type_variation = &"RowsColumn"
+layout_mode = 2
+
 [node name="PeopleTitle" type="Label" parent="Margin/Row/Chat/VBoxContainer/UserLists/VBox"]
 theme_type_variation = &"SectionLabel"
 text = "Connections"
@@ -92,7 +105,26 @@ unique_name_in_owner = true
 theme_type_variation = &"RowsColumn"
 layout_mode = 2
 
+[node name="FamilySheet" type="PanelContainer" parent="Margin/Row"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 3
+theme_type_variation = &"Sheet"
+layout_mode = 2
+
+[node name="Family" type="ScrollContainer" parent="Margin/Row/FamilySheet"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+follow_focus = true
+layout_mode = 2
+
+[node name="FamilyPage" parent="Margin/Row/FamilySheet/Family" instance=ExtResource("p510_family")]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+layout_mode = 2
+
 [node name="Main" type="VBoxContainer" parent="Margin/Row"]
+unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"PageColumn"
 layout_mode = 2
@@ -232,6 +264,9 @@ wait_time = 4.0
 one_shot = true
 autostart = true
 
+[connection signal="agreement_wanted" from="Margin/Row/FamilySheet/Family/FamilyPage" to="." method="_on_family_agreement_wanted"]
+[connection signal="pay_wanted" from="Margin/Row/FamilySheet/Family/FamilyPage" to="." method="_on_family_pay_wanted"]
+[connection signal="turned" from="Margin/Row/FamilySheet/Family/FamilyPage" to="." method="_on_family_turned"]
 [connection signal="text_changed" from="Margin/Row/Chat/VBoxContainer/LineEdit" to="." method="_on_search_text_changed"]
 [connection signal="text_submitted" from="Margin/Row/Chat/VBoxContainer/LineEdit" to="." method="_on_search_text_submitted"]
 [connection signal="timeout" from="status_update" to="." method="_on_status_update_timeout"]

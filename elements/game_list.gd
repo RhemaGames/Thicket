@@ -6,6 +6,7 @@ extends CanvasLayer
 ## (pay-to-play), games don't start while it's locked (no time left), and Buy play time opens instead. A game that's
 ## running when the time runs out plays on; once it's over (the game says game over, or it exits) the arcade locks,
 ## and a game still open then is closed.
+## A child who is logged in plays what their parents allow, for as long as they allow (510, Backend/family_time.gd).
 ## 0.4.0 (296): a grid of box art that a controller moves through, scrolling as it goes; the focused game's details
 ## beside it (below it on a portrait screen) with Play and Favourite; All, Favourites and Recently played; the
 ## location's name and logo on top. Games a console turned off aren't shown, and nothing starts while the arcade is
@@ -22,6 +23,7 @@ const TILE_W = 196
 
 const GameTile = preload("res://elements/game_tile.tscn")
 const PlaceholderArt = preload("res://elements/placeholder_art.gd")
+const FamilyWords = preload("res://addons/thicket_design/components/family/family_words.gd")
 const PriceButton = preload("res://elements/price_button.tscn")
 const Kiosk = preload("res://Backend/kiosk.gd")
 
@@ -44,6 +46,8 @@ func _ready() -> void:
 			Service.request_games()
 			Service.request_play_time())
 	Service.play_time_changed.connect(_on_play_time)
+	Service.auth.connect(func(_type, _data): family_note(""))
+	Service.family.time.connect(func(left, _why, _again): if left != 0: family_note(""))
 
 func _on_this_machine_pressed() -> void:
 	visible = false
@@ -54,6 +58,7 @@ func toggle() -> void:
 		return
 	visible = !visible
 	if visible:
+		family_note("")
 		Service.request_games()
 		_focus_first()
 
@@ -281,6 +286,14 @@ func launch(game:Dictionary) -> void:
 		_show_time()
 		show_prices()
 		return
+	match %FamilyTime.refuses(str(game.rdns), game.get("config")):
+		"rating":
+			family_note("A parent has to allow %s first: they can in Thicket, under Family." % game.name)
+			return
+		"time":
+			family_note(time_over_text())
+			return
+	family_note("")
 	var path = game.path
 	var args = []
 	if game.kind == "pck":
@@ -291,8 +304,27 @@ func launch(game:Dictionary) -> void:
 		push_error("Cannot start %s (%s)" % [game.name, path])
 		return
 	visible = false
+	%FamilyTime.playing(true)
 	played(str(game.rdns))
 	Service.session_start(game.rdns)
+
+#### A child's limits (510)
+
+func family_note(text:String) -> void:
+	%FamilyNote.text = text
+	%FamilyNote.visible = text != ""
+
+func time_over_text() -> String:
+	var r = %FamilyTime.reason()
+	return "%s. You can play again %s." % ["It's bedtime" if r.why == "bed" else "Time's up for today", FamilyWords.when(int(r.again))]
+
+func _on_family_time_warned(_minutes:int) -> void:
+	$FamilyTime/Note.play()
+
+func _on_family_time_over() -> void:
+	if pid != -1:
+		%FamilyTime.close(pid, get_tree())
+	family_note(time_over_text())
 
 ## The binary that runs .pck games: godot-runner next to the app, else the user:// runner, else the app itself
 ## (which works only when it isn't a release export, as in the editor).
@@ -312,6 +344,7 @@ func _process(delta:float) -> void:
 			_show_time()
 	if pid != -1 and !OS.is_process_running(pid):
 		pid = -1
+		%FamilyTime.playing(false)
 		Service.session_end()
 		visible = true
 		_focus_first()
