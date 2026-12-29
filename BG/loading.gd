@@ -16,6 +16,7 @@ var _front:TextureRect  # the background showing now
 var _logo:Texture2D = null
 var _playing := false
 var _location_name := ""
+var _server_name := ""  # what Attract says when the location has no name (528)
 
 func _ready() -> void:
 	preload("res://Backend/look.gd").apply(get_tree().root)
@@ -187,7 +188,7 @@ func _on_idle_timeout() -> void:
 		_woke()
 		return
 	$GameList.visible = false
-	%Attract.show_attract(_location_name, _logo)
+	%Attract.show_attract(_location_name if _location_name != "" else _server_name, _logo)
 
 func _process(_delta:float) -> void:
 	var playing = $GameList.pid != -1
@@ -210,6 +211,7 @@ func _on_lock_changed(on:bool, message:String) -> void:
 
 func _on_location_changed(info:Dictionary) -> void:
 	_location_name = str(info.get("name", ""))
+	_server_name = str(info.get("server_name", ""))
 	_logo = null
 	$GameList.show_location(_location_name, null)
 	var logo_sha = str(info.get("logo_sha256", ""))

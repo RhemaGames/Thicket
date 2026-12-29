@@ -99,11 +99,17 @@ func take_catalog(c:Dictionary) -> void:
 			catalog[rdns].name = Library.name_of(catalog[rdns])
 	refresh()
 
-func _on_auth(type, _data) -> void:
+func _on_auth(type, data) -> void:
 	if type == "login":
 		Service.request_owned()
+		Service.request_game_catalog()  # 527: with the games in review this account may see
 	elif type == "logout":
+		if Service.is_drop(type, data):
+			return  # it logs back in by itself
 		owned.clear()
+		for rdns in catalog.keys():
+			if catalog[rdns].config.get("in_review") == true:
+				catalog.erase(rdns)
 		refresh()
 
 func _on_payment(info:Dictionary) -> void:
@@ -161,7 +167,7 @@ func refresh() -> void:
 		var card = GameBig.instantiate()
 		%Cards.add_child(card)
 		card.show_game(g, avoid.get(g.rdns, -1))
-		card.show_state("In review" if g.rdns in waiting else "" if g.rdns in names else "Bought" if owned.has(g.rdns)
+		card.show_state("In review" if g.rdns in waiting or g.config.get("in_review") == true else "" if g.rdns in names else "Bought" if owned.has(g.rdns)
 			else "In the store" if part != "Store" else "Free" if Service.says_free(g.config) else "")
 		if !limits.may_open(g.rdns, g.config):  # a child asks first (510)
 			card.show_locked(FamilyWords.rated(FamilyRules.rating_of(g.config)), Service.family.is_asked("app", g.rdns))
