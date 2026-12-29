@@ -141,7 +141,7 @@ func _show_me() -> void:
 	var me = %User_info
 	var shown = str(Service.profile.get("displayname", ""))
 	me.show_info("me", "", shown if shown != "" else Thicket.username() if Thicket.logged_in() else "Nobody", "Account: " + Thicket.username() if Thicket.logged_in() else "Not logged in")
-	me.get_node("%Contact").show_user(Thicket.user_id())
+	me.get_node("%Contact").show_user(Thicket.user_id(), me.title)
 
 ## Whether text has what's typed in the search ("" is in everything, which GDScript's "in" denies).
 func _matches(text:String) -> bool:
@@ -172,7 +172,7 @@ func _row(into:Control, kind:String, id:String, title:String, below:String, is_p
 	into.add_child(row)
 	row.show_info(kind, id, title, below)
 	if is_person:
-		row.get_node("%Contact").show_user(id)
+		row.get_node("%Contact").show_user(id, title)
 	else:
 		row.group_picture()
 	row.view.connect(view)
@@ -218,23 +218,23 @@ func _show_banner() -> void:
 		"me":
 			title = %User_info.title
 			line = str(Service.profile.get("about", ""))
-			picture.show_user(Thicket.user_id())
+			picture.show_user(Thicket.user_id(), title)
 		"person":
 			var p = _person(open_.id)
 			title = name_of(p)
 			line = activity_of(p.playing) if activity_of(p.playing) != "" else p.username
 			count = members.values().filter(func(list): return list.any(func(m): return str(m.get("user_uuid", "")) == open_.id)).size()
 			what = "Shared Groups"
-			picture.show_user(open_.id)
+			picture.show_user(open_.id, title)
 		"group":
 			title = str(groups.get(open_.id, {}).get("groupname", ""))
 			count = members.get(open_.id, []).size()
 			what = "Members"
-			picture.show_user("")
+			picture.show_group()
 		"invite":
 			title = str(_invite(open_.id).get("groupname", ""))
 			line = "You're invited to this group."
-			picture.show_user("")
+			picture.show_group()
 	%Name.text = title
 	%TagLine.text = line
 	%total.show_number(count, what)

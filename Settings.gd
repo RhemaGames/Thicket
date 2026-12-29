@@ -57,7 +57,7 @@ func _on_auth(type, _data) -> void:
 		"login":
 			if get_node("/root/MainWindow").page == "Settings":
 				get_node("/root/MainWindow/Navi").open("Account")
-			%Contact.show_user(Thicket.user_id())
+			%Contact.show_user(Thicket.user_id(), Thicket.username())
 		"logout":
 			_shown = {}
 			_privacy = {}
@@ -110,7 +110,7 @@ func _show_account(p:Dictionary, locked:bool) -> void:
 	%privMode.disabled = !in_
 	%LogOut.text = "Log out" if in_ else "Log in"
 	%Saved.text = "" if in_ else "You aren't logged in."
-	%Contact.show_user(Thicket.user_id())
+	%Contact.show_user(Thicket.user_id(), Thicket.username())
 
 func _on_save_pressed() -> void:
 	var now = {"displayname": %Name.text.strip_edges(), "email": %Email.text.strip_edges(), "about": %About.text}

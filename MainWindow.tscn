@@ -18,6 +18,10 @@
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/settings.svg" id="td_settings"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/close.svg" id="td_close"]
 
+[ext_resource type="PackedScene" path="res://elements/notifications.tscn" id="p518_notes"]
+[ext_resource type="PackedScene" path="res://elements/agreement_dialog.tscn" id="p518_agree"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/bell.tscn" id="p518_bell"]
+
 [sub_resource type="Animation" id="1"]
 resource_name = "Apps"
 tracks/0/type = "value"
@@ -518,6 +522,12 @@ theme_type_variation = &"IconButton"
 icon = ExtResource("td_account")
 layout_mode = 2
 
+[node name="Bell" parent="TopBar/HBoxContainer2" instance=ExtResource("p518_bell")]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"IconButton"
+layout_mode = 2
+
 [node name="Settings" type="Button" parent="TopBar/HBoxContainer2"]
 size_flags_vertical = 4
 theme_type_variation = &"IconButton"
@@ -583,6 +593,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Notifications" parent="Wizards" instance=ExtResource("p518_notes")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Agreements" parent="Wizards" instance=ExtResource("p518_agree")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="Login" parent="Wizards" instance=ExtResource("31")]
 visible = false
 layout_mode = 1
@@ -616,6 +636,9 @@ grow_vertical = 2
 [connection signal="pressed" from="TopBar/HBoxContainer/Audio" to="." method="_on_Audio_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Social" to="." method="_on_Social_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Search" to="." method="_on_Search_pressed"]
+[connection signal="pressed" from="TopBar/HBoxContainer2/Bell" to="." method="_on_bell_pressed"]
+[connection signal="visibility_changed" from="Wizards/Agreements" to="." method="_on_agreements_visibility_changed"]
+[connection signal="open_group" from="Wizards/Notifications" to="." method="_on_open_group"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Settings" to="." method="_on_Settings_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Power" to="." method="_on_Power_pressed"]
 [connection signal="pressed" from="TopBar/HBoxContainer2/Account" to="." method="_on_Account_pressed"]

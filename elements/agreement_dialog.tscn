@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/agreement_dialog.gd" id="agreement_dialog"]
+[ext_resource type="PackedScene" path="res://addons/godot_md/markdown_label.tscn" id="markdown_label"]
+
+[node name="AgreementDialog" type="PanelContainer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Shade"
+script = ExtResource("agreement_dialog")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Float"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Heading" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PageTitle"
+autowrap_mode = 3
+
+[node name="Meta" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+
+[node name="Why" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Strong"
+autowrap_mode = 3
+
+[node name="Which" type="OptionButton" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Which agreement fits what you do"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Text" parent="Center/Panel/VBox/Scroll" instance=ExtResource("markdown_label")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+
+[node name="Yes" type="CheckBox" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "I'm 18 or older and I agree"
+
+[node name="Message" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Not now"
+
+[node name="Agree" type="Button" parent="Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Agree"
+
+[connection signal="item_selected" from="Center/Panel/VBox/Which" to="." method="_on_which_item_selected"]
+[connection signal="toggled" from="Center/Panel/VBox/Yes" to="." method="_on_yes_toggled"]
+[connection signal="pressed" from="Center/Panel/VBox/Buttons/Cancel" to="." method="_on_cancel_pressed"]
+[connection signal="pressed" from="Center/Panel/VBox/Buttons/Agree" to="." method="_on_agree_pressed"]

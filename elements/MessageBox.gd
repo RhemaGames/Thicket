@@ -8,4 +8,4 @@ func show_message(m:Dictionary) -> void:
 	%Title.visible = m.title != ""
 	%Text.text = m.text
 	%Text.visible = m.text != ""
-	%Contact.show_user(m.user)
+	%Contact.show_user(m.user, m.name)

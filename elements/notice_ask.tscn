@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/notice_ask.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/avatar.tscn" id="r2"]
+
+[node name="NoticeAsk" type="VBoxContainer"]
+theme_type_variation = &"ButtonColumn"
+script = ExtResource("r1")
+
+[node name="Top" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"FieldRow"
+
+[node name="Face" parent="Top" instance=ExtResource("r2")]
+unique_name_in_owner = true
+layout_mode = 2
+avatar_size = 44
+
+[node name="Words" type="VBoxContainer" parent="Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"FormColumn"
+
+[node name="Title" type="Label" parent="Top/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Strong"
+text = ""
+autowrap_mode = 3
+
+[node name="About" type="Label" parent="Top/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+text = ""
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"TightRow"
+
+[node name="Space" type="Control" parent="Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Decline" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Decline"
+
+[node name="Join" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Join"
+
+[connection signal="pressed" from="Buttons/Decline" to="." method="_on_answer_pressed"]
+[connection signal="pressed" from="Buttons/Join" to="." method="_on_join_pressed"]

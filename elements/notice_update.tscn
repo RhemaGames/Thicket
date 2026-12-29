@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://elements/notice_update.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="r2"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/ok.svg" id="r3"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/warning.svg" id="r4"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/bag.svg" id="r5"]
+
+[node name="NoticeUpdate" type="HBoxContainer"]
+theme_type_variation = &"FieldRow"
+script = ExtResource("r1")
+
+[node name="Good" parent="." instance=ExtResource("r2")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OkIcon"
+texture = ExtResource("r3")
+icon_size = 26
+
+[node name="Bad" parent="." instance=ExtResource("r2")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WarningIcon"
+texture = ExtResource("r4")
+icon_size = 26
+
+[node name="Order" parent="." instance=ExtResource("r2")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"AccentIcon"
+texture = ExtResource("r5")
+icon_size = 26
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"FormColumn"
+
+[node name="Title" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="About" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+text = ""
+autowrap_mode = 3
+
+[node name="When" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallNote"
+text = ""
