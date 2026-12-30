@@ -43,6 +43,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Tag" type="MarginContainer" parent="Column/Art"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = &"SmallMargin"
+layout_mode = 0
+
+[node name="Chip" type="PanelContainer" parent="Column/Art/Tag"]
+mouse_filter = 2
+theme_type_variation = &"ChipWarn"
+layout_mode = 2
+
+[node name="Says" type="Label" parent="Column/Art/Tag/Chip"]
+theme_type_variation = &"ChipWarnLabel"
+text = "In review"
+layout_mode = 2
+
 [node name="Margin" type="MarginContainer" parent="Column"]
 mouse_filter = 2
 theme_type_variation = &"SmallMargin"

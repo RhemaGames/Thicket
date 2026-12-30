@@ -107,7 +107,7 @@ func _build() -> void:
 		t.focused.connect(_show_details)
 		_art(g, "box_art", func(tex): t.set_art(tex))
 	%Empty.visible = shown.is_empty()
-	%Says.text = {"favourites": "No favourites yet: choose a game, then Favourite.",
+	%Says.text = {"favourites": "No favorites yet: choose a game, then Favorite.",
 		"recent": "Nothing played here yet."}.get(filter, "No games here yet.")
 	if !shown.is_empty():
 		_show_details(shown[0])

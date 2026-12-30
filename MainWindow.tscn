@@ -501,7 +501,7 @@ icon = ExtResource("td_bell")
 layout_mode = 2
 
 [node name="Search" type="Button" parent="TopBar/HBoxContainer2"]
-visible = false
+tooltip_text = "Search all games"
 size_flags_vertical = 4
 theme_type_variation = &"IconButton"
 icon = ExtResource("td_search")

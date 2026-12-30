@@ -1015,7 +1015,7 @@ offset_bottom = 256.0
 offset_top = 266.0
 offset_right = 804.0
 offset_bottom = 398.0
-text = "Select the types of content you create. That either uses or will be shared on the OpenSeed Network  - Note - Not all media types will be directly accessable through Thicket (i.e. if you make a game or application for mobile) but you can still access information about said apt directly from this interface."
+text = "Select the types of content you create. That either uses or will be shared on the OpenSeed Network  - Note - Not all media types will be directly accessible through Thicket (i.e. if you make a game or application for mobile) but you can still access information about said apt directly from this interface."
 autowrap_mode = 3
 
 [node name="AppCheck" type="CheckButton" parent="Margin/Panel/CreatorContainer/Profile/HBoxContainer/ScrollContainer/VBoxContainer"]

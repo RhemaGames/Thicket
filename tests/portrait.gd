@@ -114,7 +114,16 @@ func _screens(size:Vector2i) -> void:
 		await create_timer(1.4).timeout
 		var attract = scene.get_node("%Attract")
 		ok("296: idle for kiosk_attract_secs: attract mode, with the location's name", attract.visible and attract.get_node("%Name").text == "Main Street Arcade")
+		ok("542: no border, and words that can be read on any picture", attract.get_node("Center/Card").get_theme_stylebox("panel") is StyleBoxTexture and attract.get_node("%Name").get_theme_color("font_shadow_color").a > 0.5)
 		await _shot(vp, "portrait-attract")
+		var was = attract.get_node("%Name").text
+		attract.show_attract("The Old Lighthouse Family Arcade and Café", null, "Rhythm Racer and the Long Way Home")
+		await process_frame
+		await process_frame
+		var widest = [attract.get_node("%Name").get_global_rect(), attract.get_node("%Press").get_global_rect()]
+		ok("542: long names go on below, on the screen", widest.all(func(r): return r.position.x >= 0 and r.end.x <= vp.size.x) and attract.get_node("%Name").get_line_count() > 1, widest)
+		await _shot(vp, "portrait-attract-long")
+		attract.show_attract(was, null)
 		var press = InputEventJoypadButton.new()
 		press.button_index = JOY_BUTTON_A
 		press.pressed = true

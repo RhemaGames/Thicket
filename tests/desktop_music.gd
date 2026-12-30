@@ -98,5 +98,62 @@ func _init() -> void:
 	check("removing a playlist asks first", thicket.playlists().size() == 1)
 	entry._on_delete_pressed()
 	check("then removes it", thicket.playlists().is_empty())
+	await volume_tests(music, thicket)
 	print("SUMMARY  desktop_music")
 	quit()
+
+func press(key:Key) -> void:
+	for down in [true, false]:
+		var e = InputEventKey.new()
+		e.keycode = key
+		e.physical_keycode = key
+		e.pressed = down
+		root.push_input(e)
+
+## The volume and mute (543).
+func volume_tests(music, thicket) -> void:
+	var bar = main.get_node("Navi/MusicBar")
+	var player = music.get_node("AudioStreamPlayer")
+	var slider = bar.get_node("%Slider")
+	var button = bar.get_node("%Volume")
+	check("543: it starts at full, not muted", slider.is_visible_in_tree() and slider.value == 100.0 and absf(player.volume_db) < 0.01, player.volume_db)
+	slider.grab_focus()
+	for i in 8:
+		press(KEY_LEFT)
+	await process_frame
+	check("543: the arrow keys turn it down", slider.value == 60.0 and player.volume_db < -8.0 and player.volume_db > -10.0, [slider.value, player.volume_db])
+	check("543: the page's buttons stay as they are", main.get_node("Navi").active_part == "Play Lists")
+	await wait(0.8)
+	await shot("48-volume")
+	button.grab_focus()
+	press(KEY_ENTER)
+	await process_frame
+	check("543: Enter on the button mutes", bar.muted and slider.value == 0.0 and player.volume_db < -90.0 and button.tooltip_text == "Unmute", [slider.value, player.volume_db])
+	await wait(0.8)
+	await shot("49-volume-muted")
+	thicket.settings_load()
+	check("543: both are kept", thicket.settings.volume == 60.0 and thicket.settings.muted == true, [thicket.settings.volume, thicket.settings.muted])
+	button.pressed.emit()
+	check("543: and again brings it back", !bar.muted and slider.value == 60.0 and player.volume_db > -10.0)
+	slider.value = 0.0
+	check("543: at nothing it shows as muted", button.icon == bar.MUTE)
+	button.pressed.emit()
+	check("543: from there the button makes it heard", slider.value == bar.HEARD)
+	await wait(0.6)
+	var fresh = load("res://elements/MusicBar.tscn").instantiate()
+	root.add_child(fresh)
+	check("543: the next start has it too", fresh.volume == bar.HEARD and !fresh.muted and fresh.get_node("%Slider").value == bar.HEARD, fresh.volume)
+	fresh.free()
+	root.size = Vector2i(900, 800)
+	await wait(0.6)
+	check("543: in a small window only the button is there", !slider.visible and button.is_visible_in_tree())
+	var tabs = main.get_node("Navi/Main").get_children()
+	check("543: and the page's buttons leave the controls free", tabs[-1].get_global_rect().end.x <= bar.get_node("PlayerControls/lasttrack").get_global_rect().position.x, [tabs[-1].get_global_rect(), bar.get_node("PlayerControls/lasttrack").get_global_rect()])
+	button.pressed.emit()
+	await wait(0.3)
+	var box = bar.get_node("%VolumeBox")
+	check("543: and opens the slider above it", box.visible and box.position.y + box.size.y <= button.get_global_rect().position.y, [box.position, box.size, button.get_global_rect()])
+	bar.get_node("%TallSlider").value = 30.0
+	check("543: which does the same", bar.volume == 30.0 and player.volume_db < -15.0, bar.volume)
+	await shot("50-volume-small")
+	box.hide()

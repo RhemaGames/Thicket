@@ -9,7 +9,8 @@ const SETTINGS = "user://settings.dat"
 const DATABASE = "user://database"
 const FOLDERS = ["user://cache", "user://cache/Img", "user://database", "user://games", "user://playlists"]
 const SETTINGS_DEFAULTS = {"creatorMode": false, "privacy_before": {}, "MusicFolder": "", "Apps": false, "look": "system", "welcomed": false,
-	"full_screen": false, "start_page": "", "benchmark": {}}  # benchmark: the last scores, and at
+	"full_screen": false, "start_page": "", "benchmark": {},
+	"volume": 100.0, "muted": false}  # benchmark: the last scores, and at
 const RECENT_MAX = 50
 
 signal settings_changed()
@@ -143,9 +144,13 @@ func settings_load() -> void:
 	settings_changed.emit()
 
 func set_setting(key:String, value) -> void:
+	keep_setting(key, value)
+	settings_changed.emit()
+
+## The same for one only its own control shows, such as the volume: nobody else has to hear of it.
+func keep_setting(key:String, value) -> void:
 	settings[key] = value
 	_write(SETTINGS, settings)
-	settings_changed.emit()
 
 ## The folder chosen in Settings, or the computer's own for music.
 func music_folder() -> String:

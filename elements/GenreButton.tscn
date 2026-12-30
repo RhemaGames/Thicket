@@ -3,5 +3,6 @@
 [node name="Button" type="Button"]
 alignment = 0
 theme_type_variation = &"NavButton"
+toggle_mode = true
 text = "genre"
 layout_mode = 3

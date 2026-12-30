@@ -1,7 +1,7 @@
 # Thicket
 Media Delivery Platform based on IPFS,OpenSeed,and HIVE
 
-Written completely in Godot, Thicket is a one stop shop for Games,and Music. Thicket's goal is to create a complete solution for indie game devs and independant musicians. Thicket uses OpenSeed which is currently being developed in concert with Thicket and various other social platforms in order to create Open Source network for communications, online storage, and digital asset ownership. Check out OpenSeed's github repo [here](https://github.com/OpenSeedINC/OpenSeed/)
+Written completely in Godot, Thicket is a one stop shop for Games,and Music. Thicket's goal is to create a complete solution for indie game devs and independent musicians. Thicket uses OpenSeed which is currently being developed in concert with Thicket and various other social platforms in order to create Open Source network for communications, online storage, and digital asset ownership. Check out OpenSeed's github repo [here](https://github.com/OpenSeedINC/OpenSeed/)
 
 # Desktop and arcade (0.4.5)
 
@@ -14,7 +14,7 @@ Thicket is one app with two faces, and asks which it is at its first start:
 
 # Current version 
 
-During development Thicket will stay in lockstep with the lastest beta version of Godot (3.2 beta 5 at time of writing). Once the project becomes stable and has all the features laid out in the MVP we will branch out and have a stable and development branch. Until that time breakage may happen. 
+During development Thicket will stay in lockstep with the latest beta version of Godot (3.2 beta 5 at time of writing). Once the project becomes stable and has all the features laid out in the MVP we will branch out and have a stable and development branch. Until that time breakage may happen. 
 
 # Getting involved. 
 

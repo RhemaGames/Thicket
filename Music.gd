@@ -29,6 +29,8 @@ func _ready() -> void:
 	bar.play_pressed.connect(_on_play_pressed)
 	bar.next_track.connect(_on_next)
 	bar.previous_track.connect(_on_previous)
+	bar.volume_changed.connect(_on_volume)
+	_on_volume(bar.loudness())
 	Thicket.settings_changed.connect(func(): if Thicket.music_folder() != _folder: rescan())
 	Thicket.list_changed.connect(_on_list_changed)
 	rescan()
@@ -211,6 +213,10 @@ func _on_play_pressed(on:bool) -> void:
 		$AudioStreamPlayer.play(_paused_at)
 		playing = true
 		bar.set_playing(true)
+
+## Squared, since that's how ears hear it: half way along the slider is about half as loud.
+func _on_volume(volume:float) -> void:
+	$AudioStreamPlayer.volume_db = linear_to_db(maxf(volume * volume, 0.00001))
 
 func _on_next() -> void:
 	if at + 1 < playlist.size():

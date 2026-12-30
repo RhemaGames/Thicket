@@ -88,7 +88,7 @@ unique_name_in_owner = true
 toggle_mode = true
 theme_type_variation = &"TabButton"
 icon = ExtResource("td_star")
-text = "Favourites"
+text = "Favorites"
 layout_mode = 2
 
 [node name="ShowRecent" type="Button" parent="Panel/Margin/Column/Top"]
