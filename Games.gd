@@ -269,12 +269,6 @@ func _on_find_text_changed(text:String) -> void:
 	query = text.strip_edges()
 	refresh()
 
-func _on_store_pressed() -> void:
-	get_node("/root/MainWindow/Navi").open("Store")
-
-func _on_library_pressed() -> void:
-	get_node("/root/MainWindow/Navi").open("Library")
-
 func _on_card_chosen(g:Dictionary) -> void:
 	%GameInfo.open(g, owned.has(g.rdns))
 

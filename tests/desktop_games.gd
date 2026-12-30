@@ -188,6 +188,7 @@ func _init() -> void:
 	check("544: the icon at the top opens the Store with its field ready", main.page == "Games" and games.part == "Store" and find.has_focus() and find.placeholder_text == "Search all games")
 	games._on_prices(true, [{"uuid": "p", "ref": "com.sample.kart", "amount": 499, "currency": "usd"}, {"uuid": "q", "ref": "com.sample.run", "amount": 299, "currency": "usd"}])
 	check("544: a card says the price, or that it's yours", [state.call("com.sample.kart"), state.call("com.sample.run"), state.call("com.sample.sky")] == ["$4.99", "Yours", ""], state.call("com.sample.kart"))
+	check("544: the panel at the left has only the genres", games.get_node("%mainMenu").find_children("*", "Button", true, false).all(func(b): return b.get_parent() == games.get_node("%Genres")))
 	await shot("21-games-store")
 	find.text = "ru"
 	find.text_changed.emit("ru")

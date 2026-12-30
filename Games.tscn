@@ -11,8 +11,6 @@
 [ext_resource type="Texture2D" uid="uid://coff5bl30n72k" path="res://Img/network-server-symbolic.svg" id="10"]
 [ext_resource type="Texture2D" uid="uid://bve2wvlxndi5c" path="res://Img/view-filter-symbolic.svg" id="11"]
 [ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
-[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/store.svg" id="td_store"]
-[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/games.svg" id="td_games"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/search.svg" id="td_search"]
 
 [node name="Games" type="Control"]
@@ -47,24 +45,6 @@ layout_mode = 2
 
 [node name="Column" type="VBoxContainer" parent="Margin/Row/mainMenu"]
 theme_type_variation = &"CardColumn"
-layout_mode = 2
-
-[node name="General" type="VBoxContainer" parent="Margin/Row/mainMenu/Column"]
-theme_type_variation = &"NavColumn"
-layout_mode = 2
-
-[node name="Store" type="Button" parent="Margin/Row/mainMenu/Column/General"]
-alignment = 0
-theme_type_variation = &"NavButton"
-icon = ExtResource("td_store")
-text = "Store"
-layout_mode = 2
-
-[node name="Library" type="Button" parent="Margin/Row/mainMenu/Column/General"]
-alignment = 0
-theme_type_variation = &"NavButton"
-icon = ExtResource("td_games")
-text = "Library"
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Margin/Row/mainMenu/Column"]
@@ -389,7 +369,5 @@ wait_time = 1.0
 
 [connection signal="more_pressed" from="Margin/Row/Middle/ChildCard" to="." method="_on_child_card_more_pressed"]
 [connection signal="settings_pressed" from="Margin/Row/Middle/ChildCard" to="." method="_on_child_card_settings_pressed"]
-[connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Store" to="." method="_on_store_pressed"]
-[connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Library" to="." method="_on_library_pressed"]
 [connection signal="text_changed" from="Margin/Row/Middle/Head/Find" to="." method="_on_find_text_changed"]
 [connection signal="timeout" from="Watch" to="." method="_on_watch_timeout"]
