@@ -45,8 +45,9 @@ func open_part(which:String) -> void:
 	for p in PARTS:
 		%Panel.get_node(PARTS[p]).visible = p == which
 	if which == "Account" and Thicket.logged_in():
-		Service.get_profile()
-		Service.request_privacy()
+		Service.together(func():
+			Service.get_profile()
+			Service.request_privacy())
 	elif which == "Network":
 		_ask_companies()
 

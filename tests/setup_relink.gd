@@ -15,6 +15,8 @@ class FakeLink:
 	var claimed := ""       # the company in claim_info
 	func is_ready(_id) -> bool: return true
 	func is_open() -> bool: return true
+	var resting := true  # the SDK leaves such a link alone: it is not looked after
+	func received() -> int: return 1
 	func get_peer_hello(_id) -> Dictionary: return {}
 	func close() -> void: pass
 	func connect_to(_host, _port, _tls = null, _tries = -1) -> void: pass
