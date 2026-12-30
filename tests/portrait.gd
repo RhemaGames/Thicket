@@ -8,6 +8,13 @@ func ok(what, cond, detail = ""):
 	print("%s  %s  %s" % ["PASS" if cond else "FAIL", what, str(detail)])
 	if !cond: fails += 1
 
+class FakeFunds:
+	var asked := 0
+	func available() -> bool: return false  # as on an arcade that hasn't asked yet
+	func mine(done:Callable) -> void:
+		asked += 1
+		done.call(true, {"balances": [{"company_uuid": "c2", "amount": 100, "currency": "usd"}, {"company_uuid": "c1", "amount": 2450, "currency": "usd"}]})
+
 var out := ""
 
 func _init():
@@ -171,6 +178,49 @@ func _screens(size:Vector2i) -> void:
 	await create_timer(0.3).timeout
 	await _shot(vp, "%s-games-and-buy-play-time" % tag)
 	ok("%s: This machine is next to Buy play time" % tag, list.get_node("%ThisMachine").get_global_rect().end.x <= size.x)
+	# 547: with a balance here, a price asks how to pay
+	var service = root.get_node("Service")
+	var was = service.network_data.duplicate()
+	service.network_data.id = "u9"
+	service.network_data.username = "kim"
+	var pay = list.get_node("%BalancePay")
+	ok("%s: 547: no balance, nothing about one" % tag, !pay.visible and list.balance.is_empty())
+	var relay = service.connection.duplicate()
+	var funds = service.funds
+	service.connection.features = ["funds_relay"]
+	service.funds = FakeFunds.new()
+	list._ask_balance("c1")
+	ok("%s: 547: an arcade asks for the player's balance, and takes only this company's" % tag, service.funds.asked == 1 and int(list.balance.get("amount", 0)) == 2450)
+	service.connection.features = []
+	list._ask_balance("c1")
+	ok("%s: 547: a server without balances isn't asked" % tag, service.funds.asked == 1 and list.balance.is_empty())
+	service.funds = funds
+	service.connection = relay
+	list.balance = {"user": "u9", "amount": 2450, "currency": "usd"}
+	list._buy({"uuid": "p2", "name": "1 hour play", "amount": 500, "currency": "usd", "minutes": 60})
+	await create_timer(0.3).timeout
+	ok("%s: 547: a price asks how to pay" % tag, pay.visible and pay.get_node("%UseBalance").text == "Use my balance ($24.50)" and !pay.get_node("%UseBalance").disabled)
+	await _shot(vp, "%s-balance-choose" % tag)
+	var ask = {"request": "0123456789abcdef0123456789abcdef", "kind": "spend", "amount": 541, "currency": "usd", "title": "1 hour play", "place": "", "company": "", "at": 0, "expires_at": int(Time.get_unix_time_from_system()) + 300}
+	pay.show_confirm(ask)
+	await create_timer(0.3).timeout
+	await _shot(vp, "%s-balance-confirm" % tag)
+	var card = pay.get_node("%Card").get_global_rect()
+	ok("%s: 547: it fits the screen" % tag, card.position.y >= 0 and card.end.y <= size.y and card.position.x >= 0 and card.end.x <= size.x, card)
+	service.funds.answered.emit({"request": ask.request, "approved": false})
+	ok("%s: 547: no: nothing was paid, and they can choose again" % tag, pay.visible and pay.get_node("%Choose").visible and pay.get_node("%Note").text == "Nothing was paid.")
+	pay.show_confirm(ask)
+	service.funds.answered.emit({"request": ask.request, "approved": true, "after": 1909})
+	ok("%s: 547: yes: it says so, with what's left" % tag, !pay.visible and list.get_node("%PriceNote").text == "Paid: 1 hour play is on your account. $19.09 is left on your balance.", list.get_node("%PriceNote").text)
+	list.balance.amount = 100
+	list._buy({"uuid": "p2", "name": "1 hour play", "amount": 500, "currency": "usd", "minutes": 60})
+	ok("%s: 547: too little on it can't pay" % tag, pay.get_node("%UseBalance").disabled and pay.get_node("%ByPhone").visible)
+	pay.dismiss()
+	service.network_data.id = "u10"
+	ok("%s: 547: the next player doesn't pay from it" % tag, list.balance.user != service.network_data.id)
+	list.balance = {}
+	service.network_data = was
+	list.get_node("%PriceNote").visible = false
 	var panel = load("res://addons/thicket_sdk/UI/checkout_panel.tscn").instantiate()
 	panel.order = {"order_id": "o1", "url": "https://checkout.stripe.com/c/pay/cs_test_portrait", "expires_at": int(Time.get_unix_time_from_system()) + 900}
 	panel.caption = "30 minutes play: $3.00"

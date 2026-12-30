@@ -36,6 +36,8 @@ var play_time := {"left": 0.0, "counting": false, "pay_to_play": false, "locked"
 var kiosk:Node = null
 var filter := "all"
 var lists := ConfigFile.new()
+var balance := {}      # the player's with this location's company (547), {} none
+var _location := ""
 var _avoid := {}  # rdns -> the placeholder icon its neighbour has, so the two differ (405)
 
 func _ready() -> void:
@@ -230,6 +232,8 @@ func show_prices() -> void:
 		if location == "":
 			%PriceNote.text = "This arcade isn't set up at a location yet."
 			return
+		_location = location
+		_ask_balance(company)
 		Service.get_products(company, "location", location, func(ok, list):
 			if !ok or list.is_empty():
 				%PriceNote.text = "Play time isn't for sale here." if ok else str(list)
@@ -256,7 +260,32 @@ func _clear_prices() -> void:
 		%Prices.remove_child(c)
 		c.queue_free()
 
+## What the player who's logged in has here, where the server has balances (547).
+func _ask_balance(company:String) -> void:
+	balance = {}
+	var who = str(Service.network_data.get("id", ""))
+	var features = Service.connection.get("features", [])
+	if who == "" or !("funds" in features or "funds_relay" in features):  # not funds.available(): on an arcade that waits for this
+		return
+	Service.funds.mine(func(ok, r):
+		if ok and is_inside_tree() and who == str(Service.network_data.get("id", "")):
+			for b in r.balances:
+				if str(b.company_uuid) == company and int(b.amount) > 0:
+					balance = b.merged({"user": who}))
+
 func _buy(p:Dictionary) -> void:
+	if !balance.is_empty() and balance.user == str(Service.network_data.get("id", "")):
+		%BalancePay.open(p, _location, balance)
+	else:
+		_buy_by_card(p)
+
+func _on_balance_pay_paid(p:Dictionary, after:int) -> void:
+	balance.amount = after
+	%PriceNote.text = "Paid: %s is on your account. %s is left on your balance." % [p.name, money(after, str(balance.currency))]
+	%PriceNote.visible = true
+	Service.request_play_time()
+
+func _buy_by_card(p:Dictionary) -> void:
 	Service.arcade_checkout_qr([{"product_id": p.uuid, "qty": 1}], self, "%s: %s" % [p.name, money(int(p.amount), str(p.currency))],
 		func(ok, r, _panel):
 			if !ok:

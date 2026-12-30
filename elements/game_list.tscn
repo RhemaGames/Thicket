@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://elements/balance_pay.tscn" id="p547_pay"]
 [ext_resource type="Script" path="res://Backend/family_time.gd" id="p510_time"]
 [ext_resource type="AudioStream" path="res://sound/piano01.ogg" id="p510_note"]
 [ext_resource type="Script" path="res://elements/game_list.gd" id="1_glst"]
@@ -177,6 +178,9 @@ unique_name_in_owner = true
 size_flags_vertical = 8
 layout_mode = 2
 
+[node name="BalancePay" parent="." instance=ExtResource("p547_pay")]
+unique_name_in_owner = true
+
 [node name="FamilyTime" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("p510_time")
@@ -194,3 +198,5 @@ stream = ExtResource("p510_note")
 [connection signal="resized" from="Panel/Margin/Column/Body" to="." method="_on_body_resized"]
 [connection signal="play" from="Panel/Margin/Column/Body/Side/Details" to="." method="launch"]
 [connection signal="favourite" from="Panel/Margin/Column/Body/Side/Details" to="." method="set_favourite"]
+[connection signal="by_phone" from="BalancePay" to="." method="_buy_by_card"]
+[connection signal="paid" from="BalancePay" to="." method="_on_balance_pay_paid"]
