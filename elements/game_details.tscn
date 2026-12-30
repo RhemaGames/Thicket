@@ -78,8 +78,8 @@ size_flags_horizontal = 3
 disabled = true
 toggle_mode = true
 icon = ExtResource("td_star")
-tooltip_text = "Keep it among your favourites"
-text = "Favourite"
+tooltip_text = "Keep it among your favorites"
+text = "Favorite"
 layout_mode = 2
 
 [connection signal="pressed" from="Column/Buttons/Play" to="." method="_on_play_pressed"]

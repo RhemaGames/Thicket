@@ -10,8 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://dn4eygahff3la" path="res://Img/gnome-software-symbolic.svg" id="9"]
 [ext_resource type="Texture2D" uid="uid://coff5bl30n72k" path="res://Img/network-server-symbolic.svg" id="10"]
 [ext_resource type="Texture2D" uid="uid://bve2wvlxndi5c" path="res://Img/view-filter-symbolic.svg" id="11"]
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/icon.tscn" id="td_icon"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/store.svg" id="td_store"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/games.svg" id="td_games"]
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/search.svg" id="td_search"]
 
 [node name="Games" type="Control"]
 script = ExtResource("1")
@@ -45,11 +47,6 @@ layout_mode = 2
 
 [node name="Column" type="VBoxContainer" parent="Margin/Row/mainMenu"]
 theme_type_variation = &"CardColumn"
-layout_mode = 2
-
-[node name="Find" type="LineEdit" parent="Margin/Row/mainMenu/Column"]
-unique_name_in_owner = true
-placeholder_text = "Search"
 layout_mode = 2
 
 [node name="General" type="VBoxContainer" parent="Margin/Row/mainMenu/Column"]
@@ -105,10 +102,30 @@ mouse_filter = 2
 theme_type_variation = &"PageColumn"
 layout_mode = 2
 
-[node name="title" type="Label" parent="Margin/Row/Middle"]
+[node name="Head" type="HBoxContainer" parent="Margin/Row/Middle"]
+mouse_filter = 2
+theme_type_variation = &"WideRow"
+layout_mode = 2
+
+[node name="title" type="Label" parent="Margin/Row/Middle/Head"]
 unique_name_in_owner = true
 theme_type_variation = &"PageTitle"
 text = "Your games"
+layout_mode = 2
+
+[node name="FindIcon" parent="Margin/Row/Middle/Head" instance=ExtResource("td_icon")]
+unique_name_in_owner = true
+texture = ExtResource("td_search")
+size_flags_vertical = 4
+layout_mode = 2
+
+[node name="Find" type="LineEdit" parent="Margin/Row/Middle/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 48)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_length = 64
+clear_button_enabled = true
 layout_mode = 2
 
 [node name="ChildCard" parent="Margin/Row/Middle" instance=ExtResource("p510_card")]
@@ -374,5 +391,5 @@ wait_time = 1.0
 [connection signal="settings_pressed" from="Margin/Row/Middle/ChildCard" to="." method="_on_child_card_settings_pressed"]
 [connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Store" to="." method="_on_store_pressed"]
 [connection signal="pressed" from="Margin/Row/mainMenu/Column/General/Library" to="." method="_on_library_pressed"]
-[connection signal="text_changed" from="Margin/Row/mainMenu/Column/Find" to="." method="_on_find_text_changed"]
+[connection signal="text_changed" from="Margin/Row/Middle/Head/Find" to="." method="_on_find_text_changed"]
 [connection signal="timeout" from="Watch" to="." method="_on_watch_timeout"]

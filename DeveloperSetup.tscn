@@ -413,14 +413,14 @@ offset_right = 480.5
 offset_bottom = 73.5
 custom_minimum_size = Vector2(0, 160)
 bbcode_enabled = true
-text = "Your Developer Account has been created, and the world now knows of your existance (Well a very small part of the world).
+text = "Your Developer Account has been created, and the world now knows of your existence (Well a very small part of the world).
 
  Below is, your Developer ID keep it safe as it will be one way your games are validated on the network as yours. Fear Not! For though you should save a backup of this code elsewhere it will be stored locally and available to you through the Developers Console within Thicket.  
 
 We look forward to playing your games!    
 
 "
-text = "Your Developer Account has been created, and the world now knows of your existance (Well a very small part of the world).
+text = "Your Developer Account has been created, and the world now knows of your existence (Well a very small part of the world).
 
  Below is, your Developer ID keep it safe as it will be one way your games are validated on the network as yours. Fear Not! For though you should save a backup of this code elsewhere it will be stored locally and available to you through the Developers Console within Thicket.  
 

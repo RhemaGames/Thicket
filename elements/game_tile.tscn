@@ -72,7 +72,7 @@ size_flags_vertical = 4
 theme_type_variation = &"WarningIcon"
 texture = ExtResource("td_star")
 icon_size = 18
-tooltip_text = "A favourite"
+tooltip_text = "A favorite"
 layout_mode = 2
 
 [connection signal="pressed" from="." to="." method="_on_pressed"]

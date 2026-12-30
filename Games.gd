@@ -8,17 +8,22 @@ const GenreButton = preload("res://elements/GenreButton.tscn")
 const FamilyRules = preload("res://addons/thicket_sdk/network/family_rules.gd")
 const FamilyWords = preload("res://addons/thicket_design/components/family/family_words.gd")
 const PlaceholderArt = preload("res://elements/placeholder_art.gd")
+const PriceButton = preload("res://elements/price_button.gd")
 const Tile = preload("res://elements/game_tile.gd")
 const EMPTY = {"Recent": "Games you play show here.", "Favorites": "No favorites yet: open a game and press Favorite.",
-	"Library": "No games yet. The Store has some.", "Search": "No game by that name.", "Store": "No games here yet."}
-const TITLES = {"Recent": "Recently played", "Favorites": "Your favorites", "Store": "Store", "Library": "Your games", "Search": "Search", "Reviews": "Reviews"}
+	"Library": "No games yet. The Store has some.", "Store": "No games here yet."}
+const TITLES = {"Recent": "Recently played", "Favorites": "Your favorites", "Store": "Store", "Library": "Your games", "Reviews": "Reviews"}
+## The parts with a search field, and what it says (544).
+const FIND = {"Store": "Search all games", "Library": "Search your games"}
 
-## "Recent", "Favorites", "Store", "Library", "Search" or, for reviewers, "Reviews" (465).
+## "Recent", "Favorites", "Store", "Library" or, for reviewers, "Reviews" (465).
 var part := "Library"
 var genre := ""
 var query := ""
 var catalog := {}    # rdns -> {rdns, config}, from the server
 var owned := {}      # rdns -> true: bought by this account
+var prices := {}     # rdns -> its product, once the server said what's for sale
+var updates := {}    # rdns -> true: a newer build than the installed one
 var _covers := {}    # sha256 -> the cards waiting for it
 var pid := -1
 var running := ""    # the name of the game that runs
@@ -50,7 +55,12 @@ func _ready() -> void:
 func open_part(which:String) -> void:
 	part = which if which != "" else "Library"
 	%GameInfo.close()
-	%mainMenu.visible = part in ["Store", "Search"]
+	%mainMenu.visible = part == "Store"
+	%Find.visible = part in FIND
+	%FindIcon.visible = %Find.visible
+	%Find.placeholder_text = FIND.get(part, "")
+	%Find.text = ""
+	query = ""
 	%title.text = TITLES[part]
 	%Reviews.visible = part == "Reviews"
 	%Scroll.visible = part != "Reviews"
@@ -58,19 +68,55 @@ func open_part(which:String) -> void:
 		%error.hide()
 		%Reviews.refresh()
 		return
-	if part == "Search":
+	if Service.connection.state == "connected":
+		if part == "Store":
+			Service.request_game_catalog()
+			Service.get_products("", "app", "", _on_prices)
+		elif part == "Library":
+			for g in Library.installed():
+				if catalog.has(g.rdns):
+					Service.request_files(g.rdns, "game")  # is there an update?
+	refresh()
+
+## Puts the cursor in the search field, once the page has come in.
+func find() -> void:
+	if is_visible_in_tree():
 		%Find.grab_focus()
+	elif !visibility_changed.is_connected(_find_soon):
+		visibility_changed.connect(_find_soon, CONNECT_ONE_SHOT)
+
+func _find_soon() -> void:
+	find.call_deferred()
+
+func _on_prices(ok:bool, list) -> void:
+	if !ok or !(list is Array):
+		return  # the game's own page asks again, and says so if it can't tell
+	prices.clear()
+	for p in list:
+		if p.get("active", true) == true and int(p.get("amount", 0)) > 0:
+			prices[str(p.get("ref", ""))] = p
+	refresh()
+
+## A game's builds: is the newest one another than what's installed?
+func _on_files(app:String, files:Array) -> void:
+	var here = Library.game(app)
+	var newest = Library.newest(files)
+	var is_new = !here.is_empty() and !newest.is_empty() and str(newest.sha256) != str(here.get("sha256", ""))
+	if is_new == updates.has(app):
+		return
+	if is_new:
+		updates[app] = true
 	else:
-		query = ""
-		%Find.text = ""
-	if part == "Store" and Service.connection.state == "connected":
-		Service.request_game_catalog()
+		updates.erase(app)
 	refresh()
 
 func _on_from_peer(_id, type, data) -> void:
 	match type:
 		"game_catalog":
 			take_catalog(data if data is Dictionary else {})
+		"files":
+			if data.get("type") == "game" and data.get("files") is Array:
+				_on_files(str(data.app), data.files)
 		"owned":
 			if str(data.get("uuid", "")) == Thicket.user_id():
 				owned.clear()
@@ -123,15 +169,13 @@ static func games_of(which:String, catalog_:Dictionary, here:Array, owned_:Dicti
 		by[g.rdns] = catalog_.get(g.rdns, g)
 	var out = []
 	match which:
-		"Store":
-			out = catalog_.values()
+		"Store":  # a search finds the games that are only on this computer too
+			out = catalog_.values() + (by.values().filter(func(g): return !catalog_.has(g.rdns)) if query_ != "" else [])
 		"Library":
 			out = by.values()
 			for rdns in owned_:
 				if catalog_.has(rdns) and !by.has(rdns):
 					out.append(catalog_[rdns])
-		"Search":
-			out = catalog_.values() + by.values().filter(func(g): return !catalog_.has(g.rdns))
 		"Recent", "Favorites":
 			for rdns in recent if which == "Recent" else favourites:
 				if by.has(rdns) or catalog_.has(rdns):
@@ -167,16 +211,26 @@ func refresh() -> void:
 		var card = GameBig.instantiate()
 		%Cards.add_child(card)
 		card.show_game(g, avoid.get(g.rdns, -1))
-		card.show_state("In review" if g.rdns in waiting or g.config.get("in_review") == true else "" if g.rdns in names else "Bought" if owned.has(g.rdns)
-			else "In the store" if part != "Store" else "Free" if Service.says_free(g.config) else "")
+		card.show_review(g.rdns in waiting or g.config.get("in_review") == true)
+		card.show_state(state_of(g, g.rdns in names))
 		if !limits.may_open(g.rdns, g.config):  # a child asks first (510)
 			card.show_locked(FamilyWords.rated(FamilyRules.rating_of(g.config)), Service.family.is_asked("app", g.rdns))
 			card.ask_parent.connect(func(game): ask_parent(str(game.rdns)))
 		card.chosen.connect(_on_card_chosen)
 		_cover(card, g)
 	%error.visible = games.is_empty()
-	%Says.text = EMPTY[part] if part != "Store" or Service.connection.state == "connected" else "The store needs a connection."
+	%Says.text = "No game by that name." if query != "" else EMPTY[part] if part != "Store" or Service.connection.state == "connected" else "The store needs a connection."
 	_show_genres()
+
+## What a card says under the name: yours, or what it costs, in the Store; whether it's on this computer in the others.
+func state_of(g:Dictionary, installed:bool) -> String:
+	if part == "Store":
+		return "Yours" if installed or owned.has(g.rdns) \
+			else PriceButton.money(int(prices[g.rdns].amount), str(prices[g.rdns].get("currency", "usd"))) if prices.has(g.rdns) \
+			else "Free" if Service.says_free(g.config) else ""
+	if installed:
+		return "Update ready" if updates.has(g.rdns) else "Installed"
+	return "Not installed" if owned.has(g.rdns) else "In the store"
 
 func _cover(card:Control, g:Dictionary) -> void:
 	var store = g.config.get("store") if g.config.get("store") is Dictionary else {}
@@ -203,6 +257,7 @@ func _show_genres() -> void:
 	for x in ["All"] + names:
 		var b = GenreButton.instantiate()
 		b.text = x
+		b.button_pressed = genre == ("" if x == "All" else x)
 		%Genres.add_child(b)
 		b.pressed.connect(_on_genre_pressed.bind("" if x == "All" else x))
 

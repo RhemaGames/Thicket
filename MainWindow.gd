@@ -113,9 +113,12 @@ func _on_open_group(uuid:String) -> void:
 	$Navi.open("Social")
 	$WindowContainer/Social.view("group", uuid)
 
+## The Store, with its field ready (544).
 func _on_Search_pressed() -> void:
 	$Navi.open("Games")
-	$Navi.open("Search")
+	if Thicket.has_account():  # without one it asks for a login first
+		$Navi.open("Store")
+		$WindowContainer/Games.find()
 
 func _on_Account_pressed() -> void:
 	$Navi.open("Settings")

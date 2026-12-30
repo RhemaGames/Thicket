@@ -23,8 +23,8 @@ In short:
 How everything looks: [thicket-design-reference](https://github.com/RhemaGames/thicket-design-reference), its `STANDARDS.md`
 (in this project at `addons/thicket_design/` once the shared theme is in). Read it before any change to an interface.
 
-- Colours, sizes and spacing come from its light and dark themes, by `theme_type_variation`. No `theme_override_*`, no
-  `add_theme_*_override()`, no colours in scenes or scripts. A style that's missing is added there first.
+- Colors, sizes and spacing come from its light and dark themes, by `theme_type_variation`. No `theme_override_*`, no
+  `add_theme_*_override()`, no colors in scenes or scripts. A style that's missing is added there first.
 - Every pull request that changes an interface has its checklist (section 6) and before and after pictures, light and dark.
 - Ask the owner, naming it, before removing any control.
 - The moving background and the buttons that slide up from the bottom stay. Everything else follows the reference.

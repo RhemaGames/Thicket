@@ -181,7 +181,7 @@ offset_bottom = 1094.0
 custom_minimum_size = Vector2(500, 0)
 theme_override_fonts/font = ExtResource("1")
 theme_override_font_sizes/font_size = 22
-placeholder_text = "comma,seperated,search,tags"
+placeholder_text = "comma,separated,search,tags"
 
 [node name="Label7" type="Label" parent="."]
 offset_top = 1114.0

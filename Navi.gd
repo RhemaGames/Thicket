@@ -27,7 +27,7 @@ const AREAS = {
 	"music": [["Deck", preload("res://addons/thicket_design/icons/music.svg")], ["Recent", preload("res://addons/thicket_design/icons/clock.svg")], ["Favorites", preload("res://addons/thicket_design/icons/star.svg")],
 		["Play Lists", preload("res://addons/thicket_design/icons/list.svg")], ["Library", preload("res://addons/thicket_design/icons/folder.svg")], ["Search", preload("res://addons/thicket_design/icons/search.svg")]],
 	"games": [["Recent", preload("res://addons/thicket_design/icons/clock.svg")], ["Favorites", preload("res://addons/thicket_design/icons/star.svg")], ["Store", preload("res://addons/thicket_design/icons/store.svg")],
-		["Library", preload("res://addons/thicket_design/icons/games.svg")], ["Search", preload("res://addons/thicket_design/icons/search.svg")], ["Reviews", preload("res://addons/thicket_design/icons/reviews.svg")]],
+		["Library", preload("res://addons/thicket_design/icons/games.svg")], ["Reviews", preload("res://addons/thicket_design/icons/reviews.svg")]],
 	"settings": [["Account", preload("res://addons/thicket_design/icons/account.svg")], ["Thicket", preload("res://addons/thicket_design/icons/home.svg")], ["System", preload("res://addons/thicket_design/icons/display.svg")], ["Network", preload("res://addons/thicket_design/icons/network.svg")],
 		["Tools", preload("res://addons/thicket_design/icons/tools.svg")], ["Creator", preload("res://addons/thicket_design/icons/open.svg")]],
 	"apps": [], "social": []}
@@ -35,7 +35,16 @@ const AREAS = {
 func _ready() -> void:
 	Thicket.settings_changed.connect(func(): nav_buttons(active_area, active_part))
 	Thicket.access_changed.connect(func(): nav_buttons(active_area, active_part))
+	resized.connect(_fit)
+	$Main.minimum_size_changed.connect(_fit)
 	nav_buttons("main")
+
+## The buttons are in the middle, or in a small window as far left of it as the music's controls need.
+func _fit() -> void:
+	var wide = $Main.get_combined_minimum_size().x
+	var over = maxf(wide / 2 + $MusicBar.controls_width() + 8 - size.x / 2, 0.0)
+	$Main.offset_right = -2 * over
+	$MusicBar.leave_room(size.x / 2 - over - wide / 2)
 
 ## The buttons for area. Apps shows only while it's on in Settings, and Creator while creator mode is; Reviews for
 ## reviewers, and Tools for them and for members of a company.

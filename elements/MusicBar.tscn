@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/play.svg" id="td_play"]
 [ext_resource type="Texture2D" path="res://addons/thicket_design/icons/skip.svg" id="td_skip"]
 
+[ext_resource type="Texture2D" path="res://addons/thicket_design/icons/volume.svg" id="td_volume"]
+
 [node name="MusicBar" type="Panel"]
 custom_minimum_size = Vector2(0, 64)
 theme_type_variation = &"BottomBar"
@@ -92,7 +94,7 @@ anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
+offset_left = -352.0
 offset_top = 8.0
 offset_right = -16.0
 offset_bottom = -8.0
@@ -121,6 +123,60 @@ size_flags_vertical = 4
 tooltip_text = "Next"
 layout_mode = 2
 
+[node name="Volume" type="Button" parent="PlayerControls"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+icon = ExtResource("td_volume")
+size_flags_vertical = 4
+tooltip_text = "Mute"
+layout_mode = 2
+
+[node name="Slider" type="HSlider" parent="PlayerControls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 48)
+size_flags_vertical = 4
+value = 100.0
+step = 5.0
+accessibility_name = "Volume"
+layout_mode = 2
+
+[node name="VolumeBox" type="PopupPanel" parent="."]
+unique_name_in_owner = true
+
+[node name="Column" type="VBoxContainer" parent="VolumeBox"]
+alignment = 1
+theme_type_variation = &"CardColumn"
+
+[node name="Says" type="Label" parent="VolumeBox/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+theme_type_variation = &"SmallNote"
+text = "100"
+horizontal_alignment = 1
+layout_mode = 2
+
+[node name="TallSlider" type="VSlider" parent="VolumeBox/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 170)
+size_flags_horizontal = 4
+value = 100.0
+step = 5.0
+accessibility_name = "Volume"
+layout_mode = 2
+
+[node name="MuteTall" type="Button" parent="VolumeBox/Column"]
+unique_name_in_owner = true
+theme_type_variation = &"IconButton"
+icon = ExtResource("td_volume")
+size_flags_horizontal = 4
+tooltip_text = "Mute"
+layout_mode = 2
+
+[node name="Keep" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.5
+one_shot = true
+
 [node name="wait" type="Label" parent="."]
 visible = false
 text = "Please Wait..."
@@ -130,3 +186,8 @@ anchors_preset = 0
 [connection signal="pressed" from="PlayerControls/lasttrack" to="." method="_on_lasttrack_pressed"]
 [connection signal="pressed" from="PlayerControls/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="PlayerControls/nexttrack" to="." method="_on_nexttrack_pressed"]
+[connection signal="pressed" from="PlayerControls/Volume" to="." method="_on_volume_pressed"]
+[connection signal="value_changed" from="PlayerControls/Slider" to="." method="set_volume"]
+[connection signal="value_changed" from="VolumeBox/Column/TallSlider" to="." method="set_volume"]
+[connection signal="pressed" from="VolumeBox/Column/MuteTall" to="." method="toggle_mute"]
+[connection signal="timeout" from="Keep" to="." method="_on_keep_timeout"]

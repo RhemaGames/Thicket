@@ -19,4 +19,5 @@ timeout 100 bwrap --unshare-net --unshare-pid --die-with-parent --dev-bind / / -
 		--path "$HERE" --windowed --resolution 1900x1060 -s "res://tests/${TEST:-desktop}.gd"' >"$XDG/log" 2>&1 || true
 grep -E '^(PASS|FAIL|SUMMARY)|SCRIPT ERROR|Parse Error|Node not found|Invalid' -A2 "$XDG/log" | grep -vE '^--$' || tail -20 "$XDG/log"
 echo "Screens in $OUT"
+if [ "${TEST:-desktop}" = desktop ]; then python3 "$HERE/addons/thicket_design/tools/spelling.py" "$HERE"; fi  # US spelling in what people see (545)
 grep -q '^SUMMARY' "$XDG/log" && ! grep -qE '^FAIL|SCRIPT ERROR' "$XDG/log"

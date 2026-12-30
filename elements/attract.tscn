@@ -37,7 +37,7 @@ mouse_filter = 2
 [node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"Float"
+theme_type_variation = &"AttractShade"
 
 [node name="Column" type="VBoxContainer" parent="Center/Card"]
 layout_mode = 2
@@ -55,14 +55,16 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Thicket"
 horizontal_alignment = 1
-theme_type_variation = &"FarHero"
+autowrap_mode = 2
+theme_type_variation = &"AttractName"
 
 [node name="Press" type="Label" parent="Center/Card/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Press Start to play"
 horizontal_alignment = 1
-theme_type_variation = &"FarText"
+autowrap_mode = 2
+theme_type_variation = &"AttractText"
 
 [node name="Pulse" type="AnimationPlayer" parent="."]
 unique_name_in_owner = true

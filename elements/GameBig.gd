@@ -22,6 +22,10 @@ func show_state(text:String) -> void:
 	%State.text = text
 	%State.visible = text != ""
 
+## Only its company and reviewers have it: a chip on its picture.
+func show_review(on:bool) -> void:
+	%Tag.visible = on
+
 func show_locked(rated:String, asked:bool) -> void:
 	show_state(rated)
 	%Ask.show()
