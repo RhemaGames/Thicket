@@ -127,4 +127,6 @@ unique_name_in_owner = true
 [connection signal="lock_changed" from="Kiosk" to="." method="_on_lock_changed"]
 [connection signal="look_changed" from="Kiosk" to="." method="_on_look_changed"]
 [connection signal="location_changed" from="Kiosk" to="." method="_on_location_changed"]
+[connection signal="only_game_changed" from="Kiosk" to="GameList" method="_on_only_game_changed"]
+[connection signal="only_game_changed" from="Kiosk" to="." method="_on_only_game_changed"]
 [connection signal="games_changed" from="Kiosk" to="GameList" method="_on_games_on_changed"]

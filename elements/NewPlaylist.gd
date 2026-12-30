@@ -13,6 +13,11 @@ func open(s := {}) -> void:
 func _on_Cancel_pressed() -> void:
 	hide()
 
+func _input(event:InputEvent) -> void:  # 539
+	if event.is_action_pressed("ui_cancel") and is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		hide()
+
 func _on_Create_pressed() -> void:
 	var n = %LineEdit.text.strip_edges()
 	if n == "":

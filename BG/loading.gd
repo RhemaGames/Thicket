@@ -8,7 +8,9 @@ var initial_window_size
 ## the app's own shared Background images), how one gives way to the next (cut, fade, slide) and how often, music
 ## and its volume, and seconds idle before attract mode (0: never).
 const Kiosk = preload("res://Backend/kiosk.gd")
+const GameTile = preload("res://elements/game_tile.gd")
 const TRANSITION_SECS = 1.2
+const ONE_GAME_IDLE = 60  # with one game (536), attract mode comes back after this long when the look has none
 var look:Dictionary = {}
 var _bg_shas:Array = []
 var _bg_index := -1
@@ -55,6 +57,8 @@ func _input(event):
 			%Attract.hide_attract()
 			get_viewport().set_input_as_handled()
 			_woke()
+			if event.is_action_pressed("Start") and !game_list.only().is_empty():
+				game_list.toggle()
 			return
 		_woke()
 	if event.is_action_pressed("ui_fullscreen"):
@@ -64,6 +68,17 @@ func _input(event):
 			get_tree().root.mode = 0
 	if event.is_action_pressed("Start"):
 		game_list.toggle()
+	elif _is_back(event) and !game_list.only().is_empty() and !game_list.visible and _at_rest():
+		game_list.visible = true  # with one game Start opens it, so This machine and play time are reached this way
+		get_viewport().set_input_as_handled()
+
+## Escape, or B or Select on a controller.
+static func _is_back(event:InputEvent) -> bool:
+	return event.is_action_pressed("ui_cancel") or event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_BACK]
+
+## Nothing is up over the background, and no game runs.
+func _at_rest() -> bool:
+	return $GameList.pid == -1 and !(%LockScreen.visible or $Setup.visible or $Machine.visible)
 
 func change_background():
 	var data = Config.data.get("shared", {}).get("Background", {}).get("Image", {}).get("data", {})
@@ -168,6 +183,8 @@ func _woke() -> void:
 	if str(Service.network_data.get("id", "")) != "":
 		%PlayerIdle.start()
 	var secs = int(look.get("kiosk_attract_secs", 0))
+	if secs <= 0 and %Kiosk.only_game != "":
+		secs = ONE_GAME_IDLE
 	if secs > 0:
 		%Idle.start(secs)
 	else:
@@ -184,16 +201,30 @@ func _on_player_idle_timeout() -> void:
 		Service.account_logout(true)
 
 func _on_idle_timeout() -> void:
-	if $GameList.pid != -1 or %LockScreen.visible or $Setup.visible or $Machine.visible:
+	if !_at_rest():
 		_woke()
 		return
 	$GameList.visible = false
-	%Attract.show_attract(_location_name if _location_name != "" else _server_name, _logo)
+	var one = $GameList.only()
+	%Attract.show_attract(_location_name if _location_name != "" else _server_name, _logo, GameTile.title_of(one) if !one.is_empty() else "")
+
+## With one game (536) the arcade rests in attract mode, which says what Start opens; else a wait brings it.
+func _rest() -> void:
+	if !$GameList.only().is_empty() and !$GameList.visible and _at_rest():
+		_on_idle_timeout()
+
+func _on_only_game_changed(_rdns:String) -> void:
+	_woke()
+	if %Attract.visible:
+		_on_idle_timeout()
+	else:
+		_rest()
 
 func _process(_delta:float) -> void:
 	var playing = $GameList.pid != -1
 	if _playing and !playing:
 		_woke()
+		_rest()
 	_playing = playing
 	# The corner code of the main view; the game list has its own (403)
 	%Corner.visible = !(playing or $Setup.visible or $GameList.visible or $Machine.visible or %LockScreen.visible or %Attract.visible)

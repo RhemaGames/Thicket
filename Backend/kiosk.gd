@@ -15,12 +15,14 @@ const CACHE = "user://kiosk_cache"
 
 signal lock_changed(on:bool, message:String)
 signal games_changed(games:Dictionary)
+signal only_game_changed(rdns:String)  # 536
 signal look_changed(look:Dictionary)
 signal location_changed(info:Dictionary)
 signal benchmark_done(scores:Dictionary)
 
 var lock_message := ""  # "" when not locked
 var games_on:Dictionary = {}  # rdns -> on, as consoles set them
+var only_game := ""  # the one game this arcade plays (536); "" is any
 var look:Dictionary = {}  # kiosk_* settings
 var location:Dictionary = {}
 var benchmark:Dictionary = {}
@@ -55,6 +57,7 @@ func take_state(s:Dictionary) -> void:
 	_set_lock(str(s.get("lock", "")))
 	games_on = s.get("games") if s.get("games") is Dictionary else {}
 	games_changed.emit(games_on)
+	_set_only(str(s.get("only_game", "")))
 	var settings = s.get("settings") if s.get("settings") is Dictionary else {}
 	take("settings", settings)
 	location = s.get("location") if s.get("location") is Dictionary else {}
@@ -81,10 +84,12 @@ func take(kind:String, body:Dictionary) -> void:
 			games_on = body.get("games") if body.get("games") is Dictionary else {}
 			games_changed.emit(games_on)
 			Service.request_games()
+		"only_game":
+			_set_only(str(body.get("game", "")))
 		"settings":
 			var l = {}
 			for k in body:
-				if str(k).begins_with("kiosk_") and !(k in ["kiosk_lock", "kiosk_games"]):
+				if str(k).begins_with("kiosk_") and !(k in ["kiosk_lock", "kiosk_games", "kiosk_only_game"]):
 					l[k] = body[k]
 			look = l
 			look_changed.emit(look)
@@ -99,6 +104,12 @@ func _set_lock(message:String) -> void:
 		return
 	lock_message = message
 	lock_changed.emit(message != "", message)
+
+func _set_only(rdns:String) -> void:
+	if rdns == only_game:
+		return
+	only_game = rdns
+	only_game_changed.emit(rdns)
 
 func locked() -> bool:
 	return lock_message != ""

@@ -125,6 +125,7 @@ func _screens(size:Vector2i) -> void:
 		scene._on_idle_timeout()
 		ok("528: a location without a name: attract says its server's", attract.get_node("%Name").text == "gameconsole", attract.get_node("%Name").text)
 		scene._input(press)
+		await _one_game(scene, list, kiosk, vp, press)
 		var img = Image.create(64, 36, false, Image.FORMAT_RGB8)
 		img.fill(Color(0.2, 0.4, 0.8))
 		scene.show_background(ImageTexture.create_from_image(img), "cut")
@@ -426,6 +427,52 @@ func _rm(path:String) -> void:
 	DirAccess.remove_absolute(path)
 
 ## 510: a child logged in on an arcade.
+## 536: one game: attract mode names it, Start opens it, and there's no list.
+func _one_game(scene, list, kiosk, vp, press) -> void:
+	var attract = scene.get_node("%Attract")
+	var games = list.games
+	kiosk.take("only_game", {"game": "com.ex.gone"})
+	scene.game_list.toggle()
+	ok("536: a game that isn't here: the list, as before", list.visible and list.only().is_empty() and list.get_node("%Grid").get_child_count() > 1)
+	list.visible = false
+	list.games = games.map(func(g): return g.merged({"path": "/bin/sleep", "kind": "exe"}))
+	kiosk.take("only_game", {"game": "com.ex.duel"})
+	ok("536: the arcade rests in attract mode, which names the game", attract.visible and attract.get_node("%Press").text == "Press Start to play Space Duel!", attract.get_node("%Press").text)
+	await _shot(vp, "portrait-one-game")
+	var other = InputEventJoypadButton.new()
+	other.button_index = JOY_BUTTON_B
+	other.pressed = true
+	scene._input(other)
+	ok("536: another button only wakes it, for the login code", !attract.visible and !list.visible and list.pid == -1)
+	scene._input(other)
+	ok("536: ...and once more opens the page with This machine, with that game only", list.visible and list.get_node("%Grid").get_child_count() == 1)
+	list.visible = false
+	list.play_time = {"left": 0.0, "counting": false, "pay_to_play": true, "locked": true, "grace": false}
+	scene._on_idle_timeout()
+	scene._input(press)
+	ok("536: no play time: Start says so instead of playing", list.pid == -1 and list.visible and list.get_node("%PlayTime").text.contains("Time's up"), list.get_node("%PlayTime").text)
+	list.visible = false
+	list.play_time = {"left": 0.0, "counting": false, "pay_to_play": false, "locked": false, "grace": false}
+	list.games = list.games.map(func(g): return g.merged({"path": "/nonexistent"}, true))
+	list.games[0].path = "/bin/true"
+	scene._on_idle_timeout()
+	scene._input(press)
+	ok("536: Start opens the game at once", list.recent()[0] == "com.ex.duel" and !list.visible and !attract.visible, list.recent())
+	for i in 40:
+		if list.pid == -1 and attract.visible:
+			break
+		await create_timer(0.1).timeout
+	ok("536: after the game attract mode is back, not the list", list.pid == -1 and attract.visible and !list.visible)
+	kiosk.take("lock", {"on": true, "message": "Back at 3pm"})
+	list.toggle()
+	ok("536: closed for maintenance goes before it", list.pid == -1 and !list.visible)
+	kiosk.take("lock", {"on": false})
+	kiosk.take("only_game", {"game": ""})
+	ok("536: any game again: the list is back", scene.game_list.only().is_empty() and list.get_node("%Grid").get_child_count() > 1)
+	list.games = games
+	list._build()
+	attract.hide_attract()
+
 func _family(list, vp) -> void:
 	var svc = root.get_node("Service")
 	var was = [svc.network_data.id, svc.network_data.username, svc.connection.features]
