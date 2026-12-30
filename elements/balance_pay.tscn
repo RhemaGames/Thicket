@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/thicket_design/components/dialog.tscn" id="dialog_tscn"]
+[ext_resource type="Script" path="res://elements/balance_pay.gd" id="script_gd"]
+
+[node name="BalancePay" instance=ExtResource("dialog_tscn")]
+visible = false
+script = ExtResource("script_gd")
+width = 520
+
+[node name="Choose" type="VBoxContainer" parent="Middle/Card/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="UseBalance" type="Button" parent="Middle/Card/Box/Choose"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Use my balance"
+
+[node name="ByPhone" type="Button" parent="Middle/Card/Box/Choose"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pay by card, on your phone"
+
+[node name="Confirm" type="VBoxContainer" parent="Middle/Card/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"CardColumn"
+
+[node name="Paper" type="PanelContainer" parent="Middle/Card/Box/Confirm"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"QrPaper"
+
+[node name="QR" type="TextureRect" parent="Middle/Card/Box/Confirm/Paper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 240)
+layout_mode = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PasswordBox" type="VBoxContainer" parent="Middle/Card/Box/Confirm"]
+layout_mode = 2
+theme_type_variation = &"FormColumn"
+
+[node name="Label" type="Label" parent="Middle/Card/Box/Confirm/PasswordBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "No app? Your password"
+
+[node name="Row" type="HBoxContainer" parent="Middle/Card/Box/Confirm/PasswordBox"]
+layout_mode = 2
+
+[node name="Password" type="LineEdit" parent="Middle/Card/Box/Confirm/PasswordBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 256
+secret = true
+
+[node name="Yes" type="Button" parent="Middle/Card/Box/Confirm/PasswordBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Pay"
+
+[node name="Note" type="Label" parent="Middle/Card/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Strong"
+autowrap_mode = 3
+
+[connection signal="pressed" from="Middle/Card/Box/Choose/UseBalance" to="." method="_on_use_balance_pressed"]
+[connection signal="pressed" from="Middle/Card/Box/Choose/ByPhone" to="." method="_on_by_phone_pressed"]
+[connection signal="text_submitted" from="Middle/Card/Box/Confirm/PasswordBox/Row/Password" to="." method="_on_password_text_submitted"]
+[connection signal="pressed" from="Middle/Card/Box/Confirm/PasswordBox/Row/Yes" to="." method="_on_yes_pressed"]
