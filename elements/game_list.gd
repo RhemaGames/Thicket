@@ -53,8 +53,27 @@ func _on_this_machine_pressed() -> void:
 	visible = false
 	machine_wanted.emit()
 
+## The one game this arcade plays (536), {} when the player chooses.
+func only() -> Dictionary:
+	var rdns = str(kiosk.only_game) if kiosk else ""
+	if rdns != "":
+		for g in games:
+			if g is Dictionary and str(g.get("rdns", "")) == rdns:
+				return g
+	return {}
+
+## Start was pressed: the list opens or closes; with one game set, that game starts. When it may not (no play time, a child's limits), the
+## list opens with only that game, and says why.
 func toggle() -> void:
 	if pid != -1:  # a game is running
+		return
+	var one = only()
+	if !one.is_empty() and !visible:
+		launch(one)
+		if pid == -1 and !(kiosk and kiosk.locked()):
+			visible = true
+			if %Prices.get_child_count() == 0:
+				_focus_first()
 		return
 	visible = !visible
 	if visible:
@@ -76,7 +95,8 @@ func _build() -> void:
 	for c in %Grid.get_children():
 		%Grid.remove_child(c)
 		c.queue_free()
-	var shown = shown_games(games, filter, favourites(), recent(), kiosk.games_on if kiosk else {})
+	var one = only()
+	var shown = [one] if !one.is_empty() else shown_games(games, filter, favourites(), recent(), kiosk.games_on if kiosk else {})
 	var favs = favourites()
 	_avoid = PlaceholderArt.avoiding(shown)
 	for g in shown:
@@ -112,6 +132,13 @@ static func shown_games(all:Array, which:String, favs:Array, rec:Array, on:Dicti
 ## A console turned games on or off (284d): the grid shows only those on.
 func _on_games_on_changed(_on:Dictionary) -> void:
 	_build()
+
+## A console set one game, or any game again (536).
+func _on_only_game_changed(rdns:String) -> void:
+	filter = "all"
+	_build()
+	if rdns != "" and pid == -1:
+		visible = false
 
 func _on_filter_pressed(which:String) -> void:
 	filter = which
@@ -346,5 +373,6 @@ func _process(delta:float) -> void:
 		pid = -1
 		%FamilyTime.playing(false)
 		Service.session_end()
-		visible = true
-		_focus_first()
+		visible = only().is_empty()  # with one game the arcade shows what Start does (BG/loading.gd)
+		if visible:
+			_focus_first()
