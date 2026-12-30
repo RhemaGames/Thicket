@@ -37,12 +37,14 @@ func open_part(_which:String) -> void:
 func refresh() -> void:
 	if Service.connection.state != "connected":
 		return
-	Service.request_news({"limit": 20})
 	if Thicket.logged_in():
 		Service.family.refresh()
-		Service.request_groups()
-		Service.request_group_invites()
-		Service.request_profile_view(open_.id if open_.kind == "person" else "")
+	Service.together(func():
+		Service.request_news({"limit": 20})
+		if Thicket.logged_in():
+			Service.request_groups()
+			Service.request_group_invites()
+			Service.request_profile_view(open_.id if open_.kind == "person" else ""))
 
 func _on_status_update_timeout() -> void:
 	if is_visible_in_tree() and get_parent().get_parent().page == "Social":
@@ -72,8 +74,7 @@ func _on_from_peer(_id, type, data) -> void:
 			groups = {}
 			for g in data:
 				groups[str(g.uuid)] = g
-				Service.request_group_members(g.uuid)
-				Service.request_group_posts(g.uuid)
+				Service.request_group(g, ["members", "posts"])
 			for gone in members.keys().filter(func(u): return !groups.has(u)):
 				members.erase(gone)
 				posts.erase(gone)

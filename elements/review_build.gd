@@ -50,9 +50,10 @@ func load_build(b:Dictionary) -> void:
 	%Body.markdown = str(draft.get("text", ""))
 	media = draft.get("media", []).duplicate()
 	show_play()
-	_ask_checks()
-	if %ReportsCard.visible:
-		Service.request_review_reports(uuid())
+	Service.together(func():
+		_ask_checks()
+		if %ReportsCard.visible:
+			Service.request_review_reports(uuid()))
 
 func uuid() -> String:
 	return str(build.get("file_uuid", ""))
