@@ -13,6 +13,7 @@ const WIDTH = 440
 const EDGE = 12  # from the window's sides
 
 var agreements  # the agreement dialog beside it, from MainWindow
+var _gone := {}  # the update dismissed last, for Undo
 var _joined := ""  # the group joined just now, for Open
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 func open(top:float) -> void:
 	%Panel.offset_top = top
 	%Done.hide()
+	%Undone.hide()
 	say("")
 	show()
 	Service.notices.refresh()
@@ -54,6 +56,7 @@ func show_notices() -> void:
 			%Updates.add_child(HSeparator.new())
 		%Updates.add_child(row)
 		row.load_update(u)
+		row.dismissed.connect(_on_update_dismissed)
 	%AsksTitle.visible = !Service.notices.asks.is_empty()
 	%NoAsks.visible = Service.notices.asks.is_empty()
 	%UpdatesTitle.visible = !Service.notices.updates.is_empty()
@@ -68,6 +71,9 @@ func _fit() -> void:
 	%Panel.offset_left = %Panel.offset_right - %Panel.custom_minimum_size.x
 	%Scroll.custom_minimum_size.y = minf(%List.get_combined_minimum_size().y, maxf(120, size.y - %Panel.offset_top - 200))
 	%Panel.reset_size.call_deferred()
+	if is_inside_tree():  # a line that has just appeared knows its height only once it has a width
+		await get_tree().process_frame
+		%Panel.reset_size()
 
 ## Joining a company makes this account its staff, which takes that agreement first.
 func _on_ask_answered(ask:Dictionary, join:bool, row) -> void:
@@ -99,6 +105,19 @@ func _on_answered(ask:Dictionary, joined:bool) -> void:
 func _on_open_pressed() -> void:
 	hide()
 	open_group.emit(_joined)
+
+## News can be put away; what asks for an answer waits for it (567).
+func _on_update_dismissed(u:Dictionary) -> void:
+	_gone = u
+	Service.notices.dismiss(u)
+	%UndoneText.text = "Dismissed “%s”" % str(u.title)
+	%Undone.show()
+	_fit()
+
+func _on_undo_pressed() -> void:
+	%Undone.hide()
+	Service.notices.restore(_gone)
+	_gone = {}
 
 func _on_mark_read_pressed() -> void:
 	Service.notices.mark_read()

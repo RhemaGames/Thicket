@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://wvwef6lti3ff" path="res://elements/MessageBox.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://7ebs108gkwir" path="res://elements/Contact.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://addons/godot_md/markdown_label.tscn" id="md"]
 
 [node name="MessageBox" type="PanelContainer"]
 size_flags_horizontal = 3
@@ -47,7 +48,8 @@ autowrap_mode = 3
 theme_type_variation = &"Strong"
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Row/Text1"]
+[node name="Text" parent="Row/Text1" instance=ExtResource("md")]
 unique_name_in_owner = true
-autowrap_mode = 3
 layout_mode = 2
+size_flags_horizontal = 3
+fit_content = true

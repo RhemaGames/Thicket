@@ -90,6 +90,14 @@ icon = ExtResource("td_send")
 tooltip_text = "Send"
 layout_mode = 2
 
+[node name="Hint" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SmallNote"
+text = "**bold**, *italic*, lists and links work here."
+autowrap_mode = 3
+
 [connection signal="pressed" from="VBoxContainer/Question/Buttons/Yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="VBoxContainer/Question/Buttons/No" to="." method="_on_no_pressed"]
 [connection signal="text_submitted" from="VBoxContainer/InputArea/message" to="." method="_on_message_text_submitted"]

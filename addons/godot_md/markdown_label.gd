@@ -5,7 +5,8 @@ extends RichTextLabel
 ## Set [member markdown]. Pictures are shown only when [member image_loader] provides them, so the app decides what may
 ## load and from where. A clicked link arrives as [signal link_clicked]: nothing opens by itself.
 ## Colours and heading sizes come from the theme, type [code]MarkdownLabel[/code]: colors [code]link[/code],
-## [code]quote[/code], [code]code[/code], [code]line[/code], and constants [code]h1[/code] to [code]h6[/code] for the sizes.
+## [code]quote[/code], [code]code[/code], [code]line[/code], and constants [code]h1[/code] to [code]h6[/code] for the sizes. A label with a
+## [member theme_type_variation] takes those that variation has first.
 
 ## A link was clicked.
 signal link_clicked(url:String)
@@ -72,12 +73,13 @@ func _show() -> void:
 	_queued = false
 	_shown_width = int(size.x)
 	var r = Bbcode.new()
-	for c in r.colors:
-		if has_theme_color(c, THEME_TYPE):
-			r.colors[c] = get_theme_color(c, THEME_TYPE)
-	for i in 6:
-		if has_theme_constant("h%d" % (i + 1), THEME_TYPE):
-			r.heading_sizes[i] = get_theme_constant("h%d" % (i + 1), THEME_TYPE)
+	for type in [THEME_TYPE, theme_type_variation] if theme_type_variation != &"" else [THEME_TYPE]:
+		for c in r.colors:
+			if has_theme_color(c, type):
+				r.colors[c] = get_theme_color(c, type)
+		for i in 6:
+			if has_theme_constant("h%d" % (i + 1), type):
+				r.heading_sizes[i] = get_theme_constant("h%d" % (i + 1), type)
 	r.image_path = _picture
 	r.line_breaks = line_breaks
 	r.image_width = int(size.x) if size.x >= 32 else 0  # a wider picture is made to fit; before layout there is no width
