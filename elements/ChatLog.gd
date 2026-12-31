@@ -13,6 +13,7 @@ func show_messages(title:String, list:Array, empty:String, can_write:bool) -> vo
 	%Title.text = title
 	%Question.hide()
 	%InputArea.visible = can_write
+	%Hint.visible = can_write
 	%Empty.visible = list.is_empty()
 	%Empty.text = empty
 	if list == _shown:

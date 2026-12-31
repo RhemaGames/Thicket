@@ -2,6 +2,7 @@ extends PanelContainer
 
 ## What a reviewer wrote about a build (465): Markdown, with pictures, and links to videos, which open in the computer's own player.
 
+const Markdown = preload("res://addons/thicket_design/components/markdown.gd")
 const Media = preload("res://elements/review_media.gd")
 
 var report := {}
@@ -24,5 +25,4 @@ static func open_link(url:String, media:Array) -> void:
 		if sha != "" and str(m.sha256) == sha and str(m.mime).begins_with("video/"):
 			Media.play(m)
 			return
-	if url.begins_with("https://") or url.begins_with("http://"):
-		OS.shell_open(url)
+	Markdown.open(url)

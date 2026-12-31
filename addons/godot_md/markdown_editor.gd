@@ -47,6 +47,13 @@ const THEME_TYPE := &"MarkdownEditor"
 			%Layout.visible = value
 			_lay_out()
 
+## Has the picture button. Off for an app that has no place to keep pictures; pictures in the text still show.
+@export var pictures := true:
+	set(value):
+		pictures = value
+		if is_node_ready():
+			%Buttons/Image.visible = value
+
 ## In pixels: narrower than this, side by side is shown as tabs.
 @export var narrow := 640:
 	set(value):
@@ -88,6 +95,7 @@ func _ready() -> void:
 	%Live.set_up = _set_up
 	_set_up(%Preview)
 	%Layout.visible = layout_choice
+	%Buttons/Image.visible = pictures
 	resized.connect(_lay_out)
 	_dress()
 	_lay_out()
