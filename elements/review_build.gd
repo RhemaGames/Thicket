@@ -40,7 +40,7 @@ func load_build(b:Dictionary) -> void:
 	build = b
 	var review = str(b.get("review", ""))
 	%Title.text = ReviewRow.title_of(b)
-	%About.text = "%s · %s · %s · %s" % [str(b.get("company_name", "")), str(b.get("type", "")).capitalize(), FileSize.text(int(b.get("size", 0))), str(b.get("name", ""))]
+	%About.text = "%s · %s · %s · %s" % [str(b.get("company_name", "")), ReviewRow.type_of(b), FileSize.text(int(b.get("size", 0))), str(b.get("name", ""))]
 	%Status.text = ReviewRow.state_of(b)
 	%Note.text = str(b.get("note", "")) if b.get("note") != null else ""
 	%Approve.disabled = review == "approved"
@@ -70,7 +70,7 @@ func sha() -> String:
 
 func show_play(note := "") -> void:
 	var busy = _wanted or (sha() != "" and Thicket.downloading == sha())
-	%Play.visible = str(build.get("type", "")) == "game"
+	%Play.visible = str(build.get("type", "")) in ["game", "app"]
 	%Play.text = "Play" if !here().is_empty() else "Download and play"
 	%Play.disabled = busy or Thicket.playing
 	%Progress.visible = busy
@@ -88,7 +88,7 @@ func _on_play_pressed() -> void:
 		_wanted = true
 		%Progress.value = 0
 		show_play()
-		Service.request_files(str(build.rdns), "game")  # its signed row, which the download is checked against
+		Service.request_files(str(build.rdns), str(build.type))  # its signed row, which the download is checked against
 
 func _on_files(files:Array) -> void:
 	_wanted = false
