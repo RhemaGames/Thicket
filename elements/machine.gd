@@ -105,9 +105,9 @@ func _on_from_peer(_id, type, data) -> void:
 			if is_owner:
 				_allowed()
 			else:
-				Service.request_company_members(int(company.id))
+				Service.request_company_members(str(company.uuid))
 		"company_members":
-			if int(data.company_id) != int(company.get("id", -1)):
+			if !Service.is_about(data, company):
 				return
 			var me = data.members.filter(func(m): return str(m.user_uuid) == str(Service.network_data.id))
 			if !me.is_empty() and str(me[0].role) == "admin":
@@ -133,7 +133,7 @@ func _allowed() -> void:
 	%Status.text = "" if is_owner else "To start over, the company's owner can do it here, or an admin can retire this arcade in Mgr."
 	location_name = ""
 	_show_details()
-	Service.request_locations(int(company.id))
+	Service.request_locations(str(company.uuid))
 
 ## The details shown, from claim_info, the company and Thicket-OS's own files.
 func _show_details() -> void:

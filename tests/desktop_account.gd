@@ -106,6 +106,8 @@ func _init() -> void:
 	var cards = set_.get_node("%Companies").get_children()
 	check("464: each company with its places and rights", cards.size() == 2 and cards[0].get_node("%Rights").text == "Do everything" and "Back room" in cards[0].get_node("%Locations").text
 		and cards[1].get_node("%Rights").text == "See its games and numbers, upload builds, review builds" and cards[1].get_node("%Role").text == "Your role: Dev", cards.map(func(c): return c.get_node("%Rights").text))
+	arrives("locations", {"company_id": 1, "company_uuid": "c2", "locations": [{"location_name": "Corner", "address": ""}]})
+	check("a company's places go by its uuid: its number is another's on another server", "Corner" in cards[1].get_node("%Locations").text and "Back room" in cards[0].get_node("%Locations").text and !("Corner" in cards[0].get_node("%Locations").text))
 	await shot("39-network")
 	arrives("reviews", {"reviews": [{"file_uuid": "f1", "rdns": "com.sample.sky", "review": ""}]})
 	main.get_node("Navi").open("Tools")

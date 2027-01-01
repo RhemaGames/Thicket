@@ -144,7 +144,7 @@ func _on_place_next_pressed() -> void:
 
 func _on_company_pick_item_selected(i:int) -> void:
 	%PlaceInfo.text = "Loading the locations…"
-	Service.request_locations(int(companies[i].id))
+	Service.request_locations(str(companies[i].uuid))
 
 func _on_server_back_pressed() -> void:
 	_show(%Place)
@@ -602,8 +602,10 @@ func _on_from_peer(_id, type, data) -> void:
 			%PlaceInfo.text = "Create your company on the Dashboard first, then come back." if companies.is_empty() else "Loading the locations…"
 			%PlaceRetry.visible = companies.is_empty()
 			if !companies.is_empty():
-				Service.request_locations(int(companies[%CompanyPick.selected].id))
+				Service.request_locations(str(companies[%CompanyPick.selected].uuid))
 		"locations":
+			if %CompanyPick.selected < 0 or !Service.is_about(data, companies[%CompanyPick.selected]):
+				return  # of a company picked before this one
 			_retry_until = 0
 			locations = data.locations
 			%LocationPick.clear()

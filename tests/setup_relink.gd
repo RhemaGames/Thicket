@@ -16,6 +16,10 @@ class FakeLink:
 	func is_ready(_id) -> bool: return true
 	func is_open() -> bool: return true
 	var resting := true  # the SDK leaves such a link alone: it is not looked after
+	var _target := {"host": "x", "port": 1}
+	func check(done:Callable = Callable(), _secs:float = 0.0) -> void:
+		if done.is_valid():
+			done.call(true)
 	func received() -> int: return 1
 	func get_peer_hello(_id) -> Dictionary: return {}
 	func close() -> void: pass

@@ -79,11 +79,11 @@ func _on_from_peer(_id, type, data) -> void:
 			%privMode.set_pressed_no_signal(is_private(data))
 		"locations":
 			for c in %Companies.get_children():
-				if int(c.company.get("id", -1)) == int(data.company_id):
+				if Service.is_about(data, c.company):
 					c.show_locations(data.locations)
 		"company_members":
 			for c in %Companies.get_children():
-				if int(c.company.get("id", -1)) == int(data.company_id):
+				if Service.is_about(data, c.company):
 					c.show_members(data.members)
 		"privacy_saved":
 			_privacy.merge(data, true)
@@ -265,9 +265,9 @@ func _show_access() -> void:
 	%NoTools.visible = !Thicket.reviewer and Thicket.companies.is_empty()
 
 func _ask_companies() -> void:
-	_to_ask = Thicket.companies.map(func(c): return int(c.id))
-	for id in _to_ask:
-		Service.request_locations(id)
+	_to_ask = Thicket.companies.map(func(c): return str(c.uuid))
+	for uuid in _to_ask:
+		Service.request_locations(uuid)
 	_ask_members()
 
 ## One company at a time: the service allows a few such questions at once, then one every two seconds.
